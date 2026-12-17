@@ -32,13 +32,17 @@ from gatedrtl.rl.archive import Archive  # noqa: E402
 from gatedrtl.task import load_task  # noqa: E402
 
 
-def make_reward_fn(url: str, run_id: str, no_change: float | None = None, archive: Archive | None = None):
+def make_reward_fn(url: str, run_id: str, no_change: float | None = None, archive: Archive | None = None,
+                   no_change_shown: bool = False):
     step = {"n": 0}
 
     def gatedrtl_reward(prompts, completions, task, gate, objective, **kw):
         texts = [c[-1]["content"] if isinstance(c, list) else c for c in completions]
         items = [{"task": t, "gate": g, "objective": o, "completion": x, "no_change": no_change}
                  for t, g, o, x in zip(task, gate, objective, texts)]
+        if no_change_shown:   # Exp 3c: reproducing the shown design's reward counts as no change
+            for it, i in zip(items, kw["idx"]):
+                it["shown_reward"] = archive.shown.get(i)
         body = json.dumps({"items": items, "meta": {"run": run_id, "call": step["n"]}}).encode()
         req = urllib.request.Request(url.rstrip("/") + "/score", data=body,
                                      headers={"Content-Type": "application/json"})
@@ -71,7 +75,7 @@ def build_dataset(tasks: list[str], gate: str, objective: str, copies: int, arch
     def with_history(batch):
         for j, i in enumerate(batch["idx"]):
             if i not in cache:
-                cache[i] = archive.messages(tasks_by_name[batch["task"][j]], gate, objective)
+                cache[i], archive.shown[i] = archive.prompt(tasks_by_name[batch["task"][j]], gate, objective)
             batch["prompt"][j] = cache[i]
         return batch
 
@@ -106,8 +110,13 @@ def main(argv=None):
                     help="reward for a correct design with the reference's exact PPA (default: 0, its PPA score)")
     ap.add_argument("--history", action="store_true",
                     help="Exp 3b: prompts show the run's best gate-accepted designs so far (gatedrtl.rl.archive)")
+    ap.add_argument("--no-change-shown", action="store_true",
+                    help="Exp 3c: with --history, a correct design scoring exactly the shown design's reward gets "
+                         "the no-change reward")
     ap.add_argument("--cpu", action="store_true")
     a = ap.parse_args(argv)
+    if a.no_change_shown and not (a.history and a.no_change_reward is not None):
+        ap.error("--no-change-shown needs --history and --no-change-reward")
 
     from peft import LoraConfig
     from trl import GRPOConfig, GRPOTrainer
@@ -133,7 +142,8 @@ def main(argv=None):
     )
     peft = LoraConfig(r=a.lora_r, lora_alpha=2 * a.lora_r, target_modules="all-linear", task_type="CAUSAL_LM") \
         if a.lora_r else None
-    trainer = GRPOTrainer(model=a.model, reward_funcs=[make_reward_fn(a.reward_url, run_id, a.no_change_reward, archive)], args=cfg,
+    trainer = GRPOTrainer(model=a.model, reward_funcs=[make_reward_fn(a.reward_url, run_id, a.no_change_reward, archive,
+                                                                         a.no_change_shown)], args=cfg,
                           train_dataset=ds, peft_config=peft)
     trainer.train()
     trainer.save_model(a.out)

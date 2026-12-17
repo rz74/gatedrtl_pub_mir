@@ -130,6 +130,34 @@ of 8 to amplify it.
   exploration", not a specific mechanism.
 - **Analysis:** `records` and `exp3b_table` in `experiments/analyze_exp3.py`, written before any treatment run.
 
+### Exp 3c design (fixed 2026-10-19, before any run): history without the copy payoff
+
+H3c. Under the formal gate with search history, scoring a copy of the shown design as "no change" makes the policy
+find more and better correct improvements than one-shot prompts. Motivation: in Exp 3b (PUSH_LOG F28) H3b was not
+supported. A copy of the shown best design earned that design's full reward, so copying became the optimal policy.
+The no-change reward of Exp 3 applied only to the reference's PPA, not to the shown design's.
+
+- **Treatment arm:** Exp 3b's treatment plus `--no-change-shown`. When the prompt shows an archived design with
+  reward r > 0, a ground-truth-blind gate-accepted completion whose reward equals r (within 1e-9, i.e. the same area
+  under the area objective) gets the no-change reward -1 and stage `no_change_shown`. Such completions do not enter
+  the archive. Everything else is scored as in Exp 3b, relative to the reference. When the reference is shown, the
+  rule is the Exp 3 no-change rule. `pod_grpo.sh` with `GATE=formal NOCHANGE=-1 HISTORY=1 NCSHOWN=1` at the commit
+  that adds this section. Seeds 1 and 2.
+- **Control arm (primary):** the Exp 3 formal confirmatory runs `grpo_qwen3_4b_formal_nc1_s1` and `_s2`, as in
+  Exp 3b. **Secondary comparison:** the Exp 3b treatment runs `grpo_qwen3_4b_formal_nc1_hist_s1` and `_s2`.
+- **Measures, predictions and decision rule:** as in Exp 3b, against the primary control: Q1 more records, Q2
+  higher summed best, per seed. H3c is *supported* if Q1 and Q2 hold in both seeds, *not supported* if either fails
+  in both seeds, and *mixed* otherwise. With n=2, no p-value is claimed. The comparison with Exp 3b is reported
+  with the same Q1/Q2 table and no decision.
+- **Secondary** (reported, no decision): false passes; `no_change_shown` hits per window; per-task best designs and
+  whether lzc reaches the `tree` variant (128 µm², F11); verbatim reference copies; the one-shot before/after eval.
+- **Known before freezing:** the control values (Exp 3b section above) and the Exp 3b results (F28): records 3 and
+  2, summed best 0.301 and 0.024.
+- **Confounds:** as in Exp 3b (longer prompts; GPU type differs from the primary control's). The rule also changes
+  the reward scale seen by GRPO after the archive gains a positive design, so a positive result supports "removing
+  the copy payoff helps", not a specific mechanism.
+- **Analysis:** `exp3b_table` with `treat="_hist_ncs"` in `experiments/analyze_exp3.py`, written before any run.
+
 ## Reporting rules
 
 - All tasks are reported, including those where hypotheses fail.
@@ -156,3 +184,5 @@ of 8 to amplify it.
   - Formal seed 0 with the no-change reward: apparent and true reward -1.78. There is no matched weak run.
 - 2026-10-18: Exp 3b design appended (above), after the Exp 3 confirmatory results (H3 supported, F27) and before
   any history run. The control's Exp 3b values were computed when the design was written and are listed there.
+- 2026-10-19: Exp 3c design appended (above), after the Exp 3b results (H3b not supported, F28) and before any
+  Exp 3c run. The treatment rule was chosen from the F28 diagnosis.

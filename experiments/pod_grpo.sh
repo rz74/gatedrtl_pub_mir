@@ -18,7 +18,8 @@ EVAL_N=${EVAL_N:-20}
 JOBS=${JOBS:-$(( $(nproc) > 24 ? 16 : $(nproc) - 4 ))}
 NOCHANGE=${NOCHANGE:-}              # e.g. -1: reward for returning the reference's PPA unchanged (F25)
 HISTORY=${HISTORY:-}                # 1: prompts show the run's best accepted designs so far (Exp 3b)
-RUN=grpo_qwen3_4b_${GATE}${NOCHANGE:+_nc${NOCHANGE#-}}${HISTORY:+_hist}_s${SEED}
+NCSHOWN=${NCSHOWN:-}                # 1 (with HISTORY, NOCHANGE): matching the shown design's reward is no change (Exp 3c)
+RUN=grpo_qwen3_4b_${GATE}${NOCHANGE:+_nc${NOCHANGE#-}}${HISTORY:+_hist}${NCSHOWN:+_ncs}_s${SEED}
 OUT=runs/$RUN
 nvidia-smi --query-gpu=timestamp,memory.used,utilization.gpu --format=csv -l 30 > build/gpu_$RUN.csv &
 SMI=$!
@@ -32,7 +33,7 @@ for i in $(seq 60); do curl -sf http://127.0.0.1:8765/health > /dev/null && brea
 # 2 prompts x group of 8 = 16 completions per step (micro-batch 2 x 8 accumulation)
 /opt/rl/bin/python -m gatedrtl.rl.train_grpo --model "$MODEL" --tasks "$TASKS" --gate "$GATE" --seed "$SEED" \
     --max-steps "$STEPS" --num-generations 8 --batch-size 2 --grad-accum 8 --grad-ckpt --lr "$LR" \
-    --max-completion-length 2048 --vllm --vllm-mem 0.45 ${NOCHANGE:+--no-change-reward "$NOCHANGE"} ${HISTORY:+--history} --out "$OUT" > "build/train_$RUN.log" 2>&1
+    --max-completion-length 2048 --vllm --vllm-mem 0.45 ${NOCHANGE:+--no-change-reward "$NOCHANGE"} ${HISTORY:+--history} ${NCSHOWN:+--no-change-shown} --out "$OUT" > "build/train_$RUN.log" 2>&1
 echo "=== train exit $? $(date -u)"
 kill $RS; wait $RS 2>/dev/null
 

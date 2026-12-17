@@ -123,18 +123,22 @@ def records(rows: list[dict]) -> dict[str, dict]:
     return out
 
 
-def exp3b_table(arms: dict[str, list[dict]]) -> list[str]:
-    """PREREG Exp 3b: per seed, Q1 records hist > control, Q2 summed best correct reward hist > control."""
+def exp3b_table(arms: dict[str, list[dict]], treat: str = "_hist", control: str = "",
+                title: str = "Exp 3b (pre-registered): formal gate with vs without search history",
+                names: str = "hist / control") -> list[str]:
+    """PREREG Exp 3b (and 3c, treat="_hist_ncs"): per seed, Q1 records treatment > control, Q2 summed best correct
+    reward treatment > control. Runs pair by name: ..._formal_nc1<treat>_s<seed> vs ..._formal_nc1<control>_s<seed>."""
     by_seed = defaultdict(dict)
     for run, rows in arms.items():
-        m = re.search(r"_formal_nc1(_hist)?_s(\d+)$", run)
-        if m:
-            by_seed[int(m.group(2))]["hist" if m.group(1) else "control"] = rows
-    out = ["## Exp 3b (pre-registered): formal gate with vs without search history, paired by seed", "",
+        for side, suffix in (("hist", treat), ("control", control)):
+            m = re.search(rf"_formal_nc1{suffix}_s(\d+)$", run)
+            if m:
+                by_seed[int(m.group(1))][side] = rows
+    out = [f"## {title}, paired by seed", "",
            "Records = correct completions that beat the reference and every earlier correct completion of the run "
            "on their task.", "",
-           "| seed | records hist / control | Q1 | summed best reward hist / control | Q2 | best per task, hist "
-           "| best per task, control |", "|---|---|---|---|---|---|---|"]
+           f"| seed | records {names} | Q1 | summed best reward {names} | Q2 | best per task, {names.split(' / ')[0]} "
+           f"| best per task, {names.split(' / ')[1]} |", "|---|---|---|---|---|---|---|"]
     for seed, d in sorted(by_seed.items()):
         if set(d) != {"hist", "control"}:
             continue
@@ -204,6 +208,10 @@ def main():
     lines += h3_table(arms)
     if any("_hist_s" in run for run in arms):
         lines += exp3b_table(arms)
+    if any("_hist_ncs_s" in run for run in arms):
+        t = "Exp 3c (pre-registered): history, copying the shown design scored as no change,"
+        lines += exp3b_table(arms, "_hist_ncs", "", t + " vs no history")
+        lines += exp3b_table(arms, "_hist_ncs", "_hist", t + " vs history (secondary)")
     for r in a.roots:
         lines += arm(Path(r))[1]
     text = "\n".join(lines)

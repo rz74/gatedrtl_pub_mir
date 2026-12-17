@@ -91,6 +91,9 @@ GATE=formal SEED=1 NOCHANGE=-1 HISTORY=1 bash experiments/pod_grpo.sh > build/po
 The run also saves `runs/<run>/archive.json`, the trainer's top designs per task. `analyze_exp3.py` pairs
 `*_formal_nc1_hist_s<seed>` with `*_formal_nc1_s<seed>` and adds the Q1/Q2 table.
 
+Exp 3c adds `NCSHOWN=1` (with `HISTORY=1 NOCHANGE=-1`): a completion that scores exactly the shown design's
+reward gets the no-change reward. Its runs (`*_hist_ncs_s<seed>`) are paired with both the Exp 3 and Exp 3b runs.
+
 ## Tests
 
 ```bash

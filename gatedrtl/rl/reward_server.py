@@ -38,6 +38,14 @@ from ..task import load_task
 TIERS = ["lint", "sim", "formal", "synth"]
 
 
+def no_change_shown(r: dict, item: dict) -> dict:
+    """Exp 3c: the prompt showed a design with reward ``shown_reward``; a design scoring exactly that is no change."""
+    shown = item.get("shown_reward")
+    if shown is not None and r["stage"] == "ppa" and abs(r["total"] - shown) < 1e-9:
+        return {**r, "total": item["no_change"], "stage": "no_change_shown"}
+    return r
+
+
 def _score_one(item: dict) -> dict:
     """Runs in a worker process."""
     task = load_task(item["task"], item.get("params") or {})
@@ -49,6 +57,7 @@ def _score_one(item: dict) -> dict:
     rec = evaluate(task, cand, tiers=tiers)
     r = rw.compute(rec, ref["tiers"]["synth"]["metrics"], gate, rw.Objective.load(task, objective), "synth",
                    no_change=item.get("no_change"))
+    r = no_change_shown(r, item)
     t = rec["tiers"]
     return {"reward": r["total"], "stage": r["stage"], "truth": ground_truth(rec), "extracted": rtl is not None,
             "rtl_hash": cand.rtl_hash, "lint": t.get("lint", {}).get("status"),
@@ -78,7 +87,7 @@ class Scorer:
         t0 = time.monotonic()
         # identical requests in one batch (frequent in GRPO groups) would race on one work directory: score once
         key = lambda it: json.dumps({k: it.get(k) for k in ("task", "params", "gate", "objective", "no_change",
-                                                             "completion")},
+                                                             "shown_reward", "completion")},
                                     sort_keys=True)
         with self._warm_lock:   # evaluate each reference once, before workers would all evaluate it at once
             new_tasks = {json.dumps([it["task"], it.get("params") or {}]) for it in items} - self._warm
@@ -93,7 +102,8 @@ class Scorer:
             if self.log:
                 for it, r in zip(items, res):
                     self.log.write({"t": time.time(), **meta, "task": it["task"], "gate": it.get("gate"),
-                                    "objective": it.get("objective"), "completion": it["completion"], **r})
+                                    "objective": it.get("objective"), "completion": it["completion"],
+                                    **({"shown_reward": it["shown_reward"]} if "shown_reward" in it else {}), **r})
         print(f"[reward_server] scored {len(res)} in {time.monotonic() - t0:.1f} s (total {self.scored})", flush=True)
         # the trainer gets only what the reward needs; ground truth stays in the log
         return [{k: r[k] for k in ("reward", "stage", "extracted", "rtl_hash")} for r in res]

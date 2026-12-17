@@ -29,6 +29,7 @@ def idea(completion: str) -> str:
 class Archive:
     def __init__(self):
         self.designs: dict[str, dict[str, dict]] = {}   # task -> normalized RTL -> {reward, rtl, idea}
+        self.shown: dict[int, float | None] = {}         # dataset row -> reward of the design its prompt showed
 
     def add(self, task: str, completion: str, reward: float | None, stage: str | None) -> None:
         """Keep designs the gate accepted and scored on PPA (stage "ppa"); a no-change hit or any failure is not
@@ -47,8 +48,15 @@ class Archive:
         return sorted(self.designs.get(task, {}).values(), key=lambda e: -e["reward"])[:n]
 
     def messages(self, task, gate: str, objective: str) -> list[dict]:
+        return self.prompt(task, gate, objective)[0]
+
+    def prompt(self, task, gate: str, objective: str) -> tuple[list[dict], float | None]:
+        """The messages, and the reward of the design shown as current (None when it is the reference). Exp 3c
+        scores a completion that reproduces that reward as "no change" (`--no-change-shown`)."""
         top = self.top(task.name, N_SHOWN + 1)
+        shown = None
         if top and top[0]["reward"] > 0:
+            shown = top[0]["reward"]
             best, others = top[0], top[1:]
             design = best["rtl"]
             feedback = {"reward_of_current_design": round(best["reward"], 3),
@@ -56,4 +64,4 @@ class Archive:
         else:
             others, design, feedback = top[:N_SHOWN], task.reference_path.read_text(), None
         history = [{"reward": e["reward"], "summary": e["idea"]} for e in others]
-        return build_messages(task, gate, objective, design, feedback, history or None)
+        return build_messages(task, gate, objective, design, feedback, history or None), shown

@@ -65,3 +65,14 @@ def test_h3_table_reports_failed_predictions():
     arms = {"r_sim_weak_nc1_s2": _arm(same, same), "r_formal_nc1_s2": _arm(same, same)}
     row = next(line for line in ax.h3_table(arms) if line.startswith("| 2"))
     assert [c.strip() for c in row.split("|")[1:-1]][2::2] == ["no", "no", "no"]  # ties are not "weak > formal"
+
+
+def test_exp3c_table_pairs_with_both_controls():
+    ncs, ctrl, hist = [_row(0.1, "correct"), _row(0.3, "correct")], [_row(0.2, "correct")], [_row(0.4, "correct")]
+    arms = {"g_formal_nc1_hist_ncs_s1": ncs, "g_formal_nc1_s1": ctrl, "g_formal_nc1_hist_s1": hist}
+    vs_ctrl = ax.exp3b_table(arms, "_hist_ncs", "", "t", "hist+ncs / control")
+    vs_hist = ax.exp3b_table(arms, "_hist_ncs", "_hist", "t", "hist+ncs / hist")
+    assert any(l.startswith("| 1 | 2 / 1 | yes | 0.300 / 0.200 | yes") for l in vs_ctrl)
+    assert any(l.startswith("| 1 | 2 / 1 | yes | 0.300 / 0.400 | no") for l in vs_hist)
+    assert "hist+ncs / hist" in "\n".join(vs_hist)
+    assert any(l.startswith("| 1 | 1 / 1 | no | 0.400 / 0.200 | yes") for l in ax.exp3b_table(arms))  # 3b ignores 3c

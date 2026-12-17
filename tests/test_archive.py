@@ -37,3 +37,24 @@ def test_prompt_shows_best_design_only_when_it_beats_the_reference():
 def test_idea_is_one_bounded_line_before_the_code():
     assert idea("<think>secret</think>First line.\nSecond.\n```sv\nmodule m; endmodule\n```") == "First line. Second."
     assert len(idea("x" * 1000)) == 203 and idea("```sv\nmodule m; endmodule\n```") == "(no explanation)"
+
+
+def test_prompt_reports_the_shown_designs_reward():
+    t = load_task("popcount")
+    a = Archive()
+    assert a.prompt(t, "formal", "area")[1] is None                 # reference shown
+    a.add("popcount", _completion("worse"), -0.3, "ppa")
+    assert a.prompt(t, "formal", "area")[1] is None                 # still the reference: nothing beats it
+    a.add("popcount", _completion("better"), 0.25, "ppa")
+    msgs, shown = a.prompt(t, "formal", "area")
+    assert shown == 0.25 and msgs == a.messages(t, "formal", "area")
+
+
+def test_no_change_shown_only_rescores_exact_matches_of_the_shown_reward():
+    from gatedrtl.rl.reward_server import no_change_shown
+    item = {"no_change": -1.0, "shown_reward": 0.25}
+    assert no_change_shown({"total": 0.25, "stage": "ppa"}, item) == {"total": -1.0, "stage": "no_change_shown"}
+    assert no_change_shown({"total": 0.3, "stage": "ppa"}, item)["total"] == 0.3        # an improvement
+    assert no_change_shown({"total": 0.1, "stage": "ppa"}, item)["total"] == 0.1        # worse, still scored
+    assert no_change_shown({"total": -2.0, "stage": "gate"}, item)["stage"] == "gate"
+    assert no_change_shown({"total": 0.25, "stage": "ppa"}, {"no_change": -1.0})["total"] == 0.25  # reference shown

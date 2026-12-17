@@ -9,3 +9,4 @@ Claude assisted with development and experimental workflows. Source files retain
 | 2026-10-14 | Build the RTL verifier, PPA evaluation flow and initial tasks |
 | 2026-10-14 | Measure verifier false passes and proxy accuracy in Experiments 1 and 2 |
 | 2026-10-17 | Add LLM search, the GRPO harness and optimizer baselines |
+| 2026-10-18 | Record the confirmatory GRPO protocol after pilot runs |

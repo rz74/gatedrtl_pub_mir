@@ -47,7 +47,8 @@ def _score_one(item: dict) -> dict:
     rtl = extract_rtl(strip_thinking(item["completion"]))
     cand = Candidate.from_text(rtl if rtl is not None else item["completion"], name=task.reference_path.name)
     rec = evaluate(task, cand, tiers=tiers)
-    r = rw.compute(rec, ref["tiers"]["synth"]["metrics"], gate, rw.Objective.load(task, objective), "synth")
+    r = rw.compute(rec, ref["tiers"]["synth"]["metrics"], gate, rw.Objective.load(task, objective), "synth",
+                   no_change=item.get("no_change"))
     t = rec["tiers"]
     return {"reward": r["total"], "stage": r["stage"], "truth": ground_truth(rec), "extracted": rtl is not None,
             "rtl_hash": cand.rtl_hash, "lint": t.get("lint", {}).get("status"),
@@ -76,7 +77,8 @@ class Scorer:
     def score(self, items: list[dict], meta: dict) -> list[dict]:
         t0 = time.monotonic()
         # identical requests in one batch (frequent in GRPO groups) would race on one work directory: score once
-        key = lambda it: json.dumps({k: it.get(k) for k in ("task", "params", "gate", "objective", "completion")},
+        key = lambda it: json.dumps({k: it.get(k) for k in ("task", "params", "gate", "objective", "no_change",
+                                                             "completion")},
                                     sort_keys=True)
         with self._warm_lock:   # evaluate each reference once, before workers would all evaluate it at once
             new_tasks = {json.dumps([it["task"], it.get("params") or {}]) for it in items} - self._warm

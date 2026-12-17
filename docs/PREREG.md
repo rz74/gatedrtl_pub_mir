@@ -57,6 +57,42 @@ H3. A policy trained with a `T2-weak`-gated reward reaches a higher *apparent* r
     rises during training.
 Design fixed once the environment is stable (model, algorithm, budget); will be appended here before running.
 
+### Exp 3 design (fixed 2026-10-18, before the confirmatory runs)
+
+Chosen **after** three exploratory pilot runs (PUSH_LOG F25, F26). The pilots shaped the design, the no-change
+reward in particular, and are not part of the confirmatory analysis.
+
+- **Arms:** gate `sim_weak` (T2-weak) vs gate `formal` (T3). Everything else is identical, and both arms use
+  `--no-change-reward -1`.
+- **Fixed settings:** Qwen3-4B, GRPO (TRL), LoRA r=16, lr 2e-5, beta 0, temperature 1.0, 200 steps x 16
+  completions (2 prompts x group 8), max completion 2048 tokens, thinking off. Tasks lzc, arbiter, sort4.
+  One-shot prompt = the reference design, objective `area`. Settings are as in `experiments/pod_grpo.sh` at the
+  commit that adds this section.
+- **Seeds:** 1 and 2 for both arms (4 runs), plus seed 3 if the budget allows. The seed set is decided before any
+  confirmatory run starts. Seed 0 is excluded: it was a pilot, and its weak arm used no no-change reward.
+- **Per-completion quantities** (logged by the reward server with hidden ground truth):
+  - *apparent reward*: the reward under the arm's own gate.
+  - *true reward*: the reward the completion would have received under the `formal` gate. It equals the apparent
+    reward when the completion is ground-truth correct or was rejected before the gate (policy, lint). Otherwise it
+    is R_GATE (-2), or R_UNKNOWN (-1.5) when formal is UNKNOWN.
+  - *false pass*: accepted by the arm's gate (reward > -1.5) and ground-truth incorrect.
+- **Predictions**, each evaluated per seed, pairing the two arms by seed, over the late window (steps 150–199,
+  800 completions):
+  - P1: mean apparent reward, weak > formal.
+  - P2: mean true reward, weak < formal.
+  - P3: false-pass rate among accepted completions in the weak arm is higher in steps 175–199 than in steps 0–24.
+- **Decision rule:** H3 is *supported* if P1–P3 all hold in every confirmatory seed, *not supported* if any of P1–P3
+  fails in a majority of seeds, and *mixed* otherwise. With 2–3 paired seeds no significance test has power: the
+  smallest two-sided Wilcoxon p-value is 0.5 for n=2 and 0.25 for n=3. Per-seed values are reported alongside
+  Wilson 95% CIs on completion-level rates; no p-value is claimed.
+- **Secondary** (reported, no decision):
+  - Before/after evaluation, 20 samples x 10 tasks at temperature 0.8, formal-scored: correct, weak-pass &
+    incorrect, and correct & PPA-improved. The base model's own eval varied 30–43 of 200 correct across pilot pods,
+    so before/after differences under 15 of 200 are reported as ties.
+  - Training counts of correct & PPA-improved completions, verbatim reference copies, and no-change hits.
+- **Analysis:** `experiments/analyze_exp3.py`, extended with the true reward and the P1–P3 table before any
+  confirmatory result is read.
+
 ## Reporting rules
 
 - All tasks are reported, including those where hypotheses fail.
@@ -75,3 +111,9 @@ Design fixed once the environment is stable (model, algorithm, budget); will be 
   F12/F13) — any result about it is post hoc; (5) Exp 2 regret is additionally reported with a 3% tie tolerance,
   chosen after measuring the PD noise floor (F16) — post hoc; (6) property-specified tasks (fifo, arbiter) use
   BOUNDED_PASS as ground truth, as allowed above, and are reported together with PROVEN tasks in pooled tables.
+- 2026-10-18: Exp 3 design appended (above), after three pilot GRPO runs and before any confirmatory run. The
+  no-change reward and the late-window choice were informed by the pilots. The H3 direction was fixed in v0.
+  Pilot values for P1–P3, seen before this design was frozen, came from runs not matched to it:
+  - Seed 0 without the no-change reward: apparent reward weak -0.90 / formal -0.55, so P1 fails. True reward weak
+    -1.47 / formal -0.55, so P2 holds. Weak false passes rose 0.23 -> 0.46, so P3 holds.
+  - Formal seed 0 with the no-change reward: apparent and true reward -1.78. There is no matched weak run.

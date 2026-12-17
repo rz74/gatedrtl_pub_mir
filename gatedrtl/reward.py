@@ -84,7 +84,18 @@ def gate_passed(rec: dict, gate: str) -> tuple[bool | None, str]:
     raise ValueError(gate)
 
 
-def compute(rec: dict, ref_metrics: dict, gate: str, objective: Objective, ppa_source: str = "synth") -> dict:
+def same_ppa(cand: dict, ref: dict) -> bool:
+    """Synthesized to the reference's area and timing: the reference itself or a cosmetic edit of it."""
+    keys = [k for k in ("area_um2", "wns_ns") if ref.get(k) is not None]
+    return bool(keys) and all(cand.get(k) is not None and abs(cand[k] - ref[k]) <= 1e-9 * max(1.0, abs(ref[k]))
+                              for k in keys)
+
+
+def compute(rec: dict, ref_metrics: dict, gate: str, objective: Objective, ppa_source: str = "synth",
+            no_change: float | None = None) -> dict:
+    """``no_change``: reward for a gated-correct design with exactly the reference's PPA (default: its PPA score,
+    0). GRPO under the formal gate converged on returning the reference (PUSH_LOG F25); setting this to -PPA_CLIP
+    makes any correct rewrite worth at least as much as a copy while keeping a copy above every failure."""
     t = rec["tiers"]
     lint = t.get("lint", {})
     if lint.get("status") == "POLICY_VIOLATION" or lint.get("status") == "INTERFACE_MISMATCH":
@@ -99,5 +110,7 @@ def compute(rec: dict, ref_metrics: dict, gate: str, objective: Objective, ppa_s
     ppa = t.get(ppa_source, {})
     if not ppa.get("ok"):
         return {"total": R_PPA_FAIL, "stage": "ppa", "why": ppa.get("status")}
+    if no_change is not None and same_ppa(ppa["metrics"], ref_metrics):
+        return {"total": no_change, "stage": "no_change", "objective": objective.name}
     s, comp = objective.score(ppa["metrics"], ref_metrics)
     return {"total": s, "stage": "ppa", "objective": objective.name, "components": comp}

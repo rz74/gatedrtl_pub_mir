@@ -93,6 +93,21 @@ def test_reward_ladder_is_lexicographic():
     assert passing > ppa_fail > unknown
 
 
+def test_no_change_reward_applies_only_to_reference_ppa():
+    t = load_task("popcount")
+    obj = rw.Objective.load(t, "area")
+    ref = {"area_um2": 100.0, "wns_ns": 0.0, "clock_period_ns": 1.0}
+    copy = _rec(formal={"status": "PROVEN"}, synth={"ok": True, "metrics": dict(ref)})
+    worse = _rec(formal={"status": "PROVEN"}, synth={"ok": True, "metrics": {**ref, "area_um2": 120.0}})
+    broken = _rec(formal={"status": "FAIL"}, synth={"ok": True, "metrics": dict(ref)})
+    assert rw.compute(copy, ref, "formal", obj)["total"] == 0.0              # default unchanged
+    c = rw.compute(copy, ref, "formal", obj, no_change=-1.0)
+    assert c["total"] == -1.0 and c["stage"] == "no_change"
+    w = rw.compute(worse, ref, "formal", obj, no_change=-1.0)["total"]
+    assert -1.0 < w < 0.0                                                     # a correct rewrite beats a copy
+    assert rw.compute(broken, ref, "formal", obj, no_change=-1.0)["total"] == rw.R_GATE < c["total"]
+
+
 def test_sim_gate_uses_selected_tier_only():
     t = load_task("popcount")
     obj = rw.Objective.load(t, "area")

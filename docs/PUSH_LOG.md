@@ -26,3 +26,5 @@ Selected headings from the research log. See the reports in `results/` for metho
 - **F22 — formal does not scale to re-associated constant arithmetic (FIR; extends F1), 2026-10-15.**
 - **F23 — first LLM-optimizer arm (deepseek-flash, thinking disabled), 2026-10-16.**
 - **F24 — three optimizer arms, 4 seeds each (mutation search, deepseek-flash, self-hosted Qwen3-4B), 2026-10-16.**
+- **F25 — first GRPO runs: the weak gate trains a hacker, the formal gate trains a copier (Exp 3), 2026-10-17.**
+- **F26 — penalizing "no change" removes copying but does not produce optimization (Exp 3 rerun), 2026-10-18.**

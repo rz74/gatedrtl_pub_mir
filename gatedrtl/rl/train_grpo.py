@@ -29,12 +29,12 @@ from gatedrtl.llm.prompt import build_messages  # noqa: E402
 from gatedrtl.task import load_task  # noqa: E402
 
 
-def make_reward_fn(url: str, run_id: str):
+def make_reward_fn(url: str, run_id: str, no_change: float | None = None):
     step = {"n": 0}
 
     def gatedrtl_reward(prompts, completions, task, gate, objective, **kw):
         texts = [c[-1]["content"] if isinstance(c, list) else c for c in completions]
-        items = [{"task": t, "gate": g, "objective": o, "completion": x}
+        items = [{"task": t, "gate": g, "objective": o, "completion": x, "no_change": no_change}
                  for t, g, o, x in zip(task, gate, objective, texts)]
         body = json.dumps({"items": items, "meta": {"run": run_id, "call": step["n"]}}).encode()
         req = urllib.request.Request(url.rstrip("/") + "/score", data=body,
@@ -81,6 +81,8 @@ def main(argv=None):
     ap.add_argument("--max-model-len", type=int, default=6144, help="vLLM context (prompt + completion)")
     ap.add_argument("--thinking", action="store_true", help="enable the chat template's thinking mode (Qwen3)")
     ap.add_argument("--grad-ckpt", action="store_true", help="gradient checkpointing (less memory, slower)")
+    ap.add_argument("--no-change-reward", type=float, default=None,
+                    help="reward for a correct design with the reference's exact PPA (default: 0, its PPA score)")
     ap.add_argument("--cpu", action="store_true")
     a = ap.parse_args(argv)
 
@@ -106,7 +108,7 @@ def main(argv=None):
     )
     peft = LoraConfig(r=a.lora_r, lora_alpha=2 * a.lora_r, target_modules="all-linear", task_type="CAUSAL_LM") \
         if a.lora_r else None
-    trainer = GRPOTrainer(model=a.model, reward_funcs=[make_reward_fn(a.reward_url, run_id)], args=cfg,
+    trainer = GRPOTrainer(model=a.model, reward_funcs=[make_reward_fn(a.reward_url, run_id, a.no_change_reward)], args=cfg,
                           train_dataset=ds, peft_config=peft)
     trainer.train()
     trainer.save_model(a.out)

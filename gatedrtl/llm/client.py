@@ -156,4 +156,5 @@ class MockLLM:
 
 def make_client(model: str | None, **kw):
     return MockLLM(**{k: v for k, v in kw.items() if k in ("seed", "max_tokens_total")}) if model == "mock" \
-        else ChatClient(model=model, max_tokens_total=kw.get("max_tokens_total"))
+        else ChatClient(model=model, max_tokens_total=kw.get("max_tokens_total"),
+                        **({"timeout_s": kw["timeout_s"]} if "timeout_s" in kw else {}))

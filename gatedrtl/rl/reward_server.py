@@ -28,6 +28,7 @@ from pathlib import Path
 
 from .. import reward as rw
 from ..candidate import Candidate
+from ..env import _ppa_view, feedback
 from ..evaluate import evaluate
 from ..llm.prompt import extract_rtl, strip_thinking
 from ..optimizers.evolve import ground_truth
@@ -62,12 +63,18 @@ def _score_one(item: dict) -> dict:
                    no_change=item.get("no_change"))
     r = no_change_shown(r, item)
     t = rec["tiers"]
-    return {"reward": r["total"], "stage": r["stage"], "truth": ground_truth(rec), "extracted": rtl is not None,
-            "rtl_hash": cand.rtl_hash, "lint": t.get("lint", {}).get("status"),
-            "formal": t.get("formal", {}).get("status"),
-            "sim": {k: v.get("pass") for k, v in t.get("sim", {}).get("tiers", {}).items()},
-            "synth": t.get("synth", {}).get("metrics"), "eval_wall_s": rec.get("wall_s"),
-            "rtl": rtl}
+    out = {"reward": r["total"], "stage": r["stage"], "truth": ground_truth(rec), "extracted": rtl is not None,
+           "rtl_hash": cand.rtl_hash, "lint": t.get("lint", {}).get("status"),
+           "formal": t.get("formal", {}).get("status"),
+           "sim": {k: v.get("pass") for k, v in t.get("sim", {}).get("tiers", {}).items()},
+           "synth": t.get("synth", {}).get("metrics"), "eval_wall_s": rec.get("wall_s"),
+           "rtl": rtl}
+    if item.get("with_feedback"):   # what the gate lets an agent see (Exp 4 repair turns), with the reference's PPA
+        fb = feedback(rec, gate, "synth")
+        fb["reward"] = round(r["total"], 4)
+        fb["reference_ppa"] = _ppa_view(ref["tiers"]["synth"]["metrics"])
+        out["feedback"] = fb
+    return out
 
 
 def _warm_ref(task_params):

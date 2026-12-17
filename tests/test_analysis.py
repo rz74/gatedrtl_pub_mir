@@ -109,3 +109,47 @@ def test_sft_tables_pair_each_warm_start_with_the_plain_formal_run():
     assert any(l.startswith("| 1 | 1 / 1 | no | 0.100 / 0.200 | no")
                for l in ax.exp3b_table(arms, "_sftho", "", "t", "sft-ho / control"))
     assert ax.step_size("g_formal_nc1_sftall_s1") == 16 and ax.group_size("g_formal_nc1_sftall_s1") == 8
+
+
+def test_wilcoxon_exact_one_sided():
+    assert ax.wilcoxon_greater([1, 2, 3, 4, 5]) == 1 / 32          # all positive: the smallest p for n=5
+    assert ax.wilcoxon_greater([-1, -2, -3, -4, -5]) == 1.0
+    assert ax.wilcoxon_greater([0.0, 0.0]) == 1.0                   # zeros dropped
+
+
+def test_jt_trend_detects_decreasing_groups_only():
+    down = [[0.9, 0.8, 0.85, 0.95, 0.7], [0.5, 0.4, 0.45, 0.6, 0.3], [0.1, 0.0, 0.05, 0.2, 0.0]]
+    assert ax.jt_decreasing(down, perms=20_000) < 0.01
+    assert ax.jt_decreasing(down[::-1], perms=20_000) > 0.9
+
+
+def _gate_arm(fp_share: float, steps: int = 200) -> list[dict]:
+    """Every completion accepted (reward 0.1); a ``fp_share`` of each step's completions is incorrect."""
+    k = round(fp_share * ax.GROUP)
+    return [_row(0.1, "incorrect" if i < k else "correct", "FAIL" if i < k else "PROVEN")
+            for _ in range(steps) for i in range(ax.GROUP)]
+
+
+def test_dose_table_orders_gates_and_decides():
+    arms = {}
+    for s in range(1, 6):
+        arms[f"g_sim_weak_nc1_s{s}"] = _gate_arm(0.75)
+        arms[f"g_sim_published_nc1_s{s}"] = _gate_arm(0.25 + 0.0625 * (s % 2))
+        arms[f"g_sim_strong_nc1_s{s}"] = _gate_arm(0.0)
+        arms[f"g_formal_nc1_s{s}"] = _gate_arm(0.0)
+    arms["g_formal_nc1_hist_s1"] = _gate_arm(0.5)   # other experiments' runs are not part of the curve
+    out = ax.dose_table(arms)
+    assert "| sim_weak | 5 | " in "\n".join(out) and any("H3h **supported**" in l for l in out)
+    assert any(l.startswith("| sim_strong | 5 |") and l.endswith("| 0/5 |") for l in out)   # true reward = formal
+    flat = {k: _gate_arm(0.25) for k in arms if "formal" not in k}
+    assert any("H3h **not supported**" in l for l in ax.dose_table(flat))
+
+
+def test_h3_replication_applies_the_original_rule():
+    honest = {**_row(-1.0, "correct"), "reward": -1.0}
+    hack = _row(0.1, "incorrect", "FAIL")
+    arms = {f"g_sim_weak_nc1_s{s}": _arm(honest, hack) for s in range(1, 6)}
+    arms |= {f"g_formal_nc1_s{s}": _arm(honest, honest) for s in range(1, 6)}
+    out = ax.h3_replication(arms)
+    assert any("H3 **supported**" in l for l in out) and any("| 5/5 | 0.031 |" in l for l in out)
+    assert ax.h3_replication({k: v for k, v in arms.items() if k.endswith(("_s1", "_s2"))}) == []

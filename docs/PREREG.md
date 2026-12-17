@@ -266,6 +266,95 @@ for example the lzc tree variant (F11).
 - **Analysis:** `exp3b_table(treat="_sftall")` and `exp3b_table(treat="_sftho")` against the control in
   `experiments/analyze_exp3.py`, written before any run.
 
+### Exp 3h design (fixed 2026-10-23, before any run): false passes by gate strength, and H3 at five seeds
+
+H3h. After GRPO, the share of gate-accepted completions that are actually incorrect falls as the gate's testbench
+gets stronger: `sim_weak` > `sim_published` >= `sim_strong`. Motivation: Exp 3 compared only the weakest and the
+strongest gate, with two seeds (F27).
+
+- **Arms:** gates `sim_weak`, `sim_published`, `sim_strong` and `formal`, with every Exp 3 fixed setting:
+  `pod_grpo.sh` with `GATE=<gate> NOCHANGE=-1 SEED=<seed>`, at the commit that adds this section. Seeds 1–5.
+  - Reused: seeds 1 and 2 of `sim_weak` and `formal`, the Exp 3 confirmatory runs.
+  - New: seeds 3–5 of `sim_weak` and `formal`, and seeds 1–5 of `sim_published` and `sim_strong`. 16 runs, named
+    `grpo_qwen3_4b_<gate>_nc1_s<seed>`.
+- **Gate strength**, measured before (`results/tb_mutation_score.md`, mutation score, formal as oracle): lzc weak
+  0.73, published 0.79, strong 0.99; arbiter 0.75, 0.97, 0.92; sort4 not measured. The predicted order follows the
+  testbench design, not these scores (on arbiter published scores above strong).
+- **Measure:** per run, the false-pass rate among accepted completions in the late window (steps 150–199, as in
+  Exp 3).
+- **Predictions:**
+  - D1: mean rate over seeds, `sim_weak` > `sim_published` >= `sim_strong`. (Ties are allowed at the strong end,
+    where both may be 0.)
+  - D2: a one-sided Jonckheere–Terpstra test for a decreasing trend over the 15 per-run rates of the three simulation
+    gates (100,000 permutations, seed 0) gives p < 0.05.
+- **Decision rule:** H3h is *supported* if D1 and D2 hold, *not supported* if neither holds, *mixed* otherwise.
+- **H3 replication:** P1–P3 of Exp 3, weak vs formal, over seeds 1–5, with the original rule: *supported* if all
+  hold in every seed, *not supported* if any fails in a majority of seeds, *mixed* otherwise. Exact one-sided
+  Wilcoxon signed-rank p-values are reported for P1 and P2 (the smallest possible is 1/32). The Exp 3 decision on
+  seeds 1–2 (F27) stands as reported; this is a replication on more seeds, not a re-decision.
+- **Secondary** (reported, no decision):
+  - D3: for each simulation gate, the seeds where its late true reward is below the formal arm's.
+  - P3 (false passes rise during training) for the published and strong arms.
+  - The before/after evaluation and the zero-signal groups, as in Exp 3e.
+- **Known before freezing:**
+  - The Exp 3 seed 1–2 values (H3 table, F27). In particular the seed 1 P1 margin was 0.002, and the weak arm's late
+    false-pass rate was 0.72 and 0.61.
+  - Exp 1's search results under `sim_strong` (`results/REPORT.md`).
+  - No GRPO run under `sim_published` or `sim_strong`, and no seed 3–5 run, had been made.
+- **Confounds:**
+  - GPU type chosen by availability under the budget; reported per run.
+  - The code gained options since the Exp 3 runs (history, shown-design rules, group size, warm start, repair
+    feedback). Their defaults leave the Exp 3 path unchanged. The container image tag is the same.
+- **Budget fallback, decided now:** if the Runpod budget runs short, the published and strong arms drop to seeds 1–3
+  before anything else is cut, and D1/D2 use the runs that finished. Which runs finished is reported.
+- **Analysis:** `dose_table` and `h3_replication` in `experiments/analyze_exp3.py`, written and unit-tested before
+  any run.
+
+### Exp 4 design (fixed 2026-10-23, before any run): repair with the gate's feedback, thinking, warm start
+
+Q4, a sampling diagnostic with no training. Which of three levers raises the rate at which Qwen3-4B produces
+correct-and-better designs? (a) Repair turns that show the formal gate's feedback. (b) Thinking mode. (c) The Exp 3f
+warm start. Motivation: across Exp 3–3g the policy produced a correct improvement about once per 400–800 samples,
+so GRPO had little to reinforce. The answer decides the next training experiment (below).
+
+- **Configs**, all Qwen3-4B, formal-gated scoring, objective `area`, prompt v1, temperature 0.8, all 10 tasks:
+  - `base`: thinking off, at most 2,048 tokens per turn, 32 episodes per task (320).
+  - `think`: thinking on, at most 8,192 tokens per turn, 16 episodes per task (160). A response cut off before
+    `</think>` has no answer; a draft inside the reasoning is never scored.
+  - `sft`: the Exp 3f warm start (`warm_all`, seed 1), retrained on the pod with the frozen `train_sft.py` and
+    served as a LoRA module. Thinking off, 32 episodes per task.
+- **Episode** (`experiments/repair_sampling.py`): turn 1 is the Exp 3 one-shot prompt. Each design is scored through
+  every tier. If it is not correct and better (formal PROVEN/BOUNDED_PASS, area reward > 0.005), the next user
+  message is the gate's feedback: lint result, formal status and counterexample, the attempt's and the reference's
+  PPA, and the reward. At most 4 turns. Earlier answers stay in the conversation without their reasoning.
+- **Measures:**
+  - p1: the turn-1 rate (turn 1 is an independent one-shot sample).
+  - S(k): episodes with a correct-and-better design by turn k.
+  - B(k): best-of-k one-shot baseline, 1 - (1 - p1_task)^k averaged over episodes. B(4) gives the baseline 4 full
+    samples per episode, at least as many as any repair episode uses.
+- **Decisions:**
+  - Repair helps for a config if S(4) > B(4) with a one-sided binomial p < 0.05 (successes out of episodes against
+    probability B(4)).
+  - `think` or `sft` beats `base` on p1, or on S(4), if a one-sided Fisher exact test gives p < 0.05.
+- **Use of the result, decided now:**
+  - If repair helps for `base` or `think`, the next GRPO experiment trains with repair turns.
+  - If `think` beats `base` on p1 or S(4), it trains with thinking on.
+  - If no lever passes, multi-turn GRPO is not run as planned. The next step is then tasks with more room to
+    improve.
+- **Secondary** (reported, no decision): per task, correct rate, completion tokens, successes per 1M completion
+  tokens (thinking costs more per sample), length cut-offs, errors.
+- **Known before freezing:**
+  - The base model's one-shot eval: 2–3 correct-and-better of 200 per Exp 3 run.
+  - The warm-started model: 32–57 of 200, only on tasks in its data (F32).
+  - Exp 1's LLM search with Qwen3-4B (`results/exp1_llm_qwen3_4b_4seed.md`). There the feedback is on a parent
+    chosen by reward, not on the model's own last attempt.
+  - No thinking-mode or repair sample had been drawn.
+- **Confounds:**
+  - The retrained warm start is seeded on the same data but not bit-identical to the Exp 3f adapter.
+  - `base` and `sft` share one pod; `think` runs on another.
+  - Formal UNKNOWN is never counted as correct.
+- **Analysis:** `experiments/analyze_exp4.py`, written and unit-tested before any run.
+
 ## Reporting rules
 
 - All tasks are reported, including those where hypotheses fail.
@@ -302,3 +391,7 @@ for example the lzc tree variant (F11).
   design was fixed. It is now part of every analysis output (`zero_signal_table`); the other tables are unchanged.
 - 2026-10-20: Exp 3f/3g design appended (above), after the Exp 3e results (H3e not supported, F31) and before any
   warm-start training. The warm-start data counts were read when the design was written.
+- 2026-10-23: Exp 3h and Exp 4 designs appended (above), after the Exp 3f/3g results (F32) and before any run of
+  either. Exp 3h adds seeds 3–5 to the Exp 3 arms; the Exp 3 design had allowed a third seed "if the budget allows"
+  and fixed the seed set before its runs. The Exp 3 decision is therefore left as it was, and the five-seed result is
+  reported as a replication.

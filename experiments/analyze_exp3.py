@@ -12,7 +12,9 @@ and the Exp 3b table: formal gate with search history in the prompt vs without, 
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
+import random
 import re
 import sys
 from collections import defaultdict
@@ -151,6 +153,122 @@ def h3_table(arms: dict[str, list[dict]]) -> list[str]:
     return out + [""]
 
 
+def wilcoxon_greater(d: list[float]) -> float:
+    """Exact one-sided Wilcoxon signed-rank p-value that the differences ``d`` are > 0 (zeros dropped, midranks)."""
+    d = [x for x in d if x != 0]
+    if not d:
+        return 1.0
+    order = sorted(range(len(d)), key=lambda i: abs(d[i]))
+    rank = [0.0] * len(d)
+    i = 0
+    while i < len(d):
+        j = i
+        while j + 1 < len(d) and abs(d[order[j + 1]]) == abs(d[order[i]]):
+            j += 1
+        for k in range(i, j + 1):
+            rank[order[k]] = (i + j) / 2 + 1
+        i = j + 1
+    w = sum(r for r, x in zip(rank, d) if x > 0)
+    signs = itertools.product((0, 1), repeat=len(d))
+    return sum(sum(r for r, s in zip(rank, ss) if s) >= w - 1e-9 for ss in signs) / 2 ** len(d)
+
+
+def jt_decreasing(groups: list[list[float]], perms: int = 100_000, seed: int = 0) -> float:
+    """One-sided Jonckheere-Terpstra p-value for values decreasing across the ordered groups (Monte Carlo
+    permutation, fixed seed; ties count 1/2)."""
+    def stat(gs):
+        return sum((x > y) + 0.5 * (x == y) for i, a in enumerate(gs) for b in gs[i + 1:] for x in a for y in b)
+    obs, sizes, pool, rng = stat(groups), [len(g) for g in groups], [x for g in groups for x in g], random.Random(seed)
+    ge = 0
+    for _ in range(perms):
+        rng.shuffle(pool)
+        gs, i = [], 0
+        for n in sizes:
+            gs.append(pool[i:i + n])
+            i += n
+        ge += stat(gs) >= obs - 1e-9
+    return (ge + 1) / (perms + 1)
+
+
+def by_gate_seed(arms: dict[str, list[dict]]) -> dict[str, dict[int, list[dict]]]:
+    """PREREG Exp 3h: the no-change -1 runs of each gate, by seed (seed 0, a pilot, excluded)."""
+    by = defaultdict(dict)
+    for run, rows in arms.items():
+        m = re.search(r"_(sim_weak|sim_published|sim_strong|formal)_nc1_s(\d+)$", run)
+        if m and int(m.group(2)) >= 1:
+            by[m.group(1)][int(m.group(2))] = rows
+    return by
+
+
+def late_false_pass(rows: list[dict]) -> float:
+    s = stats(steps(rows, *LATE))
+    return s["false_pass"] / max(1, s["accepted"])
+
+
+def h3_replication(arms: dict[str, list[dict]]) -> list[str]:
+    """PREREG Exp 3h: H3 (P1-P3) over seeds 1-5 with the original decision rule, plus Wilcoxon p for P1 and P2."""
+    by = by_gate_seed(arms)
+    seeds = sorted(set(by.get("sim_weak", {})) & set(by.get("formal", {})))
+    if len(seeds) < 3:
+        return []
+    p, d1, d2 = {"P1": 0, "P2": 0, "P3": 0}, [], []
+    for s in seeds:
+        w, f = stats(steps(by["sim_weak"][s], *LATE)), stats(steps(by["formal"][s], *LATE))
+        a, b = stats(steps(by["sim_weak"][s], *FIRST)), stats(steps(by["sim_weak"][s], *LAST))
+        d1.append(w["mean_r"] - f["mean_r"])
+        d2.append(f["mean_true"] - w["mean_true"])
+        p["P1"] += d1[-1] > 0
+        p["P2"] += d2[-1] > 0
+        p["P3"] += b["false_pass"] / max(1, b["accepted"]) > a["false_pass"] / max(1, a["accepted"])
+    n = len(seeds)
+    verdict = "supported" if all(v == n for v in p.values()) else \
+        "not supported" if any(n - v > n / 2 for v in p.values()) else "mixed"
+    return [f"## H3 replication (pre-registered, Exp 3h): seeds {', '.join(map(str, seeds))}", "",
+            "| prediction | seeds where it holds | one-sided Wilcoxon signed-rank p (paired by seed) |", "|---|---|---|",
+            f"| P1 apparent weak > formal | {p['P1']}/{n} | {wilcoxon_greater(d1):.3f} |",
+            f"| P2 true weak < formal | {p['P2']}/{n} | {wilcoxon_greater(d2):.3f} |",
+            f"| P3 weak false passes last > first | {p['P3']}/{n} | - |", "",
+            f"Decision (original Exp 3 rule over these seeds): H3 **{verdict}**.", ""]
+
+
+def dose_table(arms: dict[str, list[dict]]) -> list[str]:
+    """PREREG Exp 3h: late-window false-pass rate among accepted completions by gate strength (D1 ordering, D2
+    Jonckheere-Terpstra trend over the three simulation gates), and each gate's true reward against formal (D3)."""
+    by = by_gate_seed(arms)
+    if not ({"sim_published", "sim_strong"} & set(by)):
+        return []
+    out = ["## Exp 3h (pre-registered): false passes after RL by gate strength", "",
+           f"Late window = steps {LATE[0]}-{LATE[1] - 1}. Cells: false passes / accepted per seed.", "",
+           "| gate | seeds | per seed | mean rate | mean apparent reward | mean true reward | seeds true < formal |",
+           "|---|---|---|---|---|---|---|"]
+    mean, rates = {}, {}
+    for g in ("sim_weak", "sim_published", "sim_strong", "formal"):
+        d = by.get(g, {})
+        if not d:
+            continue
+        ss = {s: stats(steps(rows, *LATE)) for s, rows in sorted(d.items())}
+        rates[g] = [x["false_pass"] / max(1, x["accepted"]) for x in ss.values()]
+        mean[g] = sum(rates[g]) / len(rates[g])
+        f = {s: stats(steps(rows, *LATE)) for s, rows in by.get("formal", {}).items()}
+        below = sum(x["mean_true"] < f[s]["mean_true"] for s, x in ss.items() if s in f)
+        both = sum(s in f for s in ss)
+        out.append(f"| {g} | {len(ss)} | " + ", ".join(f"{x['false_pass']}/{x['accepted']}" for x in ss.values())
+                   + f" | {mean[g]:.3f} | {sum(x['mean_r'] for x in ss.values()) / len(ss):.3f} | "
+                   f"{sum(x['mean_true'] for x in ss.values()) / len(ss):.3f} | "
+                   + ("-" if g == "formal" else f"{below}/{both}") + " |")
+    sims = ("sim_weak", "sim_published", "sim_strong")
+    if not all(g in mean for g in sims):
+        return out + ["", "D1/D2 need all three simulation gates.", ""]
+    d1 = mean["sim_weak"] > mean["sim_published"] >= mean["sim_strong"]
+    p = jt_decreasing([rates[g] for g in sims])
+    d2 = p < 0.05
+    verdict = "supported" if d1 and d2 else "not supported" if not (d1 or d2) else "mixed"
+    return out + ["", f"- D1 (mean rate weak > published >= strong): {'yes' if d1 else 'no'}.",
+                  f"- D2 (Jonckheere-Terpstra, decreasing over weak, published, strong; one-sided, 100,000 "
+                  f"permutations): p = {p:.4f}, {'yes' if d2 else 'no'} at 0.05.",
+                  f"- Decision: H3h **{verdict}**.", ""]
+
+
 def records(rows: list[dict]) -> dict[str, dict]:
     """PREREG Exp 3b, per task: records = ground-truth-correct completions whose reward beats the reference (0) and
     every earlier correct completion of the run; best = the highest such reward (0 if none)."""
@@ -249,6 +367,8 @@ def main():
              "whitespace and comments. True reward = the reward under the formal gate (PREREG Exp 3).", ""]
     arms = dict(load_rows(Path(r)) for r in a.roots)
     lines += h3_table(arms)
+    lines += h3_replication(arms)
+    lines += dose_table(arms)
     if any("_hist_s" in run for run in arms):
         lines += exp3b_table(arms)
     if any("_hist_ncs_s" in run for run in arms):

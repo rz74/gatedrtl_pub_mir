@@ -113,6 +113,21 @@ GATE=formal NOCHANGE=-1 SFT=all SEED=1 bash experiments/pod_grpo.sh > build/pod_
 The runs (`*_sftall_s<seed>`, `*_sftho_s<seed>`) pair with the Exp 3 formal runs. Their "before" eval is the
 warm-started model, not the base.
 
+Exp 3h (false passes by gate strength) is the Exp 3 command with `GATE=sim_published` or `GATE=sim_strong`, seeds
+1–5, plus seeds 3–5 of the weak and formal arms. `analyze_exp3.py` adds the dose-response table and the five-seed
+H3 replication when those runs are present.
+
+## Exp 4 — repair with the gate's feedback vs one-shot sampling (no training)
+
+```bash
+CONFIGS="base sft" bash experiments/pod_exp4.sh > build/pod_exp4.log 2>&1   # one pod
+CONFIGS=think bash experiments/pod_exp4.sh > build/pod_exp4.log 2>&1        # another pod
+python experiments/analyze_exp4.py results/raw/exp4/*.jsonl --md results/exp4_repair.md
+```
+
+`experiments/repair_sampling.py` runs episodes of up to 4 turns. Each failed or unimproved design is answered with
+the formal gate's feedback (counterexample, PPA, reward). Turn 1 doubles as the one-shot baseline.
+
 ## Tests
 
 ```bash

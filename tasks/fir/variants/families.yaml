@@ -1,0 +1,9 @@
+fold:
+  file: fold.sv
+  grid:
+    PIPE: [0, 1]
+    IN_REG: [0, 1]
+transposed:
+  file: transposed.sv
+  grid:
+    IN_REG: [0, 1]

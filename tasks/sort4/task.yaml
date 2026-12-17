@@ -1,0 +1,22 @@
+# GatedRTL task definition: 4-element sorting network
+name: sort4
+kind: stream_comb
+top: sort4
+spec: spec.md
+reference: ref/sort4.sv
+golden: golden.py:sort4
+params:
+  W: 8
+ports:
+  clk:      {dir: in,  width: 1, role: clock}
+  in_data:  {dir: in,  width: "4*W"}
+  out_data: {dir: out, width: "4*W"}
+latency:
+  reference: 1
+  allowed: [1, 2, 3, 4]
+clock_period_ns: 1.3        # reference closes at ~1.29 ns (Nangate45 proxy)
+formal:
+  method: [window_bmc, latency_miter]
+  depth: 8
+  timeout_s: 300
+objectives: objectives.yaml

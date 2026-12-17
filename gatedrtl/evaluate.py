@@ -8,6 +8,7 @@ tier so that verifier tiers can be compared against ground truth. Reward shaping
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 
@@ -82,7 +83,9 @@ def evaluate(task: Task, cand: Candidate, tiers=ALL_TIERS, cfg: dict | None = No
         key = cache_mod.cache_key(tier, tcfg, _task_cfg(task, tier), cand.rtl_hash)
         hit = cache.get(tier, key)
         if hit is None:
-            workdir = workroot / task.name / cand.short_hash / f"{tier}-{key[:8]}"
+            # per-process directory: independent runs (parallel seeds) evaluating the same design at the same time
+            # must not share tool outputs; the cache still deduplicates finished results by content
+            workdir = workroot / task.name / cand.short_hash / f"{tier}-{key[:8]}-{os.getpid()}"
             r = _tier_module(tier).evaluate(task, cand, workdir, tcfg)
             r["cache_key"] = key
             r["cached"] = False

@@ -7,3 +7,4 @@ sim_build/
 *.vcd
 *.fst
 results.xml
+.env

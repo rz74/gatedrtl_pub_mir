@@ -48,18 +48,22 @@ orfs/config.mk, constraints.sdc, objectives.yaml (incl. allowed latency), allowe
 |---|---|---|---|
 | 0 | Read key papers, `docs/PREREG.md` (hypotheses/metrics/seeds), `docs/RELATED.md` | Pre-registration committed | done (papers to be re-read before citing) |
 | 1 | Pinned container; popcount through sim -> formal -> synth+STA -> ORFS -> JSON; cache; CI | `make smoke` passes in CI | done locally (33 tests pass in container); CI workflow written, not yet run on GitHub |
-| 2 | 10 tasks with references, golden models, TB tiers, formal setups | All refs PROVEN, MCY scores for TBs | 8/10 tasks (popcount, lzc, rotl, crc32, mul, fifo, arbiter, skid); refs PROVEN / BOUNDED_PASS; MCY not done; FIR, dot-product missing; skid not yet in Exp 1 |
+| 2 | 10 tasks with references, golden models, TB tiers, formal setups | All refs PROVEN, MCY scores for TBs | 10/10 tasks (+ fir, sort4 on 2026-10-15; fir formal proves only the reference, F22; dot-product replaced by sort4); skid, fir, sort4 not yet in Exp 1 |
 | 3 | Env API (`reset/step`), reward profiles, structured feedback, trajectory logs | Random/evolutionary optimizers run end-to-end | done (evolutionary mutation search) |
-| 4 | LLM optimizer loop (3 feedback conditions x models x seeds) | Candidate pool collected | not started (no API spend authorized) |
+| 4 | LLM optimizer loop (3 feedback conditions x models x seeds) | Candidate pool collected | harness built and tested offline (`llm_search --model mock`, docs/RL_HARNESS.md); waiting for an API key |
 | 5 | PD labeling of formally correct pool; proxy fidelity; replay of P&R policies | Exp 2 figures | pilot done (82 netlists; proxy sufficient on these sizes — needs larger designs) |
 | 6 | Reward-hacking analysis (confusion matrices, impossible-TB, hack taxonomy) | Exp 1 figures | pilot done with mutation search (tables, taxonomy: semantic vs coverage gaps); figures TODO |
-| 7 | RL: GRPO (or justified alternative) with weak-TB vs formal-gated reward | Training curves + hacking over steps | not started (needs GPU) |
+| 7 | RL: GRPO (or justified alternative) with weak-TB vs formal-gated reward | Training curves + hacking over steps | harness built; CPU dry run passed (docs/RL_HARNESS.md); needs GPU + base-model choice |
 | 8 | Ablations, seeds, stats, Docker/CI polish, README, preprint | Tagged release + preprint draft | partial (docs, reproduction guide) |
 
 ### Suggested next steps (from the push)
 
 1. Run CI on GitHub (needs `gh auth login` on the evaluation host) and fix whatever the Linux runner exposes.
 2. Larger / wire-dominated tasks for Exp 2 (the proxy was sufficient on every current task, F-results in PUSH_LOG).
+   Ready to launch (2026-10-15): `sweep --pd-orfs CORE_UTILIZATION=70 --pd-seeds 1,2,3` vs the default 40 % on
+   designs big enough to escape the 40 µm minimum core (synth reference area: sort4 W=32 2643 µm², lzc W=64 2382,
+   rotl W=64 1128, sort4 W=16 1078, fir ≈ 1400–2100; popcount W=128 627 is still min-core). Tiny designs always
+   get the minimum core, so a utilization override cannot tighten them.
 3. MCY mutation scores for every testbench tier, to replace "weak/strong" labels with measured strength (F14).
 4. LLM optimizer baseline (small budget) — the pre-registered Exp 1 design.
 5. Remaining V1 tasks: FIR / dot-product (`stream_window` kind); add skid to Exp 1.

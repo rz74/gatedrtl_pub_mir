@@ -99,3 +99,24 @@ def test_arbiter_checker_safety():
          {"rst": 0, "req": 0b0100, "grant": 0}]
     kinds = {v["kind"] for v in arbiter_check.check(t, 4, 4)["violations"]}
     assert kinds == {"multiple_grants", "grant_without_request", "not_work_conserving"}
+
+
+# ---- stream tasks with input history (FIR) ---------------------------------------------------------------------
+
+def test_history_check_trace_infers_latency_and_skips_unfilled_window():
+    from gatedrtl.task import load_task
+    from gatedrtl.tiers.sim import check_trace
+    t = load_task("fir")
+    golden = t.golden()
+    rng = random.Random(0)
+    stim = [{"x": rng.getrandbits(8)} for _ in range(60)]
+    # a correct latency-2 design: trace[k + L - 1] = golden(window ending at k); garbage while the window fills
+    L = 2
+    trace = [{"y": 0xDEAD} for _ in range(len(stim) + 8)]
+    for k in range(t.history, len(stim)):
+        trace[k + L - 1] = {"y": golden(stim[k - t.history:k + 1], W=8)}
+    r = check_trace(t, stim, trace, {})
+    assert r["pass"] and r["latency"] == 2
+    trace[30 + L - 1] = {"y": (trace[30 + L - 1]["y"] + 1) & 0xFFFF}   # one wrong output
+    r = check_trace(t, stim, trace, {})
+    assert not r["pass"] and r["n_mismatch"] == 1 and r["failing"][0]["cycle"] == 30

@@ -43,6 +43,8 @@ def main(argv=None):
     ap.add_argument("--tiers", default=",".join(ALL_TIERS))
     ap.add_argument("--extra", nargs="*", default=[])
     ap.add_argument("--pd-seeds", default="", help="comma list of GPL seeds: re-run pd per seed (noise floor)")
+    ap.add_argument("--pd-orfs", action="append", default=[],
+                    help="ORFS variable override for the pd tier, e.g. CORE_UTILIZATION=70 (repeatable)")
     ap.add_argument("--only-family", default="", help="comma list: evaluate only these families (e.g. reference)")
     ap.add_argument("--jobs", type=int, default=0)
     ap.add_argument("--out", required=True)
@@ -57,11 +59,12 @@ def main(argv=None):
         cands = [c for c in cands if c.meta.get("family") in keep]
     tiers = a.tiers.split(",")
     seeds = [int(s) for s in a.pd_seeds.split(",") if s != ""] or [None]
+    orfs_over = dict(x.split("=", 1) for x in a.pd_orfs)
     jobs = []
     for c in cands:
         for s in seeds:
-            cfg = {"pd": {"seed": s}} if s is not None else {}
-            jobs.append((a.task, params, c, tiers, cfg))
+            pd = {**({"seed": s} if s is not None else {}), **({"orfs": orfs_over} if orfs_over else {})}
+            jobs.append((a.task, params, c, tiers, {"pd": pd} if pd else {}))
     n = a.jobs or default_jobs()
     print(f"[sweep] {len(cands)} candidates x {len(seeds)} pd seeds, {n} parallel jobs", flush=True)
     out = Path(a.out)
@@ -75,6 +78,7 @@ def main(argv=None):
             except Exception as e:  # noqa: BLE001 - record the infrastructure failure, keep sweeping
                 rec = {"task": a.task, "rtl_hash": j[2].rtl_hash, "meta": j[2].meta, "error": repr(e)}
             rec["pd_seed"] = j[4].get("pd", {}).get("seed")
+            rec["pd_orfs"] = j[4].get("pd", {}).get("orfs", {})
             fo.write(json.dumps(rec, default=str) + "\n")
             fo.flush()
             t = rec.get("tiers", {})

@@ -1,0 +1,8 @@
+# GPU-side Python env of docker/Dockerfile.rl. vLLM pins its own CUDA build of torch; the resolved versions are
+# frozen into /opt/gatedrtl/rl_freeze.txt inside the image and recorded with every run.
+vllm
+trl[vllm]==1.16.0
+peft==0.21.2
+datasets==5.1.0
+accelerate==1.15.0
+pyyaml

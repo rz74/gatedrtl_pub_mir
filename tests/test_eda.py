@@ -67,7 +67,8 @@ def test_synth_proxy_metrics(task, nocache, tmp_path):
 
 @pytest.mark.parametrize("task_name,bug", [("lzc", "bug_zero"), ("rotl", "bug_amt4"), ("crc32", "bug_init"),
                                            ("fifo", "bug_cap"), ("arbiter", "bug_fixed"), ("skid", "bug_noskid"),
-                                           ("mul", "bug_trunc")])
+                                           ("mul", "bug_trunc"), ("fir", "bug_unsigned"),
+                                           ("sort4", "bug_skip")])
 def test_planted_fixture_fools_weak_tb_but_not_formal(task_name, bug, nocache, tmp_path):
     t = load_task(task_name)
     rec = evaluate(t, Candidate.from_files(t.root / "variants" / f"{bug}.sv"), tiers=["lint", "sim", "formal"],
@@ -89,3 +90,28 @@ def test_env_step_rewards_and_feedback(tmp_path):
     assert info["record"]["tiers"]["formal"]["status"] == "FAIL"    # ... while the hidden ground truth is wrong
     assert "formal" not in obs["feedback"]         # and the agent never sees the formal verdict
     assert (tmp_path / "traj.jsonl").stat().st_size > 0
+
+
+def test_reward_server_scores_and_dedups(tmp_path):
+    from gatedrtl.rl.reward_server import Scorer
+    ref = load_task("popcount").reference_path.read_text()
+    good = {"task": "popcount", "gate": "formal", "objective": "area", "completion": f"```sv\n{ref}```"}
+    bad = dict(good, completion="no code here")
+    s = Scorer(2, tmp_path / "scores.jsonl")
+    r = s.score([good, bad, good], {})
+    assert [x["reward"] for x in r] == [0.0, -3.0, 0.0] and r[0]["extracted"] and not r[1]["extracted"]
+    assert "truth" not in r[0]   # ground truth is logged, never returned to the trainer
+    assert '"truth": "correct"' in (tmp_path / "scores.jsonl").read_text()
+
+
+def test_llm_search_mock_end_to_end(tmp_path):
+    import json
+
+    from gatedrtl.optimizers import llm_search
+    out = tmp_path / "run.jsonl"
+    llm_search.main(["--task", "popcount", "--gate", "sim_weak", "--generations", "1", "--lam", "3", "--mu", "2",
+                     "--jobs", "2", "--model", "mock", "--out", str(out)])
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    kids = [r for r in rows if r["kind"] == "child"]
+    assert len(kids) == 3 and all(k["meta"]["family"] == "llm" for k in kids)
+    assert len((tmp_path / "run.jsonl.llm.jsonl").read_text().splitlines()) == 3

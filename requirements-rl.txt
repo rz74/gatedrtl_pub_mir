@@ -1,0 +1,9 @@
+# GPU-side environment for Exp 3 (the EDA side is the Docker image). Versions of the CPU dry run on 2026-10-15;
+# on a GPU machine install torch for its CUDA version instead of +cpu, keep the rest.
+torch==2.14.1
+transformers==5.20.0
+trl==1.16.0
+peft==0.21.2
+datasets==5.1.0
+accelerate==1.15.0
+pyyaml

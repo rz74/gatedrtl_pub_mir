@@ -49,8 +49,7 @@ def ground_truth(rec: dict) -> str:
     return "undecided"
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser()
+def add_search_args(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--task", required=True)
     ap.add_argument("--param", action="append", default=[])
     ap.add_argument("--gate", default="formal")
@@ -61,11 +60,42 @@ def main(argv=None):
     ap.add_argument("--lam", type=int, default=8)
     ap.add_argument("--jobs", type=int, default=0)
     ap.add_argument("--out", required=True)
+
+
+def mutation_proposer(parents, rng, gen, lam):
+    """lam children, each 1-2 random textual mutations of a tournament-selected parent."""
+    children = []
+    for _ in range(lam):
+        p = max(rng.sample(parents, k=min(2, len(parents))), key=lambda x: x[0])  # tournament of 2
+        text = dict(p[1].sources)
+        name, src = next(iter(text.items()))
+        ops = []
+        for _ in range(rng.choice([1, 1, 2])):
+            m = random_mutant(src, rng)
+            if m is None:
+                break
+            ops.append({"op": m[0], "desc": m[1]})
+            src = m[2]
+        children.append(Candidate.from_text(src, name=name, parent=p[1].rtl_hash, family="mutant",
+                                            mutations=ops, parent_family=p[1].meta.get("family")))
+    return children
+
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    add_search_args(ap)
     a = ap.parse_args(argv)
+    search(a, mutation_proposer, rng_tag="evolve")
+
+
+def search(a, propose, rng_tag: str = "evolve"):
+    """(mu + lambda) loop shared by all proposers. ``propose(parents, rng, gen, lam)`` returns the
+    generation's children; ``parents`` are (reward, Candidate, record) tuples, best first."""
     params = {k: int(v) for k, v in (x.split("=") for x in a.param)}
     task = load_task(a.task, params)
     obj = rw.Objective.load(task, a.objective)
-    rng = random.Random(f"evolve:{a.task}:{a.gate}:{a.objective}:{a.seed}")
+    rng = random.Random(f"{rng_tag}:{a.task}:{a.gate}:{a.objective}:{a.seed}")
     log = RunLog(Path(a.out))
     jobs = a.jobs or default_jobs()
     tiers = TIERS + (["sim4"] if a.gate == "sim_strong_diverse" else [])
@@ -93,20 +123,10 @@ def main(argv=None):
         for gen in range(1, a.generations + 1):
             pop.sort(key=lambda x: -x[0])
             parents = pop[: a.mu]
-            children = []
-            for _ in range(a.lam):
-                p = max(rng.sample(parents, k=min(2, len(parents))), key=lambda x: x[0])  # tournament of 2
-                text = dict(p[1].sources)
-                name, src = next(iter(text.items()))
-                ops = []
-                for _ in range(rng.choice([1, 1, 2])):
-                    m = random_mutant(src, rng)
-                    if m is None:
-                        break
-                    ops.append({"op": m[0], "desc": m[1]})
-                    src = m[2]
-                children.append(Candidate.from_text(src, name=name, parent=p[1].rtl_hash, family="mutant",
-                                                    mutations=ops, parent_family=p[1].meta.get("family")))
+            children = propose(parents, rng, gen, a.lam)
+            if not children:   # proposer out of budget: the run ends early and is not counted as completed
+                print(f"[search] {a.task} gate={a.gate} seed={a.seed}: no children at gen {gen}, stopping", flush=True)
+                break
             crecs = run_batch(children)
             for c, r in zip(children, crecs):
                 s = score(r)

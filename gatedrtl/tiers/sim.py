@@ -2,7 +2,8 @@
 
 One Verilator build per candidate; each testbench tier is a separate simulation run on that build. For
 ``stream_comb`` tasks the recorded output trace is checked here against the golden model for every allowed
-latency L: out_trace[k] == golden(stim[k - L + 1]). The candidate passes a tier if some allowed L matches all
+latency L: out_trace[k] == golden(stim[k - L + 1]); tasks with ``history: H`` (e.g. FIR) compare against
+golden(stim[k-L-H+1 .. k-L+1]). The candidate passes a tier if some allowed L matches all
 checked cycles; the smallest matching L is reported.
 """
 
@@ -42,9 +43,14 @@ def stimulus(task: Task, tier: str, seed: int) -> tuple[list[dict], dict[int, di
 def check_trace(task: Task, stim: list[dict], trace: list[dict], overrides: dict[int, dict]) -> dict:
     golden = task.golden()
     outs = [p.name for p in task.outputs]
+    hist = task.history
     expected = []
     for k, vec in enumerate(stim):
-        e = golden(**{p: vec[p] for p in vec}, **task.params)
+        if k < hist:   # output depends on inputs before the first vector: unspecified, not checked
+            expected.append(None)
+            continue
+        # history tasks: golden(window, **params), window = the last hist+1 input vectors, oldest first
+        e = golden(stim[k - hist:k + 1], **task.params) if hist else golden(**{p: vec[p] for p in vec}, **task.params)
         e = e if isinstance(e, dict) else {outs[0]: e}
         e.update(overrides.get(k, {}))
         expected.append(e)
@@ -52,6 +58,8 @@ def check_trace(task: Task, stim: list[dict], trace: list[dict], overrides: dict
     for L in task.latency_allowed:
         mism = []
         for k, e in enumerate(expected):
+            if e is None:
+                continue
             got = trace[k + L - 1]
             for p in outs:
                 if got[p] != e[p]:

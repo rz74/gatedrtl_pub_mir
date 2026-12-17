@@ -10,7 +10,8 @@ Methods:
   step Lc. Complete for stream_comb specs: the spec requires out(t) = f(in(t-L)) for all t >= L *from any power-on
   state*, so any execution window [t-Lc, t] of a real run is an instance of the checked problem (its starting state
   is some state, and all states are allowed at step 0). A PASS is therefore a proof for all t; a FAIL is a genuine
-  spec violation (possibly one that depends on power-on state, which the spec also forbids).
+  spec violation (possibly one that depends on power-on state, which the spec also forbids). For tasks with an
+  input history H (out(t) = f(in(t-L-H..t-L)), e.g. FIR) the window is H cycles longer and the same argument holds.
 - ``latency_miter``: SBY ``prove`` (abc pdr || k-induction) of the same miter at every step after filling.
 
 Outcomes: PROVEN | FAIL | UNKNOWN | ERROR. UNKNOWN (timeout, solver gave up) is never rewarded.
@@ -54,10 +55,12 @@ def _miter_sv(task: Task, ref_top: str, cand_top: str, lat_ref: int, lat_cand: i
             lines.append("    end")
             lines.append(f"    assign ref_{p.name}_d = ref_{p.name}_sr[{delay-1}];")
     # cycle counter: outputs are compared only after both pipelines have been filled from real inputs
+    # (history tasks: also after the input window has been filled, so both designs' outputs depend on real inputs only)
+    fill = lat_cand + task.history
     lines.append("    logic [7:0] cyc = 8'd0;")
-    lines.append(f"    always_ff @(posedge clk) if (cyc < 8'd{lat_cand}) cyc <= cyc + 8'd1;")
+    lines.append(f"    always_ff @(posedge clk) if (cyc < 8'd{fill}) cyc <= cyc + 8'd1;")
     lines.append("    always_comb begin")
-    lines.append(f"        if (cyc >= 8'd{lat_cand}) begin")
+    lines.append(f"        if (cyc >= 8'd{fill}) begin")
     for p in outs:
         lines.append(f"            eq_{p.name}: assert (cand_{p.name} == ref_{p.name}_d);")
     lines.append("        end")
@@ -113,7 +116,7 @@ def evaluate(task: Task, cand: Candidate, workdir: Path, cfg: dict | None = None
     if method == "window_bmc":
         # Complete for stream_comb: check only the step at which both pipelines have been filled, starting from an
         # arbitrary register state (see module docstring). One unrolled SAT problem, no induction.
-        mode, depth = "bmc", lat_c + 1 + int(task.raw.get("history", 0))
+        mode, depth = "bmc", lat_c + 1 + task.history
         engines = fcfg.get("engines", ["smtbmc yices"])
     elif method == "latency_miter":
         mode, depth = "prove", int(fcfg.get("depth", 8))

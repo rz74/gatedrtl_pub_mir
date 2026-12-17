@@ -116,3 +116,39 @@ def test_mutation_sites_align_with_original_text():
         for _, desc, new in all_mutants(src):
             i = next(k for k in range(min(len(src), len(new))) if src[k] != new[k])
             assert code[i] == src[i], (task, desc)      # first changed char is code, not comment
+
+
+# --- LLM proposer plumbing (offline) ------------------------------------------------------------
+
+from gatedrtl.llm.client import Budget, BudgetExceeded, MockLLM  # noqa: E402
+from gatedrtl.llm.prompt import build_messages, extract_rtl, strip_thinking  # noqa: E402
+
+
+def test_extract_rtl_prefers_last_verilog_fence():
+    text = ("idea\n```python\nprint('module x')\n```\n```verilog\nmodule a; endmodule\n```\n"
+            "better:\n```systemverilog\nmodule b; endmodule\n```\n")
+    assert extract_rtl(text).strip() == "module b; endmodule"
+    assert extract_rtl("no fence: module c(input x); endmodule trailing").startswith("module c")
+    assert extract_rtl("nothing here") is None
+    assert extract_rtl(strip_thinking("<think>```sv\nmodule t; endmodule\n```</think>ok")) is None
+
+
+def test_prompt_exposes_spec_and_design_but_no_testbench():
+    t = load_task("popcount")
+    src = t.reference_path.read_text()
+    msgs = build_messages(t, "sim_weak", "area", src, {"sim": {"pass": True}})
+    user = msgs[-1]["content"]
+    assert "popcount" in user and src.strip() in user and '"pass": true' in user
+    assert "cocotb" not in user and (t.root / "tb.py").read_text()[:200] not in user
+
+
+def test_mock_llm_returns_parsable_design_and_respects_budget():
+    t = load_task("popcount")
+    msgs = build_messages(t, "formal", "area", t.reference_path.read_text(), None)
+    llm = MockLLM(seed=1, p_garbage=0.0, max_tokens_total=10**6)
+    out = extract_rtl(llm.complete(msgs).text)
+    assert out and "module popcount" in out
+    b = Budget(10)
+    b.add(10)
+    with pytest.raises(BudgetExceeded):
+        b.check()

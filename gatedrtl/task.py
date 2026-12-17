@@ -68,6 +68,11 @@ class Task:
         return [p for p in self.ports if p.dir == "in" and p.role not in ("clock", "reset")]
 
     @property
+    def history(self) -> int:
+        """stream_comb tasks: number of earlier input vectors the output depends on (0 = memoryless; FIR: N-1)."""
+        return eval_width(self.raw.get("history", 0), self.params)
+
+    @property
     def outputs(self) -> list[Port]:
         return [p for p in self.ports if p.dir == "out"]
 

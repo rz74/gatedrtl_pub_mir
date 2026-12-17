@@ -1,0 +1,4 @@
+bitonic:
+  file: bitonic.sv
+  grid:
+    PIPE: [0, 1]

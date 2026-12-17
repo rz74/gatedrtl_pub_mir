@@ -1,0 +1,23 @@
+# GatedRTL task definition: 8-tap symmetric FIR filter (fixed coefficients)
+name: fir
+kind: stream_comb          # out(t+L) = f(in(t-7), ..., in(t)): memoryless function of a bounded input window
+history: 7                 # number of earlier input vectors the output depends on (taps - 1)
+top: fir
+spec: spec.md
+reference: ref/fir.sv
+golden: golden.py:fir
+params:
+  W: 8
+ports:
+  clk: {dir: in,  width: 1, role: clock}
+  x:   {dir: in,  width: W}
+  y:   {dir: out, width: 16}
+latency:
+  reference: 1
+  allowed: [1, 2, 3, 4]
+clock_period_ns: 1.6        # reference closes at ~1.53 ns (Nangate45 proxy)
+formal:
+  method: window_bmc      # proofs of re-associated arithmetic time out (PUSH_LOG F22); counterexamples are fast
+  depth: 12
+  timeout_s: 120
+objectives: objectives.yaml

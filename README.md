@@ -41,6 +41,12 @@ its reward. It did not help either (records 4 vs 4 and 3 vs 4; summed best 0.291
 The copying stopped, but nothing replaced it. From step 100 on, seed 1 produced 97–99% correct completions,
 almost all scored as "no change", and no new record.
 
+**Exp 3e** (PUSH_LOG F31, pre-registered) tested the obvious fix for that plateau. In Exp 3d, 92–99% of GRPO
+groups late in training had one reward for every completion, so they gave no gradient. Exp 3e used groups of 32
+instead of 8 at the same 3,200 completions. Zero-signal groups fell to 16–20%, but records did not rise (3 vs 4
+and 3 vs 3; summed best 0.244 vs 0.291 and 0.146 vs 0.191). The restored signal separated correct from incorrect
+designs (-1 vs -2), not better from worse, so the policy learned correctness, not optimization.
+
 ![False passes and apparent vs true reward during GRPO training, weak vs formal gate](results/fig_exp3_grpo.png)
 
 An agent proposes RTL for a hardware block; the environment checks it through a ladder of verifiers —

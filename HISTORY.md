@@ -18,3 +18,4 @@ Claude assisted with development and experimental workflows. Source files retain
 | 2026-10-19 | Specify the best-so-far reward |
 | 2026-10-19 | Evaluate the best-so-far reward |
 | 2026-10-20 | Specify the larger GRPO group experiment |
+| 2026-10-20 | Measure the effect of larger GRPO groups |

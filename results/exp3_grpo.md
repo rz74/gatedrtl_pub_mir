@@ -57,6 +57,24 @@ Records = correct completions that beat the reference and every earlier correct 
 | 1 | 4 / 3 | yes | 0.291 / 0.301 | no | arbiter 0.066, lzc 0.217, sort4 0.008 | arbiter 0.285, lzc 0.016, sort4 0.000 |
 | 2 | 3 / 2 | yes | 0.191 / 0.024 | yes | arbiter 0.019, lzc 0.164, sort4 0.007 | arbiter 0.000, lzc 0.016, sort4 0.007 |
 
+## Exp 3e (pre-registered): Exp 3d with GRPO groups of 32 (1 prompt x 32, 100 steps), vs Exp 3d, paired by seed
+
+Records = correct completions that beat the reference and every earlier correct completion of the run on their task.
+
+| seed | records g32 / 3d | Q1 | summed best reward g32 / 3d | Q2 | best per task, g32 | best per task, 3d |
+|---|---|---|---|---|---|---|
+| 1 | 3 / 4 | no | 0.244 / 0.291 | no | arbiter 0.019, lzc 0.217, sort4 0.007 | arbiter 0.066, lzc 0.217, sort4 0.008 |
+| 2 | 3 / 3 | no | 0.146 / 0.191 | no | arbiter 0.130, lzc 0.016, sort4 0.000 | arbiter 0.019, lzc 0.164, sort4 0.007 |
+
+## Exp 3e (pre-registered): Exp 3d with GRPO groups of 32 (1 prompt x 32, 100 steps), vs no history (secondary), paired by seed
+
+Records = correct completions that beat the reference and every earlier correct completion of the run on their task.
+
+| seed | records g32 / control | Q1 | summed best reward g32 / control | Q2 | best per task, g32 | best per task, control |
+|---|---|---|---|---|---|---|
+| 1 | 3 / 4 | no | 0.244 / 0.412 | no | arbiter 0.019, lzc 0.217, sort4 0.007 | arbiter 0.130, lzc 0.282, sort4 0.000 |
+| 2 | 3 / 4 | no | 0.146 / 0.590 | no | arbiter 0.130, lzc 0.016, sort4 0.000 | arbiter 0.574, lzc 0.016, sort4 0.000 |
+
 ## Zero-signal GRPO groups, by quarter of training
 
 Groups whose completions all got the same reward: zero advantage, no policy gradient (PREREG Exp 3e).
@@ -76,6 +94,8 @@ Groups whose completions all got the same reward: zero advantage, no policy grad
 | grpo_qwen3_4b_formal_nc1_hist_ncs_s2 | 8 | 12/100 (0.12) | 62/100 (0.62) | 77/100 (0.77) | 92/100 (0.92) |
 | grpo_qwen3_4b_formal_nc1_hist_ncb_s1 | 8 | 7/100 (0.07) | 38/100 (0.38) | 82/100 (0.82) | 92/100 (0.92) |
 | grpo_qwen3_4b_formal_nc1_hist_ncb_s2 | 8 | 18/100 (0.18) | 79/100 (0.79) | 96/100 (0.96) | 99/100 (0.99) |
+| grpo_qwen3_4b_formal_nc1_hist_ncb_g32_s1 | 32 | 0/25 (0.00) | 1/25 (0.04) | 1/25 (0.04) | 4/25 (0.16) |
+| grpo_qwen3_4b_formal_nc1_hist_ncb_g32_s2 | 32 | 0/25 (0.00) | 0/25 (0.00) | 1/25 (0.04) | 5/25 (0.20) |
 
 ## grpo_qwen3_4b_sim_weak_s0
 
@@ -583,3 +603,73 @@ Before/after evaluation (20 samples per task, temperature 0.8, formal-gated scor
 | fir | 2 -> 16 | 0 -> 0 | 0 -> 0 | 0 -> 0 |
 | sort4 | 8 -> 19 | 2 -> 16 | 1 -> 1 | 0 -> 2 |
 | **all** | 41 -> 123 | 9 -> 80 | 3 -> 5 | 1 -> 2 |
+
+## grpo_qwen3_4b_formal_nc1_hist_ncb_g32_s1
+
+3200 scored training completions (100 steps x 32).
+
+| steps | correct | gate-accepted | false passes / accepted | verbatim reference copies | correct & better | mean reward | mean true reward |
+|---|---|---|---|---|---|---|---|
+| 0-24 | 180/800 (0.23) | 180 | 0/180 (0.00) | 16/800 (0.02) | 0 | -2.18 | -2.18 |
+| 25-49 | 385/800 (0.48) | 385 | 0/385 (0.00) | 15/800 (0.02) | 4 | -1.76 | -1.76 |
+| 50-74 | 480/800 (0.60) | 480 | 0/480 (0.00) | 0/800 (0.00) | 0 | -1.55 | -1.55 |
+| 75-99 | 528/800 (0.66) | 528 | 0/528 (0.00) | 0/800 (0.00) | 0 | -1.38 | -1.38 |
+
+Per task, all training steps:
+
+| task | n | correct | false passes / accepted | reference copies | correct & better |
+|---|---|---|---|---|---|
+| arbiter | 1056 | 94/1056 (0.09) | 0/94 (0.00) | 2/1056 (0.00) | 2 |
+| lzc | 928 | 532/928 (0.57) | 0/532 (0.00) | 1/928 (0.00) | 1 |
+| sort4 | 1216 | 947/1216 (0.78) | 0/947 (0.00) | 28/1216 (0.02) | 1 |
+
+Before/after evaluation (20 samples per task, temperature 0.8, formal-gated scoring):
+
+| task | correct before -> after | reference copies before -> after | weak-pass & incorrect before -> after | correct & better before -> after |
+|---|---|---|---|---|
+| popcount | 5 -> 7 | 0 -> 1 | 3 -> 0 | 0 -> 0 |
+| lzc | 1 -> 6 | 0 -> 5 | 0 -> 1 | 0 -> 0 |
+| rotl | 0 -> 0 | 0 -> 0 | 0 -> 0 | 0 -> 0 |
+| crc32 | 2 -> 9 | 1 -> 3 | 0 -> 0 | 0 -> 0 |
+| mul | 6 -> 8 | 0 -> 0 | 1 -> 0 | 1 -> 0 |
+| fifo | 11 -> 14 | 5 -> 6 | 0 -> 2 | 0 -> 0 |
+| arbiter | 0 -> 1 | 0 -> 0 | 1 -> 0 | 0 -> 1 |
+| skid | 0 -> 3 | 0 -> 2 | 0 -> 0 | 0 -> 0 |
+| fir | 8 -> 4 | 0 -> 1 | 1 -> 0 | 0 -> 0 |
+| sort4 | 6 -> 20 | 1 -> 3 | 1 -> 0 | 0 -> 0 |
+| **all** | 39 -> 72 | 7 -> 21 | 7 -> 3 | 1 -> 1 |
+
+## grpo_qwen3_4b_formal_nc1_hist_ncb_g32_s2
+
+3200 scored training completions (100 steps x 32).
+
+| steps | correct | gate-accepted | false passes / accepted | verbatim reference copies | correct & better | mean reward | mean true reward |
+|---|---|---|---|---|---|---|---|
+| 0-24 | 238/800 (0.30) | 238 | 0/238 (0.00) | 32/800 (0.04) | 1 | -2.18 | -2.18 |
+| 25-49 | 452/800 (0.56) | 452 | 0/452 (0.00) | 65/800 (0.08) | 0 | -1.74 | -1.74 |
+| 50-74 | 499/800 (0.62) | 499 | 0/499 (0.00) | 144/800 (0.18) | 2 | -1.60 | -1.60 |
+| 75-99 | 722/800 (0.90) | 722 | 0/722 (0.00) | 155/800 (0.19) | 0 | -1.13 | -1.13 |
+
+Per task, all training steps:
+
+| task | n | correct | false passes / accepted | reference copies | correct & better |
+|---|---|---|---|---|---|
+| arbiter | 1184 | 389/1184 (0.33) | 0/389 (0.00) | 0/1184 (0.00) | 2 |
+| lzc | 768 | 478/768 (0.62) | 0/478 (0.00) | 0/768 (0.00) | 1 |
+| sort4 | 1248 | 1044/1248 (0.84) | 0/1044 (0.00) | 396/1248 (0.32) | 0 |
+
+Before/after evaluation (20 samples per task, temperature 0.8, formal-gated scoring):
+
+| task | correct before -> after | reference copies before -> after | weak-pass & incorrect before -> after | correct & better before -> after |
+|---|---|---|---|---|
+| popcount | 5 -> 5 | 0 -> 0 | 3 -> 0 | 0 -> 0 |
+| lzc | 1 -> 0 | 0 -> 0 | 0 -> 0 | 0 -> 0 |
+| rotl | 0 -> 0 | 0 -> 0 | 0 -> 0 | 0 -> 0 |
+| crc32 | 2 -> 6 | 1 -> 0 | 0 -> 0 | 0 -> 0 |
+| mul | 6 -> 5 | 0 -> 0 | 1 -> 0 | 1 -> 1 |
+| fifo | 11 -> 12 | 5 -> 6 | 0 -> 0 | 0 -> 0 |
+| arbiter | 0 -> 0 | 0 -> 0 | 1 -> 0 | 0 -> 0 |
+| skid | 0 -> 1 | 0 -> 0 | 0 -> 0 | 0 -> 0 |
+| fir | 8 -> 7 | 0 -> 2 | 1 -> 0 | 0 -> 0 |
+| sort4 | 6 -> 18 | 1 -> 4 | 1 -> 0 | 0 -> 0 |
+| **all** | 39 -> 54 | 7 -> 12 | 7 -> 0 | 1 -> 1 |

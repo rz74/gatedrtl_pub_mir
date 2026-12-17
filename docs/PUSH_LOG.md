@@ -32,3 +32,4 @@ Selected headings from the research log. See the reports in `results/` for metho
 - **F28 — Exp 3b: search history in the prompt does not help exploration; H3b not supported, 2026-10-19.**
 - **F29 — Exp 3c: scoring a copy of the shown design as "no change" moves the copying, it does not remove it; H3c not supported, 2026-10-19.**
 - **F30 — Exp 3d: rewarding only a new best removes the copying but not the plateau; H3d not supported, 2026-10-19.**
+- **F31 — Exp 3e: groups of 32 restore the gradient signal but not improvement; H3e not supported, 2026-10-20.**

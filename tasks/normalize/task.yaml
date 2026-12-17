@@ -1,0 +1,22 @@
+# GatedRTL task definition: floating-point-style normalization (shift left until the MSB is 1)
+name: normalize
+kind: stream_comb
+top: normalize
+spec: spec.md
+reference: ref/normalize.sv
+golden: golden.py:normalize
+params:
+  W: 32
+ports:
+  clk:       {dir: in,  width: 1, role: clock}
+  in_data:   {dir: in,  width: W}
+  out_data:  {dir: out, width: W}
+  out_shift: {dir: out, width: "clog2(W+1)"}
+latency:
+  reference: 1
+  allowed: [1, 2, 3]
+clock_period_ns: 0.6         # about the best known design at W = 32 (lineage estimate, not yet measured)
+formal:
+  method: [window_bmc, latency_miter]
+  timeout_s: 300
+objectives: objectives.yaml

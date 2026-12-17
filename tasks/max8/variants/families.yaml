@@ -1,0 +1,4 @@
+tournament:
+  file: tournament.sv
+  grid:
+    PIPE: [0, 1]

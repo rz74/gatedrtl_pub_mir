@@ -1,0 +1,59 @@
+# Design lineage (HIDDEN from the trainee); see tasks/lzc/lineage/tree/lineage.yaml.
+# Order is a best guess from a local Yosys pre-check (generic gates); to be re-checked in the pinned flow.
+id: median5_selection
+task: median5
+objective: adp
+nodes:
+  - id: v0_bubble
+    file: nodes/v0_bubble.sv
+    parent: null
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), the task reference
+    change: >-
+      First design. Fully sort the five lanes with a bubble-sort network (passes of 4, 3, 2, 1 compare-exchange
+      steps) and output the middle lane.
+    why: >-
+      The textbook definition of a median (sort, take the middle); 10 comparators, 7 deep.
+  - id: v1_insert
+    file: nodes/v1_insert.sv
+    parent: v0_bubble
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Sort lanes 0-3 with the optimal 4-input network ([0,1],[2,3]) -> ([0,2],[1,3]) -> ([1,2]) and then insert
+      lane 4 with compare-exchanges (3,4) (2,3) (1,2) (0,1); 9 comparators.
+    why: >-
+      One comparator fewer, and the insertion overlaps the 4-input sort, so the middle lane is final after 5
+      comparator layers instead of 7.
+  - id: v2_selnet
+    file: nodes/v2_selnet.sv
+    parent: v1_insert
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Stop sorting and select instead: sort the pairs (0,1) and (3,4), keep the larger minimum and the smaller
+      maximum, and output the median of those two and lane 2 (7 comparisons, Paeth / Devillard opt_med5).
+    why: >-
+      Only the median is needed; values that can no longer be the median are discarded, so fewer comparators
+      and fewer 2:1 muxes per comparator.
+  - id: v3_rank
+    file: nodes/v3_rank.sv
+    parent: v2_selnet
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Rank-based select - all 10 pairwise comparisons in parallel, each lane counts its predecessors (smaller, or
+      equal with a lower index), and a one-hot AND-OR select outputs the lane with exactly two.
+    why: >-
+      One comparator level plus a small count and a 5-way select instead of several comparator-mux levels in
+      series; trades a few extra comparators for a much shorter path.
+instances:
+  - {params: {W: 8}, split: train}
+  - {params: {W: 4}, split: train}
+  - {params: {W: 12}, split: train}
+  - {params: {W: 16}, split: train}
+  - {params: {W: 24}, split: eval}

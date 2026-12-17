@@ -1,0 +1,55 @@
+# Design lineage (HIDDEN from the trainee); see tasks/lzc/lineage/tree/lineage.yaml.
+# Far-transfer eval lineage (2026-11-02): thermometer decoding is not a training block kind, so every instance is
+# split: eval. Best-guess order from the local YoWASP pre-check only (generic gates and LUT4 mapping); re-check in
+# the pinned flow. Also written and pre-checked but not in the chain: nodes/x_addtree.sv (popcount as a balanced
+# adder tree; synthesizes to within 5% of the running sum), nodes/x_scan.sv (position of the highest one by a
+# priority scan; no better than the popcount at N=31 and worse above), nodes/x_bsearch.sv (binary search with
+# muxes indexed by the higher count bits; smaller but deeper, it lands between or below the one-hot design
+# depending on N). N=15 left out: the one-hot and block designs are within 12% and in the wrong order there.
+id: therm2bin_encode
+task: therm2bin
+objective: adp            # area x effective clock period: continuous across timing-violating nodes
+nodes:
+  - id: v0_popcount
+    file: nodes/v0_popcount.sv
+    parent: null
+    date: 2026-11-02
+    made_by: >-
+      Claude (GatedRTL session), the task reference
+    change: >-
+      First design. Count the ones with a running sum over all N bits, flag an error if any bit is set above a
+      clear bit (OR over the adjacent pairs), and force the count to 0 on an error. Output registered.
+    why: >-
+      The count of a valid thermometer code is its number of ones, so a popcount is the obvious decoder; it
+      costs a chain of small adders that the code's structure makes unnecessary.
+  - id: v1_onehot
+    file: nodes/v1_onehot.sv
+    parent: v0_popcount
+    date: 2026-11-02
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Drop the adders. Mark the top of the run of ones as a one-hot word (bit i set and bit i+1 clear means the
+      count is i+1) and build each count bit as the OR of the one-hot bits whose count has that bit set. Error
+      flag and zeroing unchanged.
+    why: >-
+      For a valid code exactly one marker is set, so encoding it is the same as counting; any invalid code is
+      zeroed by the error flag anyway. N AND gates and K log-depth OR trees replace the adder chain, so the path
+      drops from about N adder steps to log2 N gate levels.
+  - id: v2_blocks
+    file: nodes/v2_blocks.sv
+    parent: v1_onehot
+    date: 2026-11-02
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Compute each count bit directly: bit b is set when the count mod 2^(b+1) is in the upper half, i.e. some
+      aligned block of 2^(b+1) positions has its middle bit (position j*2^(b+1) + 2^b - 1) set and its top bit
+      clear. One AND per block and an OR over the blocks per count bit.
+    why: >-
+      Bit b needs only N / 2^(b+1) terms instead of the N/2 one-hot markers per count bit, so all count bits
+      together take about N two-input ANDs instead of N ANDs plus (N/2) log2 N OR inputs, at the same log depth.
+instances:
+  - {params: {N: 31}, split: eval}
+  - {params: {N: 63}, split: eval}
+  - {params: {N: 127}, split: eval}

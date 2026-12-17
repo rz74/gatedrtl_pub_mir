@@ -1,0 +1,22 @@
+# GatedRTL task definition: signed saturating adder
+name: satadd
+kind: stream_comb
+top: satadd
+spec: spec.md
+reference: ref/satadd.sv
+golden: golden.py:satadd
+params:
+  W: 16
+ports:
+  clk:     {dir: in,  width: 1, role: clock}
+  in_a:    {dir: in,  width: W}
+  in_b:    {dir: in,  width: W}
+  out_sum: {dir: out, width: W}
+latency:
+  reference: 1
+  allowed: [1, 2, 3]
+clock_period_ns: 0.5
+formal:
+  method: [window_bmc, latency_miter]
+  timeout_s: 300
+objectives: objectives.yaml

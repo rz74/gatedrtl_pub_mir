@@ -1,0 +1,4 @@
+selnet:
+  file: selnet.sv
+  grid:
+    PIPE: [0, 1]

@@ -1,0 +1,22 @@
+# GatedRTL task definition: 8-element sorter
+name: sort8
+kind: stream_comb
+top: sort8
+spec: spec.md
+reference: ref/sort8.sv
+golden: golden.py:sort8
+params:
+  W: 8
+ports:
+  clk:      {dir: in,  width: 1, role: clock}
+  in_data:  {dir: in,  width: "8*W"}
+  out_data: {dir: out, width: "8*W"}
+latency:
+  reference: 1
+  allowed: [1, 2, 3, 4]
+clock_period_ns: 1.2        # guess (not yet measured in the pinned flow): rank sort ~ meets, bubble network misses
+formal:
+  method: [window_bmc, latency_miter]
+  depth: 8
+  timeout_s: 300
+objectives: objectives.yaml

@@ -1,0 +1,64 @@
+# Design lineage (HIDDEN from the trainee): how we built this design and how we improved it, step by step.
+# gatedrtl.problems measures every node per instance and shows the trainee only one middle node as the start.
+# Order fixed 2026-10-31 from the pinned-flow build (problems/v1_r3): the tournament tree beats the all-pairs
+# halves, so it moved to the end. Also written and measured but not in the chain: nodes/v4_allpairs.sv (28
+# comparators; fastest but worse area x delay than the tree at every width).
+id: max8_tree
+task: max8
+objective: adp            # area x effective clock period: continuous across timing-violating nodes
+nodes:
+  - id: v0_chain
+    file: nodes/v0_chain.sv
+    parent: null
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      First design. Running-maximum scan over lanes 0..7 (strict > so the lowest index wins ties), output
+      registered.
+    why: >-
+      Simplest correct description of the spec; synthesis gets 7 compare-select steps in series.
+  - id: v1_halves
+    file: nodes/v1_halves.sv
+    parent: v0_chain
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Run two 4-lane scans (lanes 0-3 and 4-7) in parallel and finish with one compare-select between the
+      half maxima, the low half winning ties.
+    why: >-
+      Same 7 comparators, but the critical path drops from 7 to 4 compare-select steps.
+  - id: v3_quads
+    file: nodes/v3_quads.sv
+    parent: v1_halves
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Inside each half, compare all 6 lane pairs at once and pick the winner with a one-hot AND-OR mux (lane i
+      wins if strictly above every lower lane and at least every higher lane); one compare-select between
+      the halves.
+    why: >-
+      13 comparators instead of 7, but only 2 comparator delays on the path and the 4:1 one-hot select is
+      shallower than two levels of 2:1 muxes behind comparators.
+  - id: v2_tournament
+    file: nodes/v2_tournament.sv
+    parent: v3_quads
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Replace the all-pairs halves with a binary tournament tree: compare-select pairs (0,1) (2,3) (4,5)
+      (6,7), then the winners pairwise, then the final two; the index is built one bit per level.
+    why: >-
+      Back to 7 comparators (from 13) with depth 3 compare-select steps; in the measured flow the area saved
+      outweighs the slightly longer path.
+instances:
+  - {params: {W: 8}, split: train}
+  - {params: {W: 16}, split: train}
+  - {params: {W: 32}, split: eval}
+  - {params: {W: 4}, split: train}
+  - {params: {W: 12}, split: train}
+  - {params: {W: 24}, split: train}
+  - {params: {W: 64}, split: eval}

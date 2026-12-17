@@ -1,0 +1,87 @@
+# Design lineage (HIDDEN from the trainee); see tasks/lzc/lineage/tree/lineage.yaml.
+# Far-transfer eval lineage (2026-11-02): round-robin select is not a training block kind, so every instance is
+# split: eval. Best-guess order from the local YoWASP pre-check only (generic gates and LUT4 mapping); re-check in
+# the pinned flow. Also written and pre-checked but not in the chain (the two proxies disagree on where they sit, or
+# they land within a few percent of the prefix design): nodes/x_rotate.sv (barrel rotate, x & -x, rotate back),
+# nodes/x_rotindex.sv (the same with per-bit indexed rotations), nodes/x_mask.sv (mask, then x & -x on the
+# masked or the full word), nodes/x_maskscan.sv (mask, then two serial first-one scans; ABC balances the scan
+# chains into about the prefix design), nodes/x_double.sv (x & -x on the 2N-bit word; a 2N-bit carry chain,
+# slowest of the mask designs). N=8 left out: window and prefix are within 3% in the generic-gate proxy. N=64
+# left out: equivalence of the scan design took 67 s in the local SAT pre-check (likely UNKNOWN in the gate).
+# Order fixed 2026-11-02 from the pinned flow (problems/v2 and build/meas_rrsel.py on the evaluation host): the first chain
+# (scan > window > prefix) was rejected because the window design is worse than the scan (adp 1794 vs 1131 at N=16,
+# 15252 vs 3990 at N=32). Measured adp at N=16 / N=32: scan 1131 / 3990, rotindex 660 / 2055, rotate 368 / 1064,
+# mask 184 / 493, prefix 102 / 286. Left out: window (above), x_double (within 1% of mask at N=16), x_maskscan
+# (within 5% of prefix at N=16).
+id: rrsel_prefix
+task: rrsel
+objective: adp            # area x effective clock period: continuous across timing-violating nodes
+nodes:
+  - id: v0_scan
+    file: nodes/v0_scan.sv
+    parent: null
+    date: 2026-11-02
+    made_by: >-
+      Claude (GatedRTL session), the task reference
+    change: >-
+      First design. Behavioral loop over the N priority slots: slot k looks at position in_ptr + k (mod N), and
+      the first requesting position gets the grant (a found flag blocks the later slots). Output registered.
+    why: >-
+      The literal reading of the spec. Every slot reads in_req and writes out_gnt at a variable index, so
+      synthesis builds an N:1 mux and an N-way decoder per slot, chained through the found flag: about N^2 log N
+      cells and a path through all N slots.
+  - id: v1_rotindex
+    file: nodes/x_rotindex.sv
+    parent: v0_scan
+    date: 2026-11-02
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Rotate the requests so the highest-priority position lands at bit 0 (each rotated bit k reads
+      in_req[in_ptr + k]), isolate the lowest set bit with x & -x, and rotate the one-hot result back (grant bit i
+      reads isolated bit i - in_ptr).
+    why: >-
+      Replaces the N slot-by-slot scan, each with its own variable-index mux and a found-flag chain, by one fixed
+      "lowest set bit" circuit between two rotations. The rotations are still written as per-bit variable
+      indexes, so each costs N N:1 muxes.
+  - id: v2_rotate
+    file: nodes/x_rotate.sv
+    parent: v1_rotindex
+    date: 2026-11-02
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Write the two rotations as whole-word rotate operators instead of per-bit indexes.
+    why: >-
+      Synthesis maps a word rotate to a log2 N-stage barrel shifter (N log N muxes) instead of N independent N:1
+      muxes (N^2), so both rotations get smaller and shallower.
+  - id: v3_mask
+    file: nodes/x_mask.sv
+    parent: v2_rotate
+    date: 2026-11-02
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Drop the rotations: mask off the positions below in_ptr with a thermometer decode; grant the lowest set bit
+      of the masked word if it is non-zero, else the lowest set bit of all requests (both by x & -x).
+    why: >-
+      Two N-bit x & -x and one thermometer decode replace two barrel shifters; the wrap-around becomes a final
+      select instead of a rotation.
+  - id: v4_prefix
+    file: nodes/v2_prefix.sv
+    parent: v3_mask
+    date: 2026-11-02
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Split the cyclic search into two linear ones: a thermometer mask from in_ptr keeps the requests at or above
+      the pointer; a position wins if it is the first set bit of the masked word, or of the whole word when the
+      masked word is empty. "Any request below i" for both words comes from two Sklansky prefix-OR trees.
+    why: >-
+      The mask design's two x & -x carry chains are linear in N; here the same "first set bit" question is
+      answered by prefix ORs. The logic becomes one N-bit mask decode plus two prefix trees of (N/2) log2 N OR gates
+      each, with log2 N levels of OR on the path; the wrap-around costs only the final select on "masked word
+      empty".
+instances:
+  - {params: {N: 16}, split: eval}
+  - {params: {N: 32}, split: eval}

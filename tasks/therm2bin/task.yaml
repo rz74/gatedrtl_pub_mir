@@ -1,0 +1,22 @@
+# GatedRTL task definition: thermometer-to-binary decoder with an error flag for malformed codes
+name: therm2bin
+kind: stream_comb
+top: therm2bin
+spec: spec.md
+reference: ref/therm2bin.sv
+golden: golden.py:therm2bin
+params:
+  N: 31
+ports:
+  clk:     {dir: in,  width: 1, role: clock}
+  in_t:    {dir: in,  width: N}
+  out_cnt: {dir: out, width: "clog2(N+1)"}
+  out_err: {dir: out, width: 1}
+latency:
+  reference: 1
+  allowed: [1, 2, 3]
+clock_period_ns: 0.4        # first guess: the block decoder is about 8 gate levels at N=63
+formal:
+  method: [window_bmc, latency_miter]
+  timeout_s: 300
+objectives: objectives.yaml

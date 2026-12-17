@@ -45,13 +45,24 @@ RULES = (
 
 
 def build_messages(task: Task, gate: str, objective: str, design: str, feedback: dict | None,
-                   history: list[dict] | None = None) -> list[dict]:
-    """``history`` (optional): earlier attempts from this lineage as [{"reward": float, "summary": str}]."""
+                   history: list[dict] | None = None, baseline: str = "the reference",
+                   instance: dict | None = None, scoring: str | None = None) -> list[dict]:
+    """``history`` (optional): earlier attempts from this lineage as [{"reward": float, "summary": str}].
+    ``baseline``: what accepted designs are scored against. ``instance``: task parameters that differ from the
+    spec's defaults (gatedrtl.problems); the current design's parameter defaults are already set to them. ``scoring``
+    (optional): how the objective is computed and which trade-offs are free, as a "## Scoring" section."""
     parts = [
         f"# Task: {task.name}\n\n{task.spec_path.read_text().strip()}",
         f"## Goal\n\n{OBJECTIVE_TEXT.get(objective, objective)} (target clock period "
         f"{task.raw.get('clock_period_ns', '?')} ns). Your design is accepted only if it passes "
-        f"{GATE_TEXT.get(gate, gate)}; accepted designs are scored by how much they improve on the reference.",
+        f"{GATE_TEXT.get(gate, gate)}; accepted designs are scored by how much they improve on {baseline}.",
+    ]
+    if scoring:
+        parts.append(f"## Scoring\n\n{scoring}")
+    if instance:
+        parts.append("## Instance\n\nThis problem uses " + ", ".join(f"{k} = {v}" for k, v in instance.items())
+                     + "; keep the parameter defaults of the current design.")
+    parts += [
         f"## Rules\n\n{RULES}",
         f"## Current design\n\n```systemverilog\n{design.rstrip()}\n```",
     ]

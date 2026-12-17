@@ -1,0 +1,51 @@
+# Design lineage (HIDDEN from the trainee); see tasks/lzc/lineage/tree/lineage.yaml.
+id: mul_csa
+task: mul
+objective: adp
+# Order fixed 2026-10-31 from the pinned-flow build (problems/v1_r3). Also written and measured but not in the chain:
+# nodes/v3_booth.sv (radix-4 Booth: worse than plain Wallace at W=6, not provable in time at W>=8). W=10/12 were
+# dropped because the formal gate times out (UNKNOWN) on the re-associated multipliers there.
+# 2026-11-02: W=10 (train) and W=12 (eval) restored: abc_cec (gate version 2) proves all three nodes in 22-94 s.
+nodes:
+  - id: v0_shiftadd
+    file: nodes/v0_shiftadd.sv
+    parent: null
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      First design. Shift-and-add: a loop adds a << i to an accumulator for every set bit b[i], output
+      registered.
+    why: >-
+      The textbook way to multiply; synthesis gets W carry-propagate adders in series, so the delay grows
+      with W adder delays.
+  - id: v1_addtree
+    file: nodes/v1_addtree.sv
+    parent: v0_shiftadd
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Sum the W partial products with a balanced binary tree of adders instead of a serial accumulation.
+    why: >-
+      Same number of adders, but the depth drops from W to ceil(log2 W) carry-propagate adders.
+  - id: v2_wallace
+    file: nodes/v2_wallace.sv
+    parent: v1_addtree
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Replace the adder tree with a Wallace carry-save tree: rows of full adders reduce three rows to two
+      per level without propagating carries, then a single carry-propagate adder.
+    why: >-
+      Each reduction level costs one full-adder delay instead of a whole carry chain, and only one
+      carry-propagate adder remains; full-adder rows are also smaller than ripple adders.
+instances:
+  - {params: {W: 6}, split: train}
+  - {params: {W: 8}, split: eval}
+  - {params: {W: 4}, split: train}
+  - {params: {W: 5}, split: train}
+  - {params: {W: 7}, split: train}
+  - {params: {W: 10}, split: train}
+  - {params: {W: 12}, split: eval}

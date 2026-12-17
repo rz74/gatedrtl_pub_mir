@@ -1,0 +1,61 @@
+# REVIVED 2026-11-02: abc_cec (gate version 2) proves v3_matrix/v4_merged at DW32/64 in about 20 s.
+# (was: DROPPED 2026-10-31 after the pinned-flow build (problems/v1_r3): the XOR-matrix designs are much better at DW>=32 but the formal gate times out (UNKNOWN) on them there; at DW8/16 the steps are within noise. Revisit if the formal tier gets a stronger combinational equivalence engine.)
+# 2026-11-02 (problems/v2, gate version 2): v2_byte dropped from the chain (adp 500.0 vs nibble 492.8 at DW32, i.e.
+# no better); DW8/16 removed (steps within noise: nibble vs serial -0.061 / +0.007). Chain serial > nibble > matrix >
+# merged; adp at DW32: 503.7 > 492.8 > 292.6 > 277.7; DW64: 1555 > 1445 > 562 > 523.
+# Design lineage (HIDDEN from the trainee); see tasks/lzc/lineage/tree/lineage.yaml.
+id: crc32_xormatrix
+task: crc32
+objective: adp
+nodes:
+  - id: v0_serial
+    file: nodes/v0_serial.sv
+    parent: null
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), the task reference
+    change: >-
+      First design. The bit-serial LFSR step from the spec in a loop over all DW data bits, output registered.
+    why: >-
+      Simplest correct description; synthesis unrolls it into an XOR network whose depth grows with DW because
+      every step's feedback depends on the previous step.
+  - id: v1_nibble
+    file: nodes/v1_nibble.sv
+    parent: v0_serial
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Process 4 data bits per step instead of 1. Per nibble the new CRC is (crc >> 4) XOR a 4-input linear map
+      of crc[3:0] ^ data nibble (the classic table-driven CRC, with the 16-entry table written as XOR masks
+      computed at elaboration).
+    why: >-
+      The serial dependence is now one short XOR tree per nibble instead of per bit, so DW/4 stages.
+  - id: v3_matrix
+    file: nodes/v3_matrix.sv
+    parent: v1_nibble
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Drop the stages entirely (a byte-wide table, also tried, was no better than nibbles at DW = 32) - the whole DW-bit update is linear in (crc_in, data), so each output bit is the
+      XOR of a fixed subset of the 32 + DW inputs. The subsets are found at elaboration by running the serial
+      loop symbolically; each output bit is one balanced XOR tree.
+    why: >-
+      Depth log2(32 + DW) regardless of DW; no serial chain left.
+  - id: v4_merged
+    file: nodes/v4_merged.sv
+    parent: v3_matrix
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      XOR data[31:0] into crc_in first (data bit i only matters when crc bit i reaches the bottom of the
+      register, so the two always appear together) and build the matrix over max(32, DW) inputs instead of
+      32 + DW.
+    why: >-
+      Each output tree has about half as many leaves at DW = 32 (32 shared XORs up front instead of
+      duplicating every data/crc pair in up to 32 trees), so less area at the same or lower depth.
+instances:
+  - {params: {DW: 32}, split: train}
+  - {params: {DW: 64}, split: eval}

@@ -1,0 +1,78 @@
+# Design lineage (HIDDEN from the trainee); see tasks/lzc/lineage/tree/lineage.yaml.
+# Clocks: about 0.02 ns per AIG level (calibrated on lzc/sort4); each is set near the last node's estimated delay,
+# so the first designs miss it by a wide margin. Nodes v2-v4 require W to be a power of two.
+# 2026-10-31 pinned-flow build (problems/try_nb): W=16 dropped (the scan+shift design is worse than the serial loop
+# and lookahead worse than stagewise there); W=128 added but rejected (the scan+shift design is UNKNOWN in the formal
+# gate there), so W=64 is the held-out width.
+id: normalize_stagewise
+task: normalize
+objective: adp
+nodes:
+  - id: v0_serial
+    file: nodes/v0_serial.sv
+    parent: null
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written (same design as the task reference)
+    change: >-
+      First design. A W-step loop that shifts the whole word left by one while its MSB is 0 and counts the
+      shifts, output registered.
+    why: >-
+      Most direct reading of the spec; synthesizes to W cascaded W-bit 2:1 mux rows plus an incrementer chain,
+      so both area and depth grow with W.
+  - id: v1_scan_shift
+    file: nodes/v1_scan_shift.sv
+    parent: v0_serial
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Separate the two jobs. A priority scan from the MSB computes the leading-zero count, and a single
+      shift by that count (a log-stage barrel shifter) produces the normalized word.
+    why: >-
+      The data path no longer goes through W mux rows; only the narrow count is computed serially, and the
+      shifter has log2(W) stages.
+  - id: v2_tree_barrel
+    file: nodes/v2_tree_barrel.sv
+    parent: v1_scan_shift
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Replace the serial priority scan with a log-depth leading-zero-count tree (each merge is
+      left-all-zero ? 2^level + right count : left count) and drive an explicit log2(W)-stage barrel shifter
+      from the count bits; the zero case is handled at the output.
+    why: >-
+      The count now has logarithmic depth, so the critical path is log2(W) tree levels plus log2(W) shifter
+      stages. Requires W to be a power of two.
+  - id: v3_stagewise
+    file: nodes/v3_stagewise.sv
+    parent: v2_tree_barrel
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Overlap counting and shifting. Stage k (from k = log2(W)-1 down to 0) tests whether the top 2^k bits of
+      the partially shifted word are zero and if so shifts by 2^k immediately; the stage decisions are the
+      count bits, MSB first. A zero word is the only one whose MSB is still 0 at the end.
+    why: >-
+      No separate leading-zero-count tree: each stage needs only one OR-reduction of the top 2^k bits of a word
+      it already has, and the largest shifts are decided first, so the count logic is shared with the shifter.
+  - id: v4_lookahead
+    file: nodes/v4_lookahead.sv
+    parent: v3_stagewise
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Take each stage's zero test off the shifted word. The top 2^k bits after the previous stage are either the
+      top 2^k bits or the 2^k bits below the top 2^(k+1) of the word one stage earlier, so both OR-reductions are
+      formed from that earlier word in parallel and the previous stage's decision only selects between them.
+    why: >-
+      In the plain stagewise design each zero test waits for the previous shift mux; here the test overlaps with
+      it, so the decision chain is one 2:1 select per stage and the critical path drops by roughly the OR-tree
+      depths, for a few extra OR gates.
+instances:
+  - {params: {W: 32}, clock_period_ns: 0.6, split: train}
+  - {params: {W: 64}, clock_period_ns: 0.8, split: eval}
+  - {params: {W: 128}, clock_period_ns: 1.0, split: eval}

@@ -1,0 +1,63 @@
+# REVIVED 2026-11-02: the formal gate now has the abc_cec engine (gate version 2), which proves v1-v3 at W6-12 and v4 at
+# W6/8 (v4 stays UNKNOWN at W>=10, so those instances will be rejected by the build).
+# (was: DROPPED 2026-10-31 after the pinned-flow build (problems/v1_r3): every non-reference design is UNKNOWN in the formal gate (window_bmc, 120 s timeout; re-associated arithmetic, PUSH_LOG F22) even at W=6. Revisit with a stronger combinational equivalence engine.)
+# 2026-11-02 (problems/v2, gate version 2): v4_fullcsa dropped from the chain (formal UNKNOWN at W>=10; at W6/8 it
+# is within 0.6-2.5% of v2). W6/8 removed: v3_csdcsa is worse than v2_csdtree there (-0.055 / -0.040). Chain
+# serial > foldtree > csdtree > csdcsa; adp at W10: 3204 > 2409 > 2016 > 1742; W12: 3898 > 2842 > 2519 > 2076.
+# Kept as a file, not in the chain: nodes/v4_fullcsa.sv.
+# Design lineage (HIDDEN from the trainee); see tasks/lzc/lineage/tree/lineage.yaml.
+id: fir_csd
+task: fir
+objective: adp
+nodes:
+  - id: v0_serial
+    file: nodes/v0_serial.sv
+    parent: null
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      First design. Direct form: delay line plus a loop that accumulates h[k] * x(t-k) tap by tap into a
+      16-bit sum, output registered.
+    why: >-
+      Straight transcription of the filter equation; eight generic constant multiplications and a serial chain
+      of eight additions.
+  - id: v1_foldtree
+    file: nodes/v1_foldtree.sv
+    parent: v0_serial
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Exploit h[k] = h[7-k]: pre-add the four symmetric sample pairs, multiply by the four distinct
+      coefficients and sum the four products with a two-level adder tree.
+    why: >-
+      Halves the number of constant multiplications and shortens the summation from a serial chain to a
+      log-depth tree.
+  - id: v2_csdtree
+    file: nodes/v2_csdtree.sv
+    parent: v1_foldtree
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Write the constant multiplications as shift-add/subtract terms (-5 = -4-1, 11 = 8+2+1, 60 = 64-4) and
+      sum all terms with one balanced three-level adder tree, in min(16, W+8) bits.
+    why: >-
+      No multiplier structures at all, eight shifted terms in a shallow tree; the narrower internal width saves
+      adder bits when W < 8 (the exact result always fits in W+8 signed bits).
+  - id: v3_csdcsa
+    file: nodes/v3_csdcsa.sv
+    parent: v2_csdtree
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Sum the nine shift-add rows (subtractions as complements plus one folded constant row) in carry-save form
+      with a Wallace tree of full-adder rows and one final carry-propagate adder.
+    why: >-
+      Replaces three levels of carry-propagate adders by four full-adder levels plus one adder: shorter
+      critical path and fewer cells.
+instances:
+  - {params: {W: 10}, split: train}
+  - {params: {W: 12}, split: eval}

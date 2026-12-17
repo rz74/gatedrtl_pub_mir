@@ -9,3 +9,8 @@ sim_build/
 results.xml
 .env
 sftdata/
+
+# build leftovers (problem-set build iterations, logs)
+/*.log
+problems/*_r[0-9]*/
+problems/try_nb/

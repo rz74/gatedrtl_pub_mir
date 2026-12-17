@@ -16,7 +16,8 @@ latency:
   allowed: [1, 2, 3, 4]    # candidate declares nothing; env checks each allowed L in this order
 clock_period_ns: 1.0       # Nangate45 target used for proxy STA and ORFS SDC
 formal:
-  method: [window_bmc, latency_miter]   # sequential portfolio
+  method: [abc_cec, window_bmc, latency_miter]   # gate v2 (2026-11-02); v1: [window_bmc, latency_miter]
+  shares: [0.6, 0.2, 0.2]
   depth: 8                 # k-induction depth for latency_miter
   timeout_s: 300
 objectives: objectives.yaml

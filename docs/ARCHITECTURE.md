@@ -24,6 +24,7 @@
 | `gatedrtl/tiers/lint.py` | Forbidden-construct policy, Yosys elaboration + port/width check, Verilator `--lint-only -Wall`. |
 | `gatedrtl/tiers/sim.py` + `gatedrtl/tb/stream_comb_tb.py` | cocotb harness records outputs every cycle; Python checks the trace against the golden model for each allowed latency. |
 | `gatedrtl/tiers/formal.py` | Generates the miter, runs SBY (`abc pdr` ‖ `smtbmc yices`), summarizes counterexamples from the VCD. |
+| `gatedrtl/tiers/formal_cec.py` | `abc_cec` (gate version 2, opt-in via `formal.method`): unrolls the window miter into one combinational AIG and decides it with ABC `&cec`. Results carry `gate_version`; the formal cache key covers both files and the task's method list. |
 | `gatedrtl/tiers/synth.py` + `sta_proxy.tcl` | ORFS `make synth`, then OpenROAD/OpenSTA slack, TNS, critical path (cells, depth). |
 | `gatedrtl/tiers/pd.py` | ORFS `make finish`; merges per-stage ORFS metrics JSON; per-stage runtimes from logs. |
 | `gatedrtl/reward.py` | Lexicographic reward ladder and objective profiles (`tasks/<t>/objectives.yaml`). |

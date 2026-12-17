@@ -1,0 +1,56 @@
+# DROPPED 2026-10-31 after the pinned-flow build (problems/v1_r3): serial, nibble, adder-tree and CSA designs synthesize to the same area x delay within ~2% at W16-W64 except the CSA tree (up to 10% worse at W16), and the CSA tree is UNKNOWN in the formal gate at W>=64.
+# Kept as a record; gatedrtl.problems only reads lineage.yaml, so this file is not built.
+# Design lineage (HIDDEN from the trainee); see tasks/lzc/lineage/tree/lineage.yaml.
+id: popcount_csa
+task: popcount
+objective: adp
+nodes:
+  - id: v0_serial
+    file: nodes/v0_serial.sv
+    parent: null
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      First design (same as the task reference). Behavioral loop adding the W bits one at a time into a
+      running clog2(W+1)-bit sum.
+    why: >-
+      Simplest correct description; synthesis gets a chain of W incrementers.
+  - id: v1_nibble_serial
+    file: nodes/v1_nibble_serial.sv
+    parent: v0_serial
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Count each 4-bit nibble with a small adder first, then add the W/4 nibble counts one after another.
+    why: >-
+      The serial chain shrinks from W steps to W/4 steps; the nibble counters all work in parallel.
+  - id: v2_adder_tree
+    file: nodes/v2_adder_tree.sv
+    parent: v1_nibble_serial
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Balanced binary adder tree: pairs of bits, then pairs of 2-bit counts, and so on, with each level's
+      adders only as wide as its counts.
+    why: >-
+      log2(W) adder levels instead of a W/4-long chain, and the narrow early adders keep the area small.
+  - id: v3_csa_tree
+    file: nodes/v3_csa_tree.sv
+    parent: v2_adder_tree
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Carry-save reduction: treat the bits as W one-bit operands and reduce groups of three with bitwise full
+      adders (sum, carry << 1) until two operands remain, then one carry-propagate add.
+    why: >-
+      No carry propagation until the very end: each reduction level is one full-adder delay, so the critical path
+      is about log1.5(W/2) full adders plus a single short adder instead of a carry chain per tree level.
+instances:
+  - {params: {W: 16}, split: train}
+  - {params: {W: 32}, split: train}
+  - {params: {W: 64}, split: train}
+  - {params: {W: 128}, split: eval}

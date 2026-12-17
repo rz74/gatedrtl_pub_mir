@@ -1,0 +1,21 @@
+# GatedRTL task definition: binary to BCD conversion
+name: bin2bcd
+kind: stream_comb
+top: bin2bcd
+spec: spec.md
+reference: ref/bin2bcd.sv
+golden: golden.py:bin2bcd
+params:
+  W: 10
+ports:
+  clk:     {dir: in,  width: 1, role: clock}
+  in_data: {dir: in,  width: W}
+  out_bcd: {dir: out, width: "4*((W*30103)//100000+1)"}
+latency:
+  reference: 1
+  allowed: [1, 2, 3]
+clock_period_ns: 0.8         # about the best known design at W = 10 (lineage estimate, not yet measured)
+formal:
+  method: [window_bmc, latency_miter]
+  timeout_s: 300
+objectives: objectives.yaml

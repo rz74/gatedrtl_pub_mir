@@ -17,6 +17,7 @@ latency:
   allowed: [1, 2, 3]
 clock_period_ns: 0.5
 formal:
-  method: [window_bmc, latency_miter]
+  method: [abc_cec, window_bmc, latency_miter]   # gate v2 (2026-11-02); v1: [window_bmc, latency_miter]
+  shares: [0.6, 0.2, 0.2]
   timeout_s: 300
 objectives: objectives.yaml

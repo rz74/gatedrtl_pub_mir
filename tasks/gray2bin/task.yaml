@@ -1,0 +1,21 @@
+# GatedRTL task definition: Gray-code to binary conversion
+name: gray2bin
+kind: stream_comb
+top: gray2bin
+spec: spec.md
+reference: ref/gray2bin.sv
+golden: golden.py:gray2bin
+params:
+  W: 32
+ports:
+  clk:      {dir: in,  width: 1, role: clock}
+  in_data:  {dir: in,  width: W}
+  out_data: {dir: out, width: W}
+latency:
+  reference: 1
+  allowed: [1, 2, 3]
+clock_period_ns: 0.5
+formal:
+  method: [window_bmc, latency_miter]
+  timeout_s: 300
+objectives: objectives.yaml

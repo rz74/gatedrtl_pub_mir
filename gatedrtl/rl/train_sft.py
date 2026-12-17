@@ -19,17 +19,37 @@ import random
 from pathlib import Path
 
 
-def encode(tok, messages: list[dict], max_len: int) -> tuple[list[int], list[int]] | None:
-    """Token ids and labels (-100 on the prompt). The answer follows the generation prompt that GRPO and the eval
-    sample after (thinking off), and ends with the template's end-of-turn token."""
+def encode(tok, messages: list[dict], max_len: int, thinking: bool = False) -> tuple[list[int], list[int]] | None:
+    """Token ids and labels (-100 on the prompt). The answer follows the generation prompt the model is sampled
+    after (thinking off by default; with ``thinking`` the target is the raw completion, reasoning included, as
+    sampled with thinking on) and ends with the template's end-of-turn token."""
     prompt = tok.apply_chat_template(messages[:-1], add_generation_prompt=True, tokenize=False,
-                                     enable_thinking=False)
+                                     enable_thinking=thinking)
     end = "<|im_end|>" if "<|im_end|>" in tok.get_vocab() else tok.eos_token
     p = tok(prompt, add_special_tokens=False)["input_ids"]
     c = tok(messages[-1]["content"] + end, add_special_tokens=False)["input_ids"]
     if len(p) + len(c) > max_len:
         return None
     return p + c, [-100] * len(p) + c
+
+
+def chunked_loss(model, ids: list[int], labels: list[int], dev: str, chunk: int):
+    """Mean next-token cross-entropy over the labelled positions, the same value as the model's own loss, but the
+    logits exist one chunk at a time (each chunk is checkpointed and recomputed in backward)."""
+    import torch
+    from torch.utils.checkpoint import checkpoint
+    h = model(input_ids=torch.tensor([ids], device=dev), output_hidden_states=True,
+              logits_to_keep=1).hidden_states[-1][0]
+    tgt = torch.tensor(labels[1:] + [-100], device=dev)
+    pos = (tgt != -100).nonzero().squeeze(1)
+    head = model.get_output_embeddings()
+
+    def part(hs, t):
+        return torch.nn.functional.cross_entropy(head(hs).float(), t, reduction="sum")
+
+    total = sum(checkpoint(part, h[pos[i:i + chunk]], tgt[pos[i:i + chunk]], use_reentrant=False)
+                for i in range(0, len(pos), chunk))
+    return total / max(1, len(pos))
 
 
 def main(argv=None):
@@ -44,6 +64,10 @@ def main(argv=None):
     ap.add_argument("--lora-r", type=int, default=16)
     ap.add_argument("--max-len", type=int, default=4096)
     ap.add_argument("--limit", type=int, default=0, help="use only the first N examples (plumbing checks)")
+    ap.add_argument("--thinking", action="store_true", help="targets are thinking-mode completions (Exp 5)")
+    ap.add_argument("--loss-chunk", type=int, default=0,
+                    help="compute the loss over the labelled tokens in chunks of this many, recomputing each "
+                         "chunk's logits in backward (long completions: full-vocabulary logits would not fit)")
     ap.add_argument("--cpu", action="store_true")
     a = ap.parse_args(argv)
 
@@ -60,7 +84,7 @@ def main(argv=None):
     rows = [json.loads(line) for line in open(a.data)]
     if a.limit:
         rows = rows[:a.limit]
-    data = [e for e in (encode(tok, r["messages"], a.max_len) for r in rows) if e is not None]
+    data = [e for e in (encode(tok, r["messages"], a.max_len, a.thinking) for r in rows) if e is not None]
     dev = "cpu" if a.cpu else "cuda"
     model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.float32 if a.cpu else torch.bfloat16).to(dev)
     if not a.cpu:
@@ -79,9 +103,12 @@ def main(argv=None):
         random.shuffle(order)
         for i in order:
             ids, labels = data[i]
-            res = model(input_ids=torch.tensor([ids], device=dev), labels=torch.tensor([labels], device=dev))
-            (res.loss / a.grad_accum).backward()
-            acc, acc_loss = acc + 1, acc_loss + res.loss.item()
+            if a.loss_chunk:
+                loss = chunked_loss(model, ids, labels, dev, a.loss_chunk)
+            else:
+                loss = model(input_ids=torch.tensor([ids], device=dev), labels=torch.tensor([labels], device=dev)).loss
+            (loss / a.grad_accum).backward()
+            acc, acc_loss = acc + 1, acc_loss + loss.item()
             if acc == a.grad_accum:
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 opt.step()

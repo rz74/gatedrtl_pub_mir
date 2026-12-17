@@ -1,0 +1,22 @@
+# GatedRTL task definition: maximum of 8 unsigned lanes, with the winning lane index
+name: max8
+kind: stream_comb
+top: max8
+spec: spec.md
+reference: ref/max8.sv
+golden: golden.py:max8
+params:
+  W: 16
+ports:
+  clk:      {dir: in,  width: 1, role: clock}
+  in_data:  {dir: in,  width: "8*W"}
+  out_max:  {dir: out, width: W}
+  out_idx:  {dir: out, width: 3}
+latency:
+  reference: 1
+  allowed: [1, 2, 3]
+clock_period_ns: 1.0        # first guess from comparator depth (sort4: ~0.4 ns per compare-mux layer at W=8)
+formal:
+  method: [window_bmc, latency_miter]
+  timeout_s: 300
+objectives: objectives.yaml

@@ -1,0 +1,5 @@
+stagewise:
+  file: stagewise.sv
+  grid:
+    PIPE: [0, 1]
+  require: ["W & (W - 1) == 0"]

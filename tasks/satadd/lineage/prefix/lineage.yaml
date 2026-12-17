@@ -1,0 +1,61 @@
+# Design lineage (HIDDEN from the trainee); see tasks/lzc/lineage/tree/lineage.yaml.
+id: satadd_prefix
+task: satadd
+objective: adp            # area x effective clock period: continuous across timing-violating nodes
+# Order fixed 2026-10-31 from the pinned-flow build (problems/v1_r3): Sklansky beats Kogge-Stone at every width.
+nodes:
+  - id: v0_compare
+    file: nodes/compare.sv
+    parent: null
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), the task reference
+    change: >-
+      First design. Sign-extend both operands to W+1 bits, add, compare the wide sum against the upper and lower
+      limit with two comparators and select with a priority mux, output registered.
+    why: >-
+      The literal reading of the spec: compute the exact sum, then clamp it. The comparators sit after the adder
+      on the critical path and add area.
+  - id: v1_ovf_sign
+    file: nodes/ovf_sign.sv
+    parent: v0_compare
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Drop the wide sum and both comparators. Add at W bits; overflow is "operands have the same sign and the
+      sum's sign differs", and the saturation value is the limit of in_a's sign, so one 2:1 mux remains.
+    why: >-
+      Overflow can only happen when the signs agree, and then the clamp direction is known from the operand sign;
+      three gates replace two W+1-bit comparisons.
+  - id: v3_kogge_stone
+    file: nodes/kogge_stone.sv
+    parent: v1_ovf_sign
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Write the adder explicitly as a Kogge-Stone parallel-prefix network (every position combines with i - 2^l
+      at each level) and take the overflow from the carries into and out of the sign bit (c[W] ^ c[W-1]).
+    why: >-
+      Log-depth carry network fixed in the RTL with fanout 2 everywhere, and the overflow comes straight out of
+      the prefix tree in parallel with the sum bits rather than after the sum's sign bit.
+  - id: v2_sklansky
+    file: nodes/sklansky.sv
+    parent: v3_kogge_stone
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Replace the Kogge-Stone prefix network with Sklansky (divide and conquer: level l combines the upper half
+      of every 2^(l+1) block with the top of its lower half); overflow still from c[W] ^ c[W-1].
+    why: >-
+      Same log2(W) depth with about half the prefix cells (W/2 log2 W instead of W log2 W); at these widths the
+      higher fanout costs less delay than the extra cells cost area.
+instances:
+  - {params: {W: 8}, split: train}
+  - {params: {W: 16}, split: train}
+  - {params: {W: 32}, split: eval}
+  - {params: {W: 12}, split: train}
+  - {params: {W: 24}, split: train}
+  - {params: {W: 64}, split: eval}

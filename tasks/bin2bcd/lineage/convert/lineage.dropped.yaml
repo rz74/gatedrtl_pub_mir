@@ -1,0 +1,55 @@
+# DROPPED 2026-10-31 after the pinned-flow build (problems/try_nb): the chunked conversion beats double dabble at every width (W8-14), but the parallel-quotient lookahead version has 38-69% higher area x delay than the ripple one, leaving a 2-node chain; a lineage needs >= 3 nodes.
+# Kept as a record; gatedrtl.problems only reads lineage.yaml, so this file is not built.
+# Design lineage (HIDDEN from the trainee); see tasks/lzc/lineage/tree/lineage.yaml.
+# Clocks: about 0.02 ns per AIG level (calibrated on lzc/sort4); each is set near the last node's estimated delay.
+# Not added: a "triangular" double dabble that skips add-3 checks on digits that cannot yet reach 5 (synthesis
+# already removes those checks: same cell count as v0 in the pre-check), direct (x / 10^j) mod 10 (within a few
+# percent of v0), sequential BCD adders over the chunk terms (worse than v0 at W >= 10), and a carry-select
+# version of v2 (between v1 and v2 at some widths, worse than v1 at W = 14).
+id: bin2bcd_convert
+task: bin2bcd
+objective: adp
+nodes:
+  - id: v0_dabble
+    file: nodes/v0_dabble.sv
+    parent: null
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written (same design as the task reference)
+    change: >-
+      First design. Double dabble: W iterations of add-3 to every BCD digit that is >= 5, then shift the next
+      input bit in, output registered.
+    why: >-
+      Textbook binary-to-BCD; every input bit passes through a chain of add-3 cells, so the units digit sits
+      behind about W-3 cells in series.
+  - id: v1_chunk_ripple
+    file: nodes/v1_chunk_ripple.sv
+    parent: v0_dabble
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Cut the input into chunks of at most 5 bits (as equal as possible). A constant table per chunk gives the
+      BCD digits of chunk x 2^(chunk position); the digit columns are summed in binary and a decimal carry
+      ripples from the units column up (column sum plus carry, reduced by comparing with multiples of 10).
+    why: >-
+      Replaces the W-long add-3 chain with small parallel table lookups and one short carry chain over the D
+      digit columns.
+  - id: v2_chunk_lookahead
+    file: nodes/v2_chunk_lookahead.sv
+    parent: v1_chunk_ripple
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Split every column sum into quotient q and remainder r by 10 in parallel, before any carry is known. A
+      column with incoming carry c passes on q or q + 1 (when r + c >= 10, tested against precomputed
+      thresholds), and its digit is r + c, corrected by -10 when it overflowed.
+    why: >-
+      The decimal carry chain shrinks from an add-and-compare per column to a small compare-and-select per
+      column; the divisions by 10 run in parallel off the chain.
+instances:
+  - {params: {W: 8}, clock_period_ns: 0.65, split: train}
+  - {params: {W: 10}, clock_period_ns: 0.8, split: train}
+  - {params: {W: 12}, clock_period_ns: 1.0, split: train}
+  - {params: {W: 14}, clock_period_ns: 1.15, split: eval}

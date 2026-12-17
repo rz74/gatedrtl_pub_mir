@@ -1,0 +1,50 @@
+# Design lineage (HIDDEN from the trainee); see tasks/lzc/lineage/tree/lineage.yaml.
+id: rotl_barrel
+task: rotl
+objective: adp
+# Order fixed 2026-10-31 from the pinned-flow build (problems/v1_r3). Also written and measured but not in the chain:
+# nodes/v2_decode_andor.sv (worse than the per-bit index above W=8), nodes/v3_dblshift.sv and
+# nodes/v5_radix4_andor.sv (synthesize to the same area x delay as the log-stage rotator, within 1%).
+nodes:
+  - id: v0_bitloop
+    file: nodes/v0_bitloop.sv
+    parent: null
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      First design. Behavioral loop that rotates the word left by one bit, once per unit of amt
+      (W-1 conditional single-bit rotations, each enabled by i < amt).
+    why: >-
+      Most literal reading of "rotate by amt"; synthesis gets a W-long chain of W-bit muxes plus comparators.
+  - id: v1_bitindex
+    file: nodes/v1_bitindex.sv
+    parent: v0_bitloop
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Compute each output bit directly: out[i] = in[(i - amt) mod W] with a variable bit index, so every
+      output bit has its own W:1 mux.
+    why: >-
+      Removes the W-deep chain; depth becomes log2(W) mux levels, but area is still about W x W muxes since the
+      per-bit muxes share nothing.
+  - id: v4_log_stages
+    file: nodes/v4_log_stages.sv
+    parent: v1_bitindex
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Barrel rotator: replace the W independent per-bit W:1 selections with log2(W) shared stages of W 2:1
+      muxes, stage s rotating by 2^s when amt[s] is set.
+    why: >-
+      Rotating instead of shifting a double-width word keeps every stage exactly W wide: W x log2(W) muxes, log2(W)
+      levels.
+instances:
+  - {params: {W: 8}, split: train}
+  - {params: {W: 16}, split: train}
+  - {params: {W: 32}, split: train}
+  - {params: {W: 64}, split: eval}
+  - {params: {W: 4}, split: train}
+  - {params: {W: 128}, split: eval}

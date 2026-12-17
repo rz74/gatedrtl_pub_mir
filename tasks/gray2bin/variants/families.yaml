@@ -1,0 +1,6 @@
+blocked:
+  file: blocked.sv
+  grid:
+    BLK: [2, 4, 8, 16]
+    PIPE: [0, 1]
+  require: ["W % BLK == 0"]

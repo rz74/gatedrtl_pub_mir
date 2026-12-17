@@ -1,0 +1,59 @@
+# DROPPED 2026-10-31 after the pinned-flow build (problems/v1_r3): the behavioral scan synthesizes to the best or near-best circuit at every width (one-hot and blocked designs are 2-3x worse), so a naive-to-best chain does not exist.
+# Kept as a record; gatedrtl.problems only reads lineage.yaml, so this file is not built.
+# Design lineage (HIDDEN from the trainee): how we built this design and how we improved it, step by step.
+# gatedrtl.problems measures every node per instance and shows the trainee only one middle node as the start.
+# Best-guess order from logic depth (local pre-check only); re-check in the pinned flow.
+id: prienc_tree
+task: prienc
+objective: adp            # area x effective clock period: continuous across timing-violating nodes
+nodes:
+  - id: v0_scan
+    file: nodes/v0_scan.sv
+    parent: null
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      First design. Behavioral scan from the MSB down to bit 0, overwriting the index at every set bit so the
+      lowest one wins; out_valid is the OR of the word. Output registered.
+    why: >-
+      Simplest correct description of the spec; synthesis gets a W-long chain of index muxes.
+  - id: v1_onehot
+    file: nodes/v1_onehot.sv
+    parent: v0_scan
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Isolate the lowest set bit as a one-hot word (x & -x) and build each index bit as an OR over the one-hot
+      bits whose position has that bit set.
+    why: >-
+      Replaces the chain of log2(W)-bit muxes with one carry chain (the negate) plus balanced OR trees; less
+      logic per bit and the encoder part is log depth.
+  - id: v2_blk8
+    file: nodes/v2_blk8.sv
+    parent: v1_onehot
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Split the word into 8-bit blocks, each doing its own one-hot isolate and encode in parallel; a second
+      one-hot stage over the block-valid flags picks the lowest non-empty block, whose number is the high
+      part of the index and whose local index is AND-OR selected as the low part.
+    why: >-
+      The W-long carry chain becomes W/8 parallel 8-long chains plus one W/8-long chain over blocks.
+  - id: v3_logtree
+    file: nodes/v3_logtree.sv
+    parent: v2_blk8
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Replace the two-level structure with a full binary tree of log2(W) merge levels; a node's index is
+      low-child-valid ? low index : 2^level | high index, so each level adds one mux bit and no carry chain.
+    why: >-
+      Logarithmic depth and no adders. Requires W to be a power of two.
+instances:
+  - {params: {W: 16}, split: train}
+  - {params: {W: 32}, split: train}
+  - {params: {W: 64}, split: eval}

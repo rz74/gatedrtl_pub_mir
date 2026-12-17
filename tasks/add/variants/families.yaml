@@ -1,0 +1,5 @@
+csel:
+  file: csel.sv
+  grid:
+    BLK: [2, 4, 8, 16]
+  require: ["W % BLK == 0"]

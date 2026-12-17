@@ -1,0 +1,21 @@
+{
+ "lineages": 10,
+ "instances": 52,
+ "problems": 42,
+ "by_split": {
+  "train": 27,
+  "eval": 15
+ },
+ "rejected": {
+  "add_W8_5fe4": "not improving at every step: sklansky vs behavioral +0.013 < 0.02",
+  "add_W24_5fe4": "not improving at every step: sklansky vs behavioral +0.018 < 0.02",
+  "add_W48_5fe4": "not improving at every step: behavioral vs cla +0.013 < 0.02",
+  "add_W128_5fe4": "not improving at every step: behavioral vs cla -0.013 < 0.02",
+  "lzc_W8_6fb9": "v1_blk16: formal not run",
+  "max8_W12_8fd6": "not improving at every step: v2_tournament vs v3_quads -0.051 < 0.02",
+  "median5_W8_2219": "not improving at every step: v2_selnet vs v1_insert -0.079 < 0.02",
+  "normalize_W128_cp1.0_c7c5": "v1_scan_shift: formal UNKNOWN",
+  "rotl_W4_4a77": "not improving at every step: v1_bitindex vs v0_bitloop +0.000 < 0.02",
+  "satadd_W24_a889": "not improving at every step: v1_ovf_sign vs v0_compare -0.124 < 0.02"
+ }
+}

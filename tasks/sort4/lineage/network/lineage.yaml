@@ -1,0 +1,48 @@
+# Design lineage (HIDDEN from the trainee); see tasks/lzc/lineage/tree/lineage.yaml.
+# Order revised 2026-10-31 after the pinned-flow build (problems/v1): rank sort was first in the original chain,
+# but it has the best area x delay at W=8/16, so it is the target; W=4 was dropped (the network beats it there).
+id: sort4_network
+task: sort4
+objective: adp
+nodes:
+  - id: v0_bubble
+    file: nodes/v0_bubble.sv
+    parent: null
+    date: 2026-10-29
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      First design. Bubble-sort network of 6 compare-exchange steps (0,1) (1,2) (2,3) (0,1) (1,2) (0,1).
+    why: >-
+      The textbook way to sort four values with comparators and 2:1 muxes; 5 steps deep.
+  - id: v1_optimal
+    file: nodes/v1_optimal.sv
+    parent: v0_bubble
+    date: 2026-10-14
+    made_by: >-
+      Claude (GatedRTL session), the task reference
+    change: >-
+      Use the optimal 4-input sorting network - 5 comparators in 3 layers ([0,1],[2,3]) -> ([0,2],[1,3]) ->
+      ([1,2]).
+    why: >-
+      One fewer comparator and depth 3 instead of 5.
+  - id: v2_rank
+    file: nodes/v2_rank.sv
+    parent: v1_optimal
+    date: 2026-10-29
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Replace the network with a rank sort - every lane compares itself with the other three (less-than, plus
+      equality for a stable tie-break), sums the results into a rank, and each output lane muxes in the input
+      with that rank.
+    why: >-
+      All comparisons run in parallel, so the path is one comparator plus a small adder and a 4:1 mux instead
+      of three comparator-mux layers; it meets the 1.3 ns clock that the network misses at W=8/16.
+instances:
+  - {params: {W: 8}, split: train}
+  - {params: {W: 12}, split: train}
+  - {params: {W: 16}, split: eval}
+  - {params: {W: 6}, split: train}
+  - {params: {W: 10}, split: train}
+  - {params: {W: 24}, split: eval}

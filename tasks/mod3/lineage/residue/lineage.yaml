@@ -1,0 +1,77 @@
+# Design lineage (HIDDEN from the trainee); see tasks/lzc/lineage/tree/lineage.yaml.
+# Far-transfer eval lineage (2026-11-02): modular reduction is not a training block kind, so every instance is
+# split: eval. Best-guess order from the local YoWASP pre-check only (generic gates and LUT4 mapping); re-check in
+# the pinned flow. Also written and pre-checked but not in the chain: nodes/x_radix4.sv (one serial chain over
+# base-4 digits; synthesizes to about the same as the bit-serial chain), nodes/x_onehot_tree.sv (the tree with
+# one-hot residues; larger than the binary-residue tree for no depth gain), nodes/x_digitsum.sv (add the base-4
+# digits with + and reduce the small sum; the local SAT equivalence check timed out at 300 s at W=64, the
+# re-associated-arithmetic problem, so it must not be in a lineage). W=16 left out: the group and tree designs
+# coincide there.
+id: mod3_residue
+task: mod3
+objective: adp            # area x effective clock period: continuous across timing-violating nodes
+nodes:
+  - id: v0_divide
+    file: nodes/v0_divide.sv
+    parent: null
+    date: 2026-11-02
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      First design. out_r <= in_x % 3 with the behavioral operator, output registered.
+    why: >-
+      The spec in one line. Synthesis builds a constant divider: a restoring division by 3 that walks the word
+      from the MSB, carrying a partial remainder from bit to bit, so the path runs through all W bits.
+  - id: v1_serial
+    file: nodes/v1_serial.sv
+    parent: v0_divide
+    date: 2026-11-02
+    made_by: >-
+      Claude (GatedRTL session), the task reference
+    change: >-
+      Write the remainder recurrence explicitly: Horner scan from the MSB, r = (2r + bit) mod 3, with a 2-bit
+      remainder and a 3-input case table per step.
+    why: >-
+      Same serial structure, but each step is a 3-input, 2-output table instead of a generic subtract-and-select
+      slice of the divider, so every step is a little smaller and faster. Still W steps in series.
+  - id: v2_halves
+    file: nodes/v2_halves.sv
+    parent: v1_serial
+    date: 2026-11-02
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Use 4 = 1 (mod 3): reduce each base-4 digit to a residue (3 becomes 0) and add residues mod 3 with a
+      2-bit residue adder; split the digits into two halves, accumulate each half with its own chain of residue
+      adders in parallel, and add the two half residues at the end.
+    why: >-
+      Because 4 = 1 (mod 3) the residue of a word is just the mod-3 sum of its digit residues, in any order and
+      any grouping, so the chain can be cut anywhere. Two chains of W/4 digit steps run side by side: about half
+      the path, same number of adders.
+  - id: v3_groups
+    file: nodes/v3_groups.sv
+    parent: v2_halves
+    date: 2026-11-02
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Four groups instead of two: four parallel chains of W/8 digit steps, and the four group residues added in a
+      two-level tree.
+    why: >-
+      Halves the chain length again for one extra level at the end; area unchanged (one residue adder per digit).
+  - id: v4_tree
+    file: nodes/v4_tree.sv
+    parent: v3_groups
+    date: 2026-11-02
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Take the grouping to the end: a balanced binary tree of residue adders over all W/2 digit residues (leaves
+      padded to a power of two with zeros).
+    why: >-
+      The same W/2 - 1 residue adders, but log2(W/2) of them on the path instead of a chain; this is the
+      log-depth limit of the digit-sum form.
+instances:
+  - {params: {W: 32}, split: eval}
+  - {params: {W: 48}, split: eval}
+  - {params: {W: 64}, split: eval}

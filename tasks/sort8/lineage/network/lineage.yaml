@@ -1,0 +1,58 @@
+# Design lineage (HIDDEN from the trainee); see tasks/lzc/lineage/tree/lineage.yaml.
+# Order is a best guess from a local Yosys pre-check (generic gates); to be re-checked in the pinned flow.
+# A rank sort (28 parallel comparators, one-hot output muxes) was tried as a fifth node but is 2.6x larger and no
+# shallower than Batcher at W=2 in the pre-check, so it is not in the chain.
+id: sort8_network
+task: sort8
+objective: adp
+nodes:
+  - id: v0_bubble
+    file: nodes/v0_bubble.sv
+    parent: null
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), the task reference
+    change: >-
+      First design. Bubble-sort network of passes of 7, 6, ..., 1 compare-exchange steps.
+    why: >-
+      The textbook way to sort with comparators and 2:1 muxes; 28 comparators, 13 deep.
+  - id: v1_oddeven_trans
+    file: nodes/v1_oddeven_trans.sv
+    parent: v0_bubble
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Odd-even transposition sort - 8 rounds alternating compare-exchanges on even pairs (0,1)(2,3)(4,5)(6,7)
+      and odd pairs (1,2)(3,4)(5,6).
+    why: >-
+      Same 28 comparators, but independent pairs run side by side, so the depth drops from 13 to 8.
+  - id: v2_bitonic
+    file: nodes/v2_bitonic.sv
+    parent: v1_oddeven_trans
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Bitonic sorting network - sort the halves in opposite directions and bitonic-merge (24 compare-exchanges
+      in 6 layers).
+    why: >-
+      Divide and conquer: log-squared depth, 6 layers instead of 8 and 4 fewer comparators.
+  - id: v3_batcher
+    file: nodes/v3_batcher.sv
+    parent: v2_bitonic
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Batcher odd-even merge sort - same 6 layers, but the merges only compare the elements that can still be out
+      of order (19 compare-exchanges, the known optimum for 8 inputs).
+    why: >-
+      5 comparators and their muxes fewer than bitonic at the same depth.
+# Widths: the SAT equivalence miter against the bubble reference blows up with W. Local pre-check (yowasp sat
+# -tempinduct): W=2 1-8 s per node; W=3 69-116 s (rank > 150 s); W=4 > 150 s for 3 of 4 nodes; W=8 > 6 min for
+# the odd-even transposition node. Only W=2 stays under the 30 s budget, so W=2 only.
+# 2026-11-02: the eval instance (W=2 at 0.7 ns) was dropped: its start design is byte-identical to the training
+# instance's, so it was not held out (Exp 5 plan review).
+instances:
+  - {params: {W: 2}, split: train}

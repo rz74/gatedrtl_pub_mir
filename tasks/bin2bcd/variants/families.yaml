@@ -1,0 +1,4 @@
+chunk:
+  file: chunk.sv
+  grid:
+    KMAX: [3, 4, 5, 6]

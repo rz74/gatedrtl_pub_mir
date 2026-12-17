@@ -1,0 +1,66 @@
+# Design lineage (HIDDEN from the trainee): how we built this design and how we improved it, step by step.
+# gatedrtl.problems measures every node per instance and shows the trainee only one middle node as the start.
+id: lzc_tree
+task: lzc
+objective: adp            # area x effective clock period: continuous across timing-violating nodes
+nodes:
+  - id: v0_scan
+    file: nodes/v0_scan.sv
+    parent: null
+    date: 2026-10-14
+    made_by: >-
+      Claude (GatedRTL session), the task reference
+    change: >-
+      First design. Behavioral MSB-first priority scan over all W bits with a running counter, output
+      registered.
+    why: >-
+      Simplest correct description of the spec; synthesis gets a W-long serial chain.
+  - id: v1_blk16
+    file: nodes/v1_blk16.sv
+    parent: v0_scan
+    date: 2026-10-14
+    made_by: >-
+      Claude (GatedRTL session), lzc tree family (BLK=16, PIPE=0) baked into a standalone file 2026-10-29
+    change: >-
+      Split the word into 16-bit blocks. Each block computes its own all-zero flag and local count in
+      parallel; a second stage picks the first non-zero block and adds 16 x block index.
+    why: >-
+      Replaces one W-long chain with W/16 parallel 16-long chains plus a short block-priority chain.
+  - id: v2_blk8
+    file: nodes/v2_blk8.sv
+    parent: v1_blk16
+    date: 2026-10-14
+    made_by: >-
+      Claude (GatedRTL session), lzc tree family (BLK=8, PIPE=0) baked 2026-10-29
+    change: >-
+      Block size 16 -> 8.
+    why: >-
+      Shorter per-block chains; the block-priority stage grows only from W/16 to W/8 entries.
+  - id: v3_blk4
+    file: nodes/v3_blk4.sv
+    parent: v2_blk8
+    date: 2026-10-14
+    made_by: >-
+      Claude (GatedRTL session), lzc tree family (BLK=4, PIPE=0) baked 2026-10-29
+    change: >-
+      Block size 8 -> 4.
+    why: >-
+      Best block size in the W=32 and W=64 sweeps (results/sweep_lzc_v1.md, sweep_lzc_W64.md); first node that
+      meets the 0.6 ns clock.
+  - id: v4_logtree
+    file: nodes/v4_logtree.sv
+    parent: v3_blk4
+    date: 2026-10-29
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Replace the two-level structure with a full binary tree of log2(W) merge levels; a node's count is
+      left-all-zero ? 2^level + right count : left count, so each level adds one mux bit instead of an adder.
+    why: >-
+      Logarithmic depth and no adders. Requires W to be a power of two.
+instances:
+  - {params: {W: 16}, split: train}
+  - {params: {W: 32}, split: train}
+  - {params: {W: 64}, split: eval}
+  - {params: {W: 8}, split: train}
+  - {params: {W: 128}, split: eval}

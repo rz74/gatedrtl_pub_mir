@@ -1,0 +1,4 @@
+batcher:
+  file: batcher.sv
+  grid:
+    PIPE: [0, 1]

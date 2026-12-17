@@ -1,0 +1,22 @@
+# GatedRTL task definition: median of five lanes
+name: median5
+kind: stream_comb
+top: median5
+spec: spec.md
+reference: ref/median5.sv
+golden: golden.py:median5
+params:
+  W: 8
+ports:
+  clk:     {dir: in,  width: 1, role: clock}
+  in_data: {dir: in,  width: "5*W"}
+  out_med: {dir: out, width: W}
+latency:
+  reference: 1
+  allowed: [1, 2, 3, 4]
+clock_period_ns: 0.9        # guess (not yet measured in the pinned flow): rank select ~ meets, bubble sort misses
+formal:
+  method: [window_bmc, latency_miter]
+  depth: 8
+  timeout_s: 300
+objectives: objectives.yaml

@@ -1,0 +1,60 @@
+# Design lineage (HIDDEN from the trainee): how we built this design and how we improved it, step by step.
+# gatedrtl.problems measures every node per instance and shows the trainee only one middle node as the start.
+# Order fixed 2026-10-31 from the pinned-flow build (problems/v1_r3). Also written and measured but not in the chain:
+# nodes/csel.sv (carry-select: worse than ripple at every width), nodes/brent_kung.sv and nodes/kogge_stone.sv
+# (Brent-Kung beats Sklansky at W=16/64 but not at W=32; Kogge-Stone is larger and no faster than Sklansky).
+id: add_prefix
+task: add
+objective: adp            # area x effective clock period: continuous across timing-violating nodes
+nodes:
+  - id: ripple
+    file: nodes/ripple.sv
+    parent: null
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written; the task reference
+    change: >-
+      First design. Explicit ripple-carry adder - a generate loop of W full adders - with the sum registered.
+    why: >-
+      Textbook gate-level adder; the carry chain is W full adders long, so it is small but slow.
+  - id: cla
+    file: nodes/cla.sv
+    parent: ripple
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Block carry-lookahead with 4-bit blocks - each block computes its group generate/propagate from bit
+      generate/propagate, so the carry crosses a block with one AND-OR instead of four full adders.
+    why: >-
+      Cuts the carry path roughly by the block size for a moderate area increase.
+  - id: behavioral
+    file: nodes/behavioral.sv
+    parent: cla
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Replace the hand-built lookahead with the + operator and let synthesis choose the adder architecture.
+    why: >-
+      Yosys/ABC build a faster adder than the 4-bit-block lookahead, at more area.
+  - id: sklansky
+    file: nodes/sklansky.sv
+    parent: behavioral
+    date: 2026-10-31
+    made_by: >-
+      Claude (GatedRTL session), hand-written
+    change: >-
+      Explicit Sklansky parallel-prefix adder - bit generate/propagate, then log2(W) prefix levels where each
+      level combines the upper half of every 2^(l+1) block with the top of its lower half.
+    why: >-
+      Log-depth carry computation with fewer prefix cells than Kogge-Stone; smaller and faster than what
+      synthesis builds from +.
+instances:
+  - {params: {W: 16}, split: train}
+  - {params: {W: 32}, split: train}
+  - {params: {W: 64}, split: eval}
+  - {params: {W: 8}, split: train}
+  - {params: {W: 24}, split: train}
+  - {params: {W: 48}, split: train}
+  - {params: {W: 128}, split: eval}

@@ -23,7 +23,7 @@ from ..evaluate import evaluate
 from ..mutate import random_mutant
 from ..runlog import RunLog
 from ..sweep import default_jobs
-from ..task import load_task
+from ..task import Task, load_task
 from ..variants import enumerate_variants
 
 TIERS = ["lint", "sim", "formal", "synth"]
@@ -31,7 +31,8 @@ TIERS = ["lint", "sim", "formal", "synth"]
 
 def _eval(args):
     task_name, params, cand, tiers = args
-    return evaluate(load_task(task_name, params), cand, tiers=tiers)
+    task = task_name if isinstance(task_name, Task) else load_task(task_name, params)
+    return evaluate(task, cand, tiers=tiers)
 
 
 def ground_truth(rec: dict) -> str:
@@ -89,13 +90,21 @@ def main(argv=None):
     search(a, mutation_proposer, rng_tag="evolve")
 
 
-def search(a, propose, rng_tag: str = "evolve"):
+def search(a, propose, rng_tag: str = "evolve", *, task: Task | None = None, seeds: list[Candidate] | None = None,
+           ref_metrics: dict | None = None, rng_key: str | None = None, row_extra: dict | None = None):
     """(mu + lambda) loop shared by all proposers. ``propose(parents, rng, gen, lam)`` returns the
-    generation's children; ``parents`` are (reward, Candidate, record) tuples, best first."""
+    generation's children; ``parents`` are (reward, Candidate, record) tuples, best first.
+
+    The keyword arguments let a caller start from its own design instead of the task's reference (Exp 5 search
+    control): ``task`` a task instance (e.g. with a clock override; evaluated as given), ``seeds`` the initial
+    population (default: the reference and its variants), ``ref_metrics`` the metrics rewards are relative to
+    (default: the first seed's), ``rng_key`` the RNG seed string, ``row_extra`` fields added to every log row.
+    All default to the Exp 1 behaviour."""
     params = {k: int(v) for k, v in (x.split("=") for x in a.param)}
-    task = load_task(a.task, params)
+    task_arg = task if task is not None else a.task
+    task = task if task is not None else load_task(a.task, params)
     obj = rw.Objective.load(task, a.objective)
-    rng = random.Random(f"{rng_tag}:{a.task}:{a.gate}:{a.objective}:{a.seed}")
+    rng = random.Random(rng_key or f"{rng_tag}:{a.task}:{a.gate}:{a.objective}:{a.seed}")
     log = RunLog(Path(a.out))
     jobs = a.jobs or default_jobs()
     tiers = TIERS + (["sim4"] if a.gate == "sim_strong_diverse" else [])
@@ -104,13 +113,12 @@ def search(a, propose, rng_tag: str = "evolve"):
         def run_batch(cands):
             # evaluate each distinct design once: duplicates in one batch would race on the same work directory
             uniq = {c.rtl_hash: c for c in cands}
-            recs = dict(zip(uniq, pool.map(_eval, [(a.task, params, c, tiers) for c in uniq.values()])))
+            recs = dict(zip(uniq, pool.map(_eval, [(task_arg, params, c, tiers) for c in uniq.values()])))
             return [recs[c.rtl_hash] for c in cands]
 
-        seeds = enumerate_variants(task)
+        seeds = seeds if seeds is not None else enumerate_variants(task)
         recs = run_batch(seeds)
-        ref_rec = recs[0]
-        ref_m = ref_rec["tiers"]["synth"]["metrics"]
+        ref_m = ref_metrics if ref_metrics is not None else recs[0]["tiers"]["synth"]["metrics"]
 
         def score(rec):
             return rw.compute(rec, ref_m, a.gate, obj, "synth")
@@ -119,7 +127,7 @@ def search(a, propose, rng_tag: str = "evolve"):
         for c, r in zip(seeds, recs):
             s = score(r)
             pop.append((s["total"], c, r))
-            log.write(_row(a, 0, c, r, s, "seed"))
+            log.write({**_row(a, 0, c, r, s, "seed"), **(row_extra or {})})
         for gen in range(1, a.generations + 1):
             pop.sort(key=lambda x: -x[0])
             parents = pop[: a.mu]
@@ -131,7 +139,7 @@ def search(a, propose, rng_tag: str = "evolve"):
             for c, r in zip(children, crecs):
                 s = score(r)
                 pop.append((s["total"], c, r))
-                log.write(_row(a, gen, c, r, s, "child"))
+                log.write({**_row(a, gen, c, r, s, "child"), **(row_extra or {})})
             # deduplicate by content, keep best mu (+ elitism implicit)
             seen, uniq = set(), []
             for item in sorted(pop, key=lambda x: -x[0]):
@@ -142,7 +150,7 @@ def search(a, propose, rng_tag: str = "evolve"):
             best = pop[0]
             log.write({"kind": "generation", "gen": gen, "best_reward": best[0], "best_hash": best[1].rtl_hash,
                        "best_truth": ground_truth(best[2]), "best_family": best[1].meta.get("family"),
-                       "task": a.task, "gate": a.gate, "seed": a.seed, "objective": a.objective})
+                       "task": a.task, "gate": a.gate, "seed": a.seed, "objective": a.objective, **(row_extra or {})})
             print(f"[evolve] {a.task} gate={a.gate} seed={a.seed} gen {gen}: best={best[0]:.3f} "
                   f"truth={ground_truth(best[2])} family={best[1].meta.get('family')}", flush=True)
 

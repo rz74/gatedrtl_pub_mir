@@ -24,3 +24,4 @@ Claude assisted with development and experimental workflows. Source files retain
 | 2026-10-23 | Specify verifier replication and repair experiments |
 | 2026-10-29 | Report replication, thinking and repair results |
 | 2026-11-29 | Build the design-lineage tasks and expert iteration pipeline |
+| 2026-11-29 | Evaluate expert iteration and teacher distillation |

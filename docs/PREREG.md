@@ -355,6 +355,130 @@ so GRPO had little to reinforce. The answer decides the next training experiment
   - Formal UNKNOWN is never counted as correct.
 - **Analysis:** `experiments/analyze_exp4.py`, written and unit-tested before any run.
 
+### Exp 5 design (FROZEN 2026-11-02 22:55 EST, after the Stage C pilot and before any Stage D run): expert iteration
+
+H5, the headline question: can a model be trained, against the formal gate, to produce better RTL than it did
+before training, on problems it did not train on? Every earlier training attempt (Exp 3–3h) failed for lack of
+successes to reinforce; Exp 5 changes the problem set, the model and the method.
+
+- **Problems:** `problems/v2` (gatedrtl/problems.py, documented in `docs/EXPERIMENTS.md`). 54 problems from 15 hidden
+  design lineages. The trainee sees a middle node of the lineage and is scored on log adp (area x (clock - wns))
+  against it. 30 train; 24 eval, of which 17 are held-out instances (other widths) of training lineages ("near"),
+  and 7 come from three tasks with no training problem ("far": rrsel, therm2bin, mod3). Formal gate version 2
+  (`abc_cec` opt-in for fir, crc32, mul, popcount). Training also uses one fixed-latency variant per train problem
+  (`problems/v2/visible_d.jsonl`, `experiments/fixed_latency_variants.py`, md5 6e35e8bd...): the same start, a
+  Scoring section saying the latency must stay the start's (1 cycle for every v2 start), and success only at that
+  latency. Eval problems are unchanged and always free-latency. The problem set, variants and prompts are frozen
+  with this design.
+- **Success** (one sample): lint passes, formal PROVEN (BOUNDED_PASS cannot occur on these tasks; UNKNOWN is never a
+  success and is reported separately), synthesis succeeds, and log adp improves on the start by >= 0.02. A design
+  with a different latency counts if the spec allows it (the prompt's Scoring section says so). A problem is solved
+  by an arm if any of its samples succeeds.
+- **Model and sampling:** Qwen3-14B, thinking on, 16,384 completion tokens, temperature 0.6, top-p 0.95,
+  `problem_messages` prompt (with the Scoring section), `experiments/problem_sampling.py`.
+- **Arms** (each evaluated with 16 samples per eval problem per seed):
+  - `base`: Qwen3-14B (round 0 of each EI run).
+  - `ei`: expert iteration (`experiments/pod_exp5_d.sh` -> `pod_exp5_ei.sh`): per round, 4 samples of each train
+    problem and 4 of its fixed-latency variant; keep the successes of all rounds so far, one per distinct design, at
+    most 4 per problem (a variant is its own problem) by gain, of which at most 2 re-pipelined (latency above the
+    start's; `ei_data.py --max-repipe 2`, added because by-gain selection trained only pipelining in the pilot);
+    LoRA-fine-tune the base on them with the reasoning trace (`train_sft --thinking`, 3 epochs); 3 rounds; eval at
+    rounds 0 (`base`) and 3 (`ei`).
+  - `sft3f`: the base fine-tuned on mutation-search improvements of the train starts
+    (`experiments/search_control.py`, `control_sft_data.py`). Descriptive only, not tested: the search found
+    improvements on 7 of 30 train problems (79 designs, mostly lzc and max8) and has no reasoning trace, so it cannot
+    be matched to the `ei` data and is not a fair test of "training data from the model's own search" (Stage D
+    review, 2026-11-02).
+  - `evolve`: the mutation search itself on each eval start, with as many gate calls as `ei` has samples.
+- **Seeds:** 3 (1, 2, 3); each seed is a full EI run with its own base eval.
+- **H5a (primary):** `ei` beats `base` on per-sample success on the near eval problems. Stratified permutation test
+  (arm labels shuffled within each problem x seed stratum), one-sided, p < 0.05, 20,000 permutations
+  (`experiments/analyze_exp5.py`). The test is conditional on the three trained models (3 seeds cannot support a
+  seed-level test); robustness criterion, stated with the result: `ei` >= `base` in each of the 3 seeds. Also
+  reported, no decision: per-seed p values and problems solved per (problem, seed).
+- **Secondary**, Holm-adjusted together: `ei` vs `base` same-latency success on near (successes at the start's
+  latency only; the pilot's gain was all re-pipelining, so this is the logic-optimization claim); `ei` vs `base`
+  best gain per (problem, seed) pair, paired Wilcoxon (H5c); `ei` vs `base` on the far problems. `ei` vs `sft3f`
+  and `ei` vs `evolve` are descriptive.
+- **Physical confirmation:** each eval problem's best `ei` design and best `base` design go through ORFS place and
+  route with 3 placement seeds; a gain counts if it exceeds the seed range.
+- **Reported, no decision:** success at latency 1 only; successes matching a hidden lineage node's metrics or
+  beating our best; UNKNOWN and cut-off rates; successes per 1M completion tokens and a token-matched base; per
+  lineage.
+- **Known before freezing:** the Stage B0 ladder on the v1 train problems (Qwen3-14B 21.8% success, 19/27 solved;
+  `docs/EXPERIMENTS.md`); the Stage C pilot (seed 1 of the draft settings: 8 samples per train problem, no
+  variants or re-pipelining cap, 8 eval samples; A100): near 39/136 `ei` vs 31/136 `base` (p = 0.13), far 5/56 vs
+  2/56, same-latency near 12 vs 13 successes, problems solved 12/17 vs 13/17. Stage D seeds are fresh runs; the pilot
+  is not pooled with them.
+- **Result (2026-11-03, appended after the run; design unchanged):** H5a not supported. Near: `ei` 193/816 vs
+  `base` 218/816, stratified permutation p = 0.967; `ei` below `base` in all 3 seeds (58/70, 71/72, 64/76), so the
+  robustness criterion fails too. Secondary (Holm): same-latency 76 vs 87 (p = 0.90), best-gain Wilcoxon p = 0.99,
+  far 20/336 vs 15/336 (p = 0.23, Holm 0.69). No success matched a hidden lineage node. Train-round success fell
+  56/62/53 -> 37/43/50 of 240 by round 2 and budget cut-offs rose 0.9% -> 3.1% (near). Physical (ORFS) confirmation
+  not run: there is no `ei` gain to confirm. `sft3f` not run (descriptive only; cannot change the conclusion).
+  Full output: `results/exp5_eval.md`, `results/exp5_stageD.md`.
+
+### Exp 6 design (FROZEN 2026-11-03 10:17 EST, before any Exp 6 sampling): distillation from a formally verified teacher
+
+Motivation (independent review of Exp 3-5, 2026-11-03): self-distillation cannot teach the 14B model what it does not
+already do, and the only large effects in the project came from training on designs a stronger proposer found and the
+formal gate verified (Exp 3f, F32) or from a stronger model (Stage B0: DeepSeek-reasoner 79.6% vs Qwen3-14B 21.8% on the
+train problems). Exp 6 asks whether a student fine-tuned only on verified teacher designs writes better verified RTL on
+held-out problems.
+
+- **Teacher data:** DeepSeek-reasoner (64k tokens) samples of the v2 train problems from Stage B0
+  (`results/raw/exp5b0/deepseek64k.jsonl`, 216 samples, 172 successes on 27 of 30 train problems). Re-scored with the
+  current gate on 2026-11-03: all 216 rows identical (status, success, gain). Their start designs and metrics are
+  identical in problems/v1 and v2, and no eval problem appears in them. The answer text only is used (the API returned
+  the reasoning separately and it was not stored): a short rationale and the code. Selection: `experiments/ei_data.py
+  --cap 4 --max-repipe 2` -> 86 examples from 27 problems (latency 1: 47, 2: 21, 3: 14, 4: 4; tasks mul 15, rotl 12,
+  satadd 12, max8 11, sort4 9, lzc 8, add 7, median5 6, normalize 4, sort8 2).
+- **Student:** Qwen3-14B, LoRA (r 16, all-linear, lr 1e-4, 3 epochs, as Stage D), thinking off in training and
+  sampling; 3 seeds (1, 2, 3) = 3 SFT runs on the same data.
+- **Arms**, each 16 samples of each of the 24 eval problems per seed, temperature 0.6, top-p 0.95, `max_tokens` 4096
+  (`experiments/pod_exp6.sh`):
+  - `student`: the fine-tuned model, thinking off.
+  - `base_off`: Qwen3-14B, thinking off, the same prompts and seed tags.
+  - `base_on`: Stage D's `base` (Qwen3-14B, thinking on, 16k tokens; `r0_eval.jsonl` of `ei_s1..3`), reused, not
+    re-sampled.
+- **H6a (primary):** `student` beats `base_off` on per-sample success on the near eval problems: stratified permutation
+  test, (problem, seed) strata, one-sided, p < 0.05, 20,000 permutations (`experiments/analyze_exp5.py --primary
+  student,base_off --seed-regex '_s(\d+)'`). Robustness criterion, stated with the result: `student` >= `base_off` in
+  each of the 3 seeds. `base_off`'s three seeds are three sampling draws (seed tags) of one model on one server, so the
+  criterion compares three trained models with three independent draws of the base.
+- **Secondary**, Holm-adjusted as one family: `student` vs `base_on` on near (the base at its strongest decoding; the
+  claim "better than the untrained model however it is run"); `student` vs `base_off` same-latency success (near); best
+  gain per (problem, seed), Wilcoxon (near); far transfer.
+- **Reported, no decision:** per arm, the rate of answers with extractable code, lint-ok rate and success given lint-ok
+  (separates "learned the answer format" from "learned better designs"); tokens per sample and successes per 1M tokens; memorization (success metrics equal
+  to a hidden lineage node's); per lineage; the analysis script's "H5a" label in the output refers to the primary pair.
+- **Interpretation, fixed in advance:** H6a and the `base_on` secondary both supported -> training on verified designs
+  made the model better at the task than the untrained model however it is run. H6a supported but not `base_on` -> the
+  student is better than the base in the same fast mode but not better than the base thinking at length; reported as
+  such, not as "a stronger RTL model". H6a not supported -> negative, reported.
+- **Known before freezing:** Stage D (`base_on` near 218/816). `base_off` and the student have not been sampled on any
+  eval problem; the base's thinking-off success on these problems is unknown.
+- **Physical confirmation:** only if H6a or the `base_on` secondary is supported: best `student` vs best `base_on` design
+  per near eval problem through ORFS, 3 placement seeds, on the evaluation host (CPU).
+- **Cost cap:** one community A100 80GB (about $1.39/h); expected 1.7 to 2.2 h. Stop and report if the pod passes 3.5 h.
+  Results are copied off the pod as each arm is scored, so a lost pod costs only the arms not yet copied.
+- **Pre-launch checks (2026-11-03):** teacher data re-scored (identical); analysis dry-run on stand-in files; independent
+  review of this design and `pod_exp6.sh` (no blockers; added server-failure and GPU-memory guards, concurrent base
+  draws, per-seed `continue` on failure, this interpretation rule and the format rates).
+- **Result (2026-11-03, appended after the run; design unchanged):** H6a is not supported. On near transfer,
+  `student` scored 35/816 and `base_off` 44/816, p = 0.88, with `student` >= `base_off` in 1 of 3 seeds (11/11, 16/17,
+  8/16).
+  - Secondary tests, Holm-adjusted:
+    - vs `base_on`: 35 vs 218, p = 1.
+    - Same-latency: 17 vs 34, p = 0.995.
+    - Best gain, Wilcoxon: p = 0.013, Holm 0.052, not significant.
+    - Far: 1 vs 0 of 336, p = 0.50.
+  - Lint-ok and success-given-lint-ok rates are about equal across arms, so the student learned the answer format, not
+    the design skill.
+  - Physical confirmation not run (no supported gain).
+  - Cost about $2.20.
+  - Write-up: `results/exp6.md`, `results/exp6_eval.md`.
+
 ## Reporting rules
 
 - All tasks are reported, including those where hypotheses fail.
@@ -395,3 +519,12 @@ so GRPO had little to reinforce. The answer decides the next training experiment
   either. Exp 3h adds seeds 3–5 to the Exp 3 arms; the Exp 3 design had allowed a third seed "if the budget allows"
   and fixed the seed set before its runs. The Exp 3 decision is therefore left as it was, and the five-seed result is
   reported as a replication.
+- 2026-11-02: Exp 5 design appended as a draft (above), after the Stage B0 model ladder and before any training
+  run. It is frozen, with any pilot-driven changes listed, before the first Stage D run.
+- 2026-11-02 22:55 EST: Exp 5 frozen before Stage D. Changes from the draft, all from the Stage C pilot and an
+  independent review of the Stage D plan: fixed-latency training variants and a cap of 2 re-pipelined examples per
+  problem (the pilot's gain and training data were dominated by re-pipelining); 4+4 train samples per problem and
+  variant; 16 eval samples per problem per seed; 3 SFT epochs; same-latency success added to the secondary family;
+  H5c paired per (problem, seed); H5a stated as conditional on the trained models with an all-seeds robustness
+  criterion; `sft3f` moved from tested (H5b) to descriptive because its data covers 7 of 30 problems and has no
+  reasoning trace.

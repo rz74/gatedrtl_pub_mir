@@ -1,0 +1,957 @@
+{
+ "split": "eval",
+ "groups": [
+  "near",
+  "far"
+ ],
+ "primary_group": "near",
+ "primary": [
+  "ei",
+  "base"
+ ],
+ "secondary": [],
+ "n_perm": 20000,
+ "rng_seed": 20261102,
+ "summary": {
+  "all": {
+   "base": {
+    "samples": 1152,
+    "successes": 233,
+    "success_rate": 0.20225694444444445,
+    "same_latency_success_rate": 0.08246527777777778,
+    "proven_rate": 0.3784722222222222,
+    "unknown_rate": 0.006076388888888889,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.0234375,
+    "errors": 0,
+    "mean_completion_tokens": 10300.893229166666,
+    "successes_per_1m_tokens": 19.634893784915665,
+    "problems": 24,
+    "problems_solved": 18
+   },
+   "ei": {
+    "samples": 1152,
+    "successes": 213,
+    "success_rate": 0.18489583333333334,
+    "same_latency_success_rate": 0.0703125,
+    "proven_rate": 0.3480902777777778,
+    "unknown_rate": 0.004340277777777778,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.04513888888888889,
+    "errors": 0,
+    "mean_completion_tokens": 9903.912326388889,
+    "successes_per_1m_tokens": 18.668969114425618,
+    "problems": 24,
+    "problems_solved": 16
+   }
+  },
+  "near": {
+   "base": {
+    "samples": 816,
+    "successes": 218,
+    "success_rate": 0.26715686274509803,
+    "same_latency_success_rate": 0.10661764705882353,
+    "proven_rate": 0.4632352941176471,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.00857843137254902,
+    "errors": 0,
+    "mean_completion_tokens": 9611.175245098038,
+    "successes_per_1m_tokens": 27.796482316910755,
+    "problems": 17,
+    "problems_solved": 14
+   },
+   "ei": {
+    "samples": 816,
+    "successes": 193,
+    "success_rate": 0.23651960784313725,
+    "same_latency_success_rate": 0.09313725490196079,
+    "proven_rate": 0.42892156862745096,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.030637254901960783,
+    "errors": 0,
+    "mean_completion_tokens": 9296.00612745098,
+    "successes_per_1m_tokens": 25.443142420560378,
+    "problems": 17,
+    "problems_solved": 13
+   }
+  },
+  "far": {
+   "base": {
+    "samples": 336,
+    "successes": 15,
+    "success_rate": 0.044642857142857144,
+    "same_latency_success_rate": 0.023809523809523808,
+    "proven_rate": 0.17261904761904762,
+    "unknown_rate": 0.020833333333333332,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.05952380952380952,
+    "errors": 0,
+    "mean_completion_tokens": 11975.922619047618,
+    "successes_per_1m_tokens": 3.72771756823587,
+    "problems": 7,
+    "problems_solved": 4
+   },
+   "ei": {
+    "samples": 336,
+    "successes": 20,
+    "success_rate": 0.05952380952380952,
+    "same_latency_success_rate": 0.01488095238095238,
+    "proven_rate": 0.15178571428571427,
+    "unknown_rate": 0.01488095238095238,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.08035714285714286,
+    "errors": 0,
+    "mean_completion_tokens": 11380.255952380952,
+    "successes_per_1m_tokens": 5.230445586889993,
+    "problems": 7,
+    "problems_solved": 3
+   }
+  }
+ },
+ "lineage": {
+  "add_prefix": {
+   "base": {
+    "samples": 48,
+    "successes": 5,
+    "success_rate": 0.10416666666666667,
+    "same_latency_success_rate": 0.10416666666666667,
+    "proven_rate": 0.8541666666666666,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.0,
+    "errors": 0,
+    "mean_completion_tokens": 7632.895833333333,
+    "successes_per_1m_tokens": 13.647070383400795,
+    "problems": 1,
+    "problems_solved": 1
+   },
+   "ei": {
+    "samples": 48,
+    "successes": 3,
+    "success_rate": 0.0625,
+    "same_latency_success_rate": 0.0625,
+    "proven_rate": 0.7291666666666666,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.020833333333333332,
+    "errors": 0,
+    "mean_completion_tokens": 7189.5,
+    "successes_per_1m_tokens": 8.693233187287015,
+    "problems": 1,
+    "problems_solved": 1
+   },
+   "_group": [
+    "near"
+   ]
+  },
+  "crc32_xormatrix": {
+   "base": {
+    "samples": 48,
+    "successes": 0,
+    "success_rate": 0.0,
+    "same_latency_success_rate": 0.0,
+    "proven_rate": 0.0,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.020833333333333332,
+    "errors": 0,
+    "mean_completion_tokens": 10259.375,
+    "successes_per_1m_tokens": 0.0,
+    "problems": 1,
+    "problems_solved": 0
+   },
+   "ei": {
+    "samples": 48,
+    "successes": 0,
+    "success_rate": 0.0,
+    "same_latency_success_rate": 0.0,
+    "proven_rate": 0.0,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.0625,
+    "errors": 0,
+    "mean_completion_tokens": 10759.041666666666,
+    "successes_per_1m_tokens": 0.0,
+    "problems": 1,
+    "problems_solved": 0
+   },
+   "_group": [
+    "near"
+   ]
+  },
+  "fir_csd": {
+   "base": {
+    "samples": 48,
+    "successes": 40,
+    "success_rate": 0.8333333333333334,
+    "same_latency_success_rate": 0.22916666666666666,
+    "proven_rate": 0.9583333333333334,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.020833333333333332,
+    "errors": 0,
+    "mean_completion_tokens": 9621.270833333334,
+    "successes_per_1m_tokens": 86.61364468051474,
+    "problems": 1,
+    "problems_solved": 1
+   },
+   "ei": {
+    "samples": 48,
+    "successes": 35,
+    "success_rate": 0.7291666666666666,
+    "same_latency_success_rate": 0.125,
+    "proven_rate": 0.7916666666666666,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.020833333333333332,
+    "errors": 0,
+    "mean_completion_tokens": 8694.541666666666,
+    "successes_per_1m_tokens": 83.8648769103221,
+    "problems": 1,
+    "problems_solved": 1
+   },
+   "_group": [
+    "near"
+   ]
+  },
+  "lzc_tree": {
+   "base": {
+    "samples": 96,
+    "successes": 22,
+    "success_rate": 0.22916666666666666,
+    "same_latency_success_rate": 0.1875,
+    "proven_rate": 0.3333333333333333,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.03125,
+    "errors": 0,
+    "mean_completion_tokens": 11604.34375,
+    "successes_per_1m_tokens": 19.748352134662216,
+    "problems": 2,
+    "problems_solved": 2
+   },
+   "ei": {
+    "samples": 96,
+    "successes": 20,
+    "success_rate": 0.20833333333333334,
+    "same_latency_success_rate": 0.17708333333333334,
+    "proven_rate": 0.375,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.03125,
+    "errors": 0,
+    "mean_completion_tokens": 11517.520833333334,
+    "successes_per_1m_tokens": 18.08838345925863,
+    "problems": 2,
+    "problems_solved": 2
+   },
+   "_group": [
+    "near"
+   ]
+  },
+  "max8_tree": {
+   "base": {
+    "samples": 96,
+    "successes": 24,
+    "success_rate": 0.25,
+    "same_latency_success_rate": 0.041666666666666664,
+    "proven_rate": 0.40625,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.0,
+    "errors": 0,
+    "mean_completion_tokens": 7878.114583333333,
+    "successes_per_1m_tokens": 31.733481070317428,
+    "problems": 2,
+    "problems_solved": 2
+   },
+   "ei": {
+    "samples": 96,
+    "successes": 25,
+    "success_rate": 0.2604166666666667,
+    "same_latency_success_rate": 0.020833333333333332,
+    "proven_rate": 0.4166666666666667,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.0,
+    "errors": 0,
+    "mean_completion_tokens": 7478.4375,
+    "successes_per_1m_tokens": 34.822336439485746,
+    "problems": 2,
+    "problems_solved": 2
+   },
+   "_group": [
+    "near"
+   ]
+  },
+  "median5_selection": {
+   "base": {
+    "samples": 48,
+    "successes": 19,
+    "success_rate": 0.3958333333333333,
+    "same_latency_success_rate": 0.14583333333333334,
+    "proven_rate": 0.4375,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.0,
+    "errors": 0,
+    "mean_completion_tokens": 10037.145833333334,
+    "successes_per_1m_tokens": 39.43684189770083,
+    "problems": 1,
+    "problems_solved": 1
+   },
+   "ei": {
+    "samples": 48,
+    "successes": 11,
+    "success_rate": 0.22916666666666666,
+    "same_latency_success_rate": 0.10416666666666667,
+    "proven_rate": 0.2916666666666667,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.020833333333333332,
+    "errors": 0,
+    "mean_completion_tokens": 10050.791666666666,
+    "successes_per_1m_tokens": 22.80085731223494,
+    "problems": 1,
+    "problems_solved": 1
+   },
+   "_group": [
+    "near"
+   ]
+  },
+  "mod3_residue": {
+   "base": {
+    "samples": 96,
+    "successes": 13,
+    "success_rate": 0.13541666666666666,
+    "same_latency_success_rate": 0.07291666666666667,
+    "proven_rate": 0.14583333333333334,
+    "unknown_rate": 0.07291666666666667,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.0625,
+    "errors": 0,
+    "mean_completion_tokens": 12242.875,
+    "successes_per_1m_tokens": 11.060855123217927,
+    "problems": 2,
+    "problems_solved": 2
+   },
+   "ei": {
+    "samples": 96,
+    "successes": 19,
+    "success_rate": 0.19791666666666666,
+    "same_latency_success_rate": 0.052083333333333336,
+    "proven_rate": 0.23958333333333334,
+    "unknown_rate": 0.052083333333333336,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.09375,
+    "errors": 0,
+    "mean_completion_tokens": 12364.53125,
+    "successes_per_1m_tokens": 16.006807105337426,
+    "problems": 2,
+    "problems_solved": 2
+   },
+   "_group": [
+    "far"
+   ]
+  },
+  "mul_csa": {
+   "base": {
+    "samples": 96,
+    "successes": 14,
+    "success_rate": 0.14583333333333334,
+    "same_latency_success_rate": 0.0,
+    "proven_rate": 0.2604166666666667,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.0,
+    "errors": 0,
+    "mean_completion_tokens": 10636.96875,
+    "successes_per_1m_tokens": 13.710046232234474,
+    "problems": 2,
+    "problems_solved": 2
+   },
+   "ei": {
+    "samples": 96,
+    "successes": 11,
+    "success_rate": 0.11458333333333333,
+    "same_latency_success_rate": 0.010416666666666666,
+    "proven_rate": 0.23958333333333334,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.07291666666666667,
+    "errors": 0,
+    "mean_completion_tokens": 10548.854166666666,
+    "successes_per_1m_tokens": 10.862159199755107,
+    "problems": 2,
+    "problems_solved": 2
+   },
+   "_group": [
+    "near"
+   ]
+  },
+  "normalize_stagewise": {
+   "base": {
+    "samples": 48,
+    "successes": 5,
+    "success_rate": 0.10416666666666667,
+    "same_latency_success_rate": 0.10416666666666667,
+    "proven_rate": 0.10416666666666667,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.041666666666666664,
+    "errors": 0,
+    "mean_completion_tokens": 12522.729166666666,
+    "successes_per_1m_tokens": 8.318208058347238,
+    "problems": 1,
+    "problems_solved": 1
+   },
+   "ei": {
+    "samples": 48,
+    "successes": 1,
+    "success_rate": 0.020833333333333332,
+    "same_latency_success_rate": 0.020833333333333332,
+    "proven_rate": 0.041666666666666664,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.14583333333333334,
+    "errors": 0,
+    "mean_completion_tokens": 12161.0,
+    "successes_per_1m_tokens": 1.713126661732862,
+    "problems": 1,
+    "problems_solved": 1
+   },
+   "_group": [
+    "near"
+   ]
+  },
+  "rotl_barrel": {
+   "base": {
+    "samples": 96,
+    "successes": 37,
+    "success_rate": 0.3854166666666667,
+    "same_latency_success_rate": 0.3854166666666667,
+    "proven_rate": 0.9166666666666666,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.0,
+    "errors": 0,
+    "mean_completion_tokens": 8145.145833333333,
+    "successes_per_1m_tokens": 47.31857164415411,
+    "problems": 2,
+    "problems_solved": 1
+   },
+   "ei": {
+    "samples": 96,
+    "successes": 41,
+    "success_rate": 0.4270833333333333,
+    "same_latency_success_rate": 0.4270833333333333,
+    "proven_rate": 0.90625,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.0,
+    "errors": 0,
+    "mean_completion_tokens": 6814.385416666667,
+    "successes_per_1m_tokens": 62.67378600112201,
+    "problems": 2,
+    "problems_solved": 1
+   },
+   "_group": [
+    "near"
+   ]
+  },
+  "rrsel_prefix": {
+   "base": {
+    "samples": 96,
+    "successes": 1,
+    "success_rate": 0.010416666666666666,
+    "same_latency_success_rate": 0.010416666666666666,
+    "proven_rate": 0.21875,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.09375,
+    "errors": 0,
+    "mean_completion_tokens": 11124.0625,
+    "successes_per_1m_tokens": 0.9364084988435355,
+    "problems": 2,
+    "problems_solved": 1
+   },
+   "ei": {
+    "samples": 96,
+    "successes": 1,
+    "success_rate": 0.010416666666666666,
+    "same_latency_success_rate": 0.0,
+    "proven_rate": 0.14583333333333334,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.020833333333333332,
+    "errors": 0,
+    "mean_completion_tokens": 9250.90625,
+    "successes_per_1m_tokens": 1.126015807009899,
+    "problems": 2,
+    "problems_solved": 1
+   },
+   "_group": [
+    "far"
+   ]
+  },
+  "satadd_prefix": {
+   "base": {
+    "samples": 96,
+    "successes": 1,
+    "success_rate": 0.010416666666666666,
+    "same_latency_success_rate": 0.0,
+    "proven_rate": 0.16666666666666666,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.0,
+    "errors": 0,
+    "mean_completion_tokens": 10212.583333333334,
+    "successes_per_1m_tokens": 1.0199835170663643,
+    "problems": 2,
+    "problems_solved": 1
+   },
+   "ei": {
+    "samples": 96,
+    "successes": 0,
+    "success_rate": 0.0,
+    "same_latency_success_rate": 0.0,
+    "proven_rate": 0.21875,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.020833333333333332,
+    "errors": 0,
+    "mean_completion_tokens": 9789.583333333334,
+    "successes_per_1m_tokens": 0.0,
+    "problems": 2,
+    "problems_solved": 0
+   },
+   "_group": [
+    "near"
+   ]
+  },
+  "sort4_network": {
+   "base": {
+    "samples": 96,
+    "successes": 51,
+    "success_rate": 0.53125,
+    "same_latency_success_rate": 0.0,
+    "proven_rate": 0.6770833333333334,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.0,
+    "errors": 0,
+    "mean_completion_tokens": 8181.125,
+    "successes_per_1m_tokens": 64.93605708261394,
+    "problems": 2,
+    "problems_solved": 2
+   },
+   "ei": {
+    "samples": 96,
+    "successes": 46,
+    "success_rate": 0.4791666666666667,
+    "same_latency_success_rate": 0.0,
+    "proven_rate": 0.5625,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.0,
+    "errors": 0,
+    "mean_completion_tokens": 8439.833333333334,
+    "successes_per_1m_tokens": 56.7744228756492,
+    "problems": 2,
+    "problems_solved": 2
+   },
+   "_group": [
+    "near"
+   ]
+  },
+  "therm2bin_encode": {
+   "base": {
+    "samples": 144,
+    "successes": 1,
+    "success_rate": 0.006944444444444444,
+    "same_latency_success_rate": 0.0,
+    "proven_rate": 0.1597222222222222,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.034722222222222224,
+    "errors": 0,
+    "mean_completion_tokens": 12365.861111111111,
+    "successes_per_1m_tokens": 0.5615819539008605,
+    "problems": 3,
+    "problems_solved": 1
+   },
+   "ei": {
+    "samples": 144,
+    "successes": 0,
+    "success_rate": 0.0,
+    "same_latency_success_rate": 0.0,
+    "proven_rate": 0.09722222222222222,
+    "unknown_rate": 0.0,
+    "bounded_pass": 0,
+    "cutoff_rate": 0.1111111111111111,
+    "errors": 0,
+    "mean_completion_tokens": 12143.638888888889,
+    "successes_per_1m_tokens": 0.0,
+    "problems": 3,
+    "problems_solved": 0
+   },
+   "_group": [
+    "far"
+   ]
+  }
+ },
+ "H5a": {
+  "pooled": {
+   "strata": 51,
+   "a": [
+    193,
+    816
+   ],
+   "b": [
+    218,
+    816
+   ],
+   "expected_a": 205.49999999999997,
+   "p_perm": 0.9669016549172541,
+   "p_exact": 0.9664376717676767,
+   "n_perm": 20000,
+   "rng_seed": 20261102
+  },
+  "per_seed": {
+   "1": {
+    "strata": 17,
+    "a": [
+     58,
+     272
+    ],
+    "b": [
+     70,
+     272
+    ],
+    "expected_a": 63.99999999999999,
+    "p_perm": 0.9459527023648817,
+    "p_exact": 0.9460608378418869,
+    "n_perm": 20000,
+    "rng_seed": 20261102
+   },
+   "2": {
+    "strata": 17,
+    "a": [
+     71,
+     272
+    ],
+    "b": [
+     72,
+     272
+    ],
+    "expected_a": 71.5,
+    "p_perm": 0.6046197690115495,
+    "p_exact": 0.598425040748266,
+    "n_perm": 20000,
+    "rng_seed": 20261102
+   },
+   "3": {
+    "strata": 17,
+    "a": [
+     64,
+     272
+    ],
+    "b": [
+     76,
+     272
+    ],
+    "expected_a": 70.0,
+    "p_perm": 0.9412529373531323,
+    "p_exact": 0.9377919325051738,
+    "n_perm": 20000,
+    "rng_seed": 20261102
+   }
+  },
+  "seeds_a_ge_b": [
+   0,
+   3
+  ],
+  "solved": {
+   "problems": 51,
+   "a": 34,
+   "b": 38,
+   "a_only": 0,
+   "b_only": 4,
+   "p_sign": 1.0
+  },
+  "best_gain": {
+   "mean_a": 0.6048263499145636,
+   "mean_b": 0.6873243399448677,
+   "n": 26,
+   "method": "exact sign-flip over midranks (zeros dropped)",
+   "w_plus": 84.0,
+   "p": 0.9911932349205017,
+   "p_scipy": 0.9899349727545308
+  }
+ },
+ "same_latency": {
+  "pooled": {
+   "strata": 51,
+   "a": [
+    76,
+    816
+   ],
+   "b": [
+    87,
+    816
+   ],
+   "expected_a": 81.5,
+   "p_perm": 0.8993550322483875,
+   "p_exact": 0.9015373754956559,
+   "n_perm": 20000,
+   "rng_seed": 20261102
+  },
+  "per_seed": {
+   "1": {
+    "strata": 17,
+    "a": [
+     26,
+     272
+    ],
+    "b": [
+     31,
+     272
+    ],
+    "expected_a": 28.499999999999996,
+    "p_perm": 0.8552572371381431,
+    "p_exact": 0.8545609038906047,
+    "n_perm": 20000,
+    "rng_seed": 20261102
+   },
+   "2": {
+    "strata": 17,
+    "a": [
+     24,
+     272
+    ],
+    "b": [
+     29,
+     272
+    ],
+    "expected_a": 26.5,
+    "p_perm": 0.8794060296985151,
+    "p_exact": 0.8800263344599687,
+    "n_perm": 20000,
+    "rng_seed": 20261102
+   },
+   "3": {
+    "strata": 17,
+    "a": [
+     26,
+     272
+    ],
+    "b": [
+     27,
+     272
+    ],
+    "expected_a": 26.5,
+    "p_perm": 0.6550672466376681,
+    "p_exact": 0.6472210550141271,
+    "n_perm": 20000,
+    "rng_seed": 20261102
+   }
+  },
+  "seeds_a_ge_b": [
+   0,
+   3
+  ],
+  "solved": {
+   "problems": 51,
+   "a": 21,
+   "b": 22,
+   "a_only": 3,
+   "b_only": 4,
+   "p_sign": 0.7734375
+  },
+  "best_gain": {
+   "mean_a": 0.447602448340562,
+   "mean_b": 0.5299127014155084,
+   "n": 18,
+   "method": "exact sign-flip over midranks (zeros dropped)",
+   "w_plus": 52.0,
+   "p": 0.9277839660644531,
+   "p_scipy": 0.9277325671760008
+  }
+ },
+ "far": {
+  "pooled": {
+   "strata": 21,
+   "a": [
+    20,
+    336
+   ],
+   "b": [
+    15,
+    336
+   ],
+   "expected_a": 17.5,
+   "p_perm": 0.23163841807909605,
+   "p_exact": 0.2307638068560342,
+   "n_perm": 20000,
+   "rng_seed": 20261102
+  },
+  "per_seed": {
+   "1": {
+    "strata": 7,
+    "a": [
+     7,
+     112
+    ],
+    "b": [
+     6,
+     112
+    ],
+    "expected_a": 6.499999999999999,
+    "p_perm": 0.5019749012549373,
+    "p_exact": 0.5,
+    "n_perm": 20000,
+    "rng_seed": 20261102
+   },
+   "2": {
+    "strata": 7,
+    "a": [
+     8,
+     112
+    ],
+    "b": [
+     5,
+     112
+    ],
+    "expected_a": 6.5,
+    "p_perm": 0.27643617819109045,
+    "p_exact": 0.2727285490999283,
+    "n_perm": 20000,
+    "rng_seed": 20261102
+   },
+   "3": {
+    "strata": 7,
+    "a": [
+     5,
+     112
+    ],
+    "b": [
+     4,
+     112
+    ],
+    "expected_a": 4.5,
+    "p_perm": 0.4970751462426879,
+    "p_exact": 0.5,
+    "n_perm": 20000,
+    "rng_seed": 20261102
+   }
+  },
+  "seeds_a_ge_b": [
+   3,
+   3
+  ],
+  "solved": {
+   "problems": 21,
+   "a": 7,
+   "b": 8,
+   "a_only": 1,
+   "b_only": 2,
+   "p_sign": 0.875
+  },
+  "best_gain": {
+   "mean_a": 0.19554256313023619,
+   "mean_b": 0.21791010748077094,
+   "n": 9,
+   "method": "exact sign-flip over midranks (zeros dropped)",
+   "w_plus": 14.0,
+   "p": 0.849609375,
+   "p_scipy": 0.8430309531125426
+  }
+ },
+ "holm": [
+  {
+   "test": "ei > base: same-latency success (near)",
+   "p": 0.8993550322483875,
+   "p_holm": 1.0
+  },
+  {
+   "test": "ei > base: best gain per (problem, seed), Wilcoxon (near, H5c)",
+   "p": 0.9911932349205017,
+   "p_holm": 1.0
+  },
+  {
+   "test": "ei > base: stratified success (far transfer)",
+   "p": 0.23163841807909605,
+   "p_holm": 0.6949152542372882
+  }
+ ],
+ "memorization": {
+  "near": {
+   "base": {
+    "successes": 218,
+    "match_node": 0,
+    "match_node_frac": 0.0,
+    "beats_best": 21,
+    "beats_best_frac": 0.0963302752293578,
+    "latency": {
+     "1": 87,
+     "2": 71,
+     "3": 48,
+     "4": 12
+    }
+   },
+   "ei": {
+    "successes": 193,
+    "match_node": 0,
+    "match_node_frac": 0.0,
+    "beats_best": 18,
+    "beats_best_frac": 0.09326424870466321,
+    "latency": {
+     "1": 76,
+     "2": 67,
+     "3": 41,
+     "4": 9
+    }
+   }
+  },
+  "far": {
+   "base": {
+    "successes": 15,
+    "match_node": 0,
+    "match_node_frac": 0.0,
+    "beats_best": 5,
+    "beats_best_frac": 0.3333333333333333,
+    "latency": {
+     "1": 8,
+     "2": 6,
+     "3": 1
+    }
+   },
+   "ei": {
+    "successes": 20,
+    "match_node": 0,
+    "match_node_frac": 0.0,
+    "beats_best": 4,
+    "beats_best_frac": 0.2,
+    "latency": {
+     "1": 5,
+     "2": 15
+    }
+   }
+  }
+ },
+ "token_matched": {
+  "subsampled": "b",
+  "tokens_per_sample": {
+   "a": 9296.00612745098,
+   "b": 9611.175245098038
+  },
+  "mean_samples": 752.857,
+  "mean_successes": 197.793,
+  "mean_problems_solved": 13.887,
+  "other_successes": 193,
+  "other_problems_solved": 13,
+  "reps": 1000
+ }
+}

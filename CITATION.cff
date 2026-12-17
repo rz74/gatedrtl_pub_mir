@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite GatedRTL when using the framework, benchmarks, or research results. Include the commit you used."
+type: software
+title: "GatedRTL: Formal Verification as a Reward Gate for Reinforcement Learning in RTL Optimization"
+authors:
+  - name: "rz74"
+    website: "https://github.com/rz74"
+repository-code: "https://github.com/rz74/gatedrtl_pub_mir"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+keywords:
+  - RTL optimization
+  - formal verification
+  - reinforcement learning
+  - reward hacking

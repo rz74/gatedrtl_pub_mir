@@ -92,6 +92,19 @@ Exp 5-6 use a separate **lineage problem set** (`problems/v2`, built by `gatedrt
 the design chains with per-node provenance in `tasks/*/lineage/`, 19 tasks): 54 problems, each showing
 the trainee a middle design from a hidden chain of hand-written improvements. See `docs/EXPERIMENTS.md`.
 
-## License
+## License and citation
 
-Not yet chosen.
+Copyright 2026 GatedRTL contributors.
+
+| Material | License |
+| --- | --- |
+| Software, scripts, tests, RTL, testbenches and build configuration | [Apache License 2.0](LICENSE) |
+| Original documentation, research reports, figures, experimental results and dataset collections | [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0.txt) |
+
+Each license applies to the indicated material. Code and RTL remain under Apache 2.0 when embedded in documentation or datasets. Third-party materials retain their own terms. These licenses cover only rights the contributors hold. External models, toolchains and dependencies are governed by their respective licenses.
+
+For attribution, credit [rz74](https://github.com/rz74) and [GatedRTL](https://github.com/rz74/gatedrtl_pub_mir), link to the applicable license and indicate any changes. For research use, see [CITATION.cff](CITATION.cff) and include the commit you evaluated.
+
+### Training data provenance
+
+The 86 examples in [the Experiment 6 dataset](data/exp6_distill.jsonl) include AI-generated responses from DeepSeek Reasoner selected through the [Experiment 6 pipeline](docs/EXPERIMENTS.md). The responses are provided for research reference and may contain errors or omissions. Verification covers the tested specifications only. The dataset license covers the contributors' rights in the selection, arrangement and original material. It does not grant rights to third-party content or model weights.

@@ -53,7 +53,7 @@ orfs/config.mk, constraints.sdc, objectives.yaml (incl. allowed latency), allowe
 | 4 | LLM optimizer loop (3 feedback conditions x models x seeds) | Candidate pool collected | harness built and tested offline (`llm_search --model mock`, docs/RL_HARNESS.md); waiting for an API key |
 | 5 | PD labeling of formally correct pool; proxy fidelity; replay of P&R policies | Exp 2 figures | pilot done (82 netlists; proxy sufficient on these sizes — needs larger designs) |
 | 6 | Reward-hacking analysis (confusion matrices, impossible-TB, hack taxonomy) | Exp 1 figures | pilot done with mutation search (tables, taxonomy: semantic vs coverage gaps); figures TODO |
-| 7 | RL: GRPO (or justified alternative) with weak-TB vs formal-gated reward | Training curves + hacking over steps | done 2026-10-18: Qwen3-4B GRPO, 3 pilot runs (F25, F26) + 4 pre-registered confirmatory runs (F27); H3 supported, P1 marginal. Exp 3b (prompt history, F28) and Exp 3c (no reward for copying the shown design, F29): not supported |
+| 7 | RL: GRPO (or justified alternative) with weak-TB vs formal-gated reward | Training curves + hacking over steps | done 2026-10-18: Qwen3-4B GRPO, 3 pilot runs (F25, F26) + 4 pre-registered confirmatory runs (F27); H3 supported, P1 marginal. Exp 3b (prompt history, F28) and Exp 3c (no reward for copying the shown design, F29) and Exp 3d (reward only a new best, F30): not supported |
 | 8 | Ablations, seeds, stats, Docker/CI polish, README, preprint | Tagged release + preprint draft | partial (docs, reproduction guide) |
 
 ### Suggested next steps (from the push)

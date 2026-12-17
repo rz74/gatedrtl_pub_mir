@@ -31,3 +31,4 @@ Selected headings from the research log. See the reports in `results/` for metho
 - **F27 — Exp 3 confirmatory runs: H3 supported by the pre-registered rule, P1 only marginally, 2026-10-18.**
 - **F28 — Exp 3b: search history in the prompt does not help exploration; H3b not supported, 2026-10-19.**
 - **F29 — Exp 3c: scoring a copy of the shown design as "no change" moves the copying, it does not remove it; H3c not supported, 2026-10-19.**
+- **F30 — Exp 3d: rewarding only a new best removes the copying but not the plateau; H3d not supported, 2026-10-19.**

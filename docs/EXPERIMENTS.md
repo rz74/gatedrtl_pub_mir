@@ -94,6 +94,9 @@ The run also saves `runs/<run>/archive.json`, the trainer's top designs per task
 Exp 3c adds `NCSHOWN=1` (with `HISTORY=1 NOCHANGE=-1`): a completion that scores exactly the shown design's
 reward gets the no-change reward. Its runs (`*_hist_ncs_s<seed>`) are paired with both the Exp 3 and Exp 3b runs.
 
+Exp 3d uses `NCBEST=1` instead (`--no-change-shown best`): every completion whose reward does not beat the shown
+best gets the no-change reward. Its runs (`*_hist_ncb_s<seed>`) are paired in the same way.
+
 ## Tests
 
 ```bash

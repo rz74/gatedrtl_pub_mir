@@ -36,6 +36,11 @@ either. In seed 1 the policy copied the second-best known design instead, which 
 never beat the reference, so the rule never applied. Across Exp 3, 3b and 3c, the formal-gated policy always
 settled on the cheapest design it knew would score.
 
+**Exp 3d** (PUSH_LOG F30, pre-registered) closed that gap: only a design that beats the best found so far keeps
+its reward. It did not help either (records 4 vs 4 and 3 vs 4; summed best 0.291 vs 0.412 and 0.191 vs 0.590).
+The copying stopped, but nothing replaced it. From step 100 on, seed 1 produced 97–99% correct completions,
+almost all scored as "no change", and no new record.
+
 ![False passes and apparent vs true reward during GRPO training, weak vs formal gate](results/fig_exp3_grpo.png)
 
 An agent proposes RTL for a hardware block; the environment checks it through a ladder of verifiers —

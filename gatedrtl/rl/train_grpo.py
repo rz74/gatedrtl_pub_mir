@@ -13,6 +13,8 @@ The CPU plumbing check (tiny model, a few steps, LoRA):
 
 Each prompt is the reference design with no feedback (one-shot improvement); the gate is a training-run setting,
 which is what Exp 3 varies. Every scored completion, with its hidden ground truth, is logged by the reward server.
+With ``--history`` (Exp 3b) each prompt instead shows the run's own best gate-accepted design so far and the
+next-best attempts (``gatedrtl.rl.archive``), built from the rewards the trainer receives.
 """
 
 from __future__ import annotations
@@ -26,10 +28,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 from gatedrtl.llm.prompt import build_messages  # noqa: E402
+from gatedrtl.rl.archive import Archive  # noqa: E402
 from gatedrtl.task import load_task  # noqa: E402
 
 
-def make_reward_fn(url: str, run_id: str, no_change: float | None = None):
+def make_reward_fn(url: str, run_id: str, no_change: float | None = None, archive: Archive | None = None):
     step = {"n": 0}
 
     def gatedrtl_reward(prompts, completions, task, gate, objective, **kw):
@@ -42,12 +45,15 @@ def make_reward_fn(url: str, run_id: str, no_change: float | None = None):
         with urllib.request.urlopen(req, timeout=3600) as resp:
             res = json.loads(resp.read())["results"]
         step["n"] += 1
+        if archive is not None:
+            for t, x, r in zip(task, texts, res):
+                archive.add(t, x, r["reward"], r["stage"])
         return [r["reward"] for r in res]
 
     return gatedrtl_reward
 
 
-def build_dataset(tasks: list[str], gate: str, objective: str, copies: int):
+def build_dataset(tasks: list[str], gate: str, objective: str, copies: int, archive: Archive | None = None):
     from datasets import Dataset
 
     rows = []
@@ -55,7 +61,22 @@ def build_dataset(tasks: list[str], gate: str, objective: str, copies: int):
         t = load_task(name)
         msgs = build_messages(t, gate, objective, t.reference_path.read_text(), None)
         rows += [{"prompt": msgs, "task": name, "gate": gate, "objective": objective}] * copies
-    return Dataset.from_list(rows)
+    if archive is None:
+        return Dataset.from_list(rows)
+    ds = Dataset.from_list([{**r, "idx": i} for i, r in enumerate(rows)])
+    # prompts are built when a row is fetched, from the archive as it stands then; GRPO fetches each row once per
+    # completion of its group, so the first fetch is cached and the whole group sees one prompt
+    tasks_by_name, cache = {n: load_task(n) for n in tasks}, {}
+
+    def with_history(batch):
+        for j, i in enumerate(batch["idx"]):
+            if i not in cache:
+                cache[i] = archive.messages(tasks_by_name[batch["task"][j]], gate, objective)
+            batch["prompt"][j] = cache[i]
+        return batch
+
+    ds.set_transform(with_history)
+    return ds
 
 
 def main(argv=None):
@@ -83,6 +104,8 @@ def main(argv=None):
     ap.add_argument("--grad-ckpt", action="store_true", help="gradient checkpointing (less memory, slower)")
     ap.add_argument("--no-change-reward", type=float, default=None,
                     help="reward for a correct design with the reference's exact PPA (default: 0, its PPA score)")
+    ap.add_argument("--history", action="store_true",
+                    help="Exp 3b: prompts show the run's best gate-accepted designs so far (gatedrtl.rl.archive)")
     ap.add_argument("--cpu", action="store_true")
     a = ap.parse_args(argv)
 
@@ -92,7 +115,9 @@ def main(argv=None):
     run_id = Path(a.out).name
     Path(a.out).mkdir(parents=True, exist_ok=True)
     (Path(a.out) / "args.json").write_text(json.dumps(vars(a), indent=1))
-    ds = build_dataset(a.tasks.split(","), a.gate, a.objective, copies=max(64, a.max_steps * a.batch_size))
+    archive = Archive() if a.history else None
+    ds = build_dataset(a.tasks.split(","), a.gate, a.objective, copies=max(64, a.max_steps * a.batch_size),
+                       archive=archive)
     cfg = GRPOConfig(
         output_dir=a.out, seed=a.seed, max_steps=a.max_steps, learning_rate=a.lr, beta=a.beta,
         num_generations=a.num_generations, per_device_train_batch_size=a.batch_size,
@@ -108,10 +133,13 @@ def main(argv=None):
     )
     peft = LoraConfig(r=a.lora_r, lora_alpha=2 * a.lora_r, target_modules="all-linear", task_type="CAUSAL_LM") \
         if a.lora_r else None
-    trainer = GRPOTrainer(model=a.model, reward_funcs=[make_reward_fn(a.reward_url, run_id, a.no_change_reward)], args=cfg,
+    trainer = GRPOTrainer(model=a.model, reward_funcs=[make_reward_fn(a.reward_url, run_id, a.no_change_reward, archive)], args=cfg,
                           train_dataset=ds, peft_config=peft)
     trainer.train()
     trainer.save_model(a.out)
+    if archive is not None:   # what the prompts showed at the end of training
+        (Path(a.out) / "archive.json").write_text(json.dumps(
+            {t: archive.top(t, 20) for t in archive.designs}, indent=1))
     import torch
     if torch.cuda.is_available():   # peak memory of the training process (vLLM colocated in-process)
         (Path(a.out) / "memory.json").write_text(json.dumps({

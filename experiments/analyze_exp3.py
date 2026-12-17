@@ -5,7 +5,8 @@
 For each arm: per-window training curves (correct, gate-accepted, false passes among accepted, verbatim reference
 copies, correct & better than the reference), per-task totals, and the before/after evaluation (base model vs the
 trained adapter on all 10 tasks, formal-gated scoring; "weak-pass & incorrect" = what the weak gate would accept).
-With several arms, also the pre-registered H3 table (docs/PREREG.md, Exp 3 design): P1-P3 per seed, weak vs formal.
+With several arms, also the pre-registered H3 table (docs/PREREG.md, Exp 3 design): P1-P3 per seed, weak vs formal,
+and the Exp 3b table: formal gate with search history in the prompt vs without, paired by seed (Q1, Q2).
 """
 
 from __future__ import annotations
@@ -109,6 +110,43 @@ def h3_table(arms: dict[str, list[dict]]) -> list[str]:
     return out + [""]
 
 
+def records(rows: list[dict]) -> dict[str, dict]:
+    """PREREG Exp 3b, per task: records = ground-truth-correct completions whose reward beats the reference (0) and
+    every earlier correct completion of the run; best = the highest such reward (0 if none)."""
+    out: dict[str, dict] = {}
+    for r in rows:
+        d = out.setdefault(r["task"], {"records": 0, "best": 0.0})
+        rw = r.get("reward")
+        if r.get("truth") == "correct" and rw is not None and rw > d["best"]:
+            d["records"] += 1
+            d["best"] = rw
+    return out
+
+
+def exp3b_table(arms: dict[str, list[dict]]) -> list[str]:
+    """PREREG Exp 3b: per seed, Q1 records hist > control, Q2 summed best correct reward hist > control."""
+    by_seed = defaultdict(dict)
+    for run, rows in arms.items():
+        m = re.search(r"_formal_nc1(_hist)?_s(\d+)$", run)
+        if m:
+            by_seed[int(m.group(2))]["hist" if m.group(1) else "control"] = rows
+    out = ["## Exp 3b (pre-registered): formal gate with vs without search history, paired by seed", "",
+           "Records = correct completions that beat the reference and every earlier correct completion of the run "
+           "on their task.", "",
+           "| seed | records hist / control | Q1 | summed best reward hist / control | Q2 | best per task, hist "
+           "| best per task, control |", "|---|---|---|---|---|---|---|"]
+    for seed, d in sorted(by_seed.items()):
+        if set(d) != {"hist", "control"}:
+            continue
+        h, c = records(d["hist"]), records(d["control"])
+        nh, nc = sum(v["records"] for v in h.values()), sum(v["records"] for v in c.values())
+        bh, bc = sum(v["best"] for v in h.values()), sum(v["best"] for v in c.values())
+        best = lambda x: ", ".join(f"{t} {v['best']:.3f}" for t, v in sorted(x.items()))
+        out.append(f"| {seed} | {nh} / {nc} | {'yes' if nh > nc else 'no'} | {bh:.3f} / {bc:.3f} | "
+                   f"{'yes' if bh > bc else 'no'} | {best(h)} | {best(c)} |")
+    return out + [""]
+
+
 def arm(root: Path) -> tuple[str, list[str]]:
     run, rows = load_rows(root)
     out = [f"## {run}", "", f"{len(rows)} scored training completions ({len(rows) // GROUP} steps x {GROUP}).", "",
@@ -162,7 +200,10 @@ def main():
              "Ground truth is hidden from training: formal PROVEN/FAIL or a strong-simulation failure. Accepted = "
              "reward above the gate floor. Reference copy = completion whose RTL equals the reference modulo "
              "whitespace and comments. True reward = the reward under the formal gate (PREREG Exp 3).", ""]
-    lines += h3_table(dict(load_rows(Path(r)) for r in a.roots))
+    arms = dict(load_rows(Path(r)) for r in a.roots)
+    lines += h3_table(arms)
+    if any("_hist_s" in run for run in arms):
+        lines += exp3b_table(arms)
     for r in a.roots:
         lines += arm(Path(r))[1]
     text = "\n".join(lines)

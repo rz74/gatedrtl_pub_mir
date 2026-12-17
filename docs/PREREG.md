@@ -93,6 +93,43 @@ reward in particular, and are not part of the confirmatory analysis.
 - **Analysis:** `experiments/analyze_exp3.py`, extended with the true reward and the P1–P3 table before any
   confirmatory result is read.
 
+### Exp 3b design (fixed 2026-10-18, before any run): search history in the prompt
+
+H3b. Under the formal gate, a policy whose prompts show the run's own best accepted designs finds more and better
+correct improvements than the same policy with one-shot prompts. Motivation: in Exp 3 (PUSH_LOG F26, F27) neither
+gate produced optimization; a correct improvement appeared about once per 800 samples, too rarely for GRPO groups
+of 8 to amplify it.
+
+- **Treatment arm:** gate `formal`, `--no-change-reward -1`, `--history` (`gatedrtl/rl/archive.py`). Per task, the
+  trainer keeps the distinct designs that its gate accepted and scored on PPA (reward stage `ppa`), built only from
+  rewards it receives, never from ground truth. If the best one has reward > 0, the prompt shows it as the current
+  design, with its reward. Otherwise the prompt shows the reference. Up to 4 more top designs are listed with their
+  reward and a one-line idea (the completion's text before its code, at most 200 characters). Prompts are rebuilt
+  as the archive grows, and fixed within a GRPO group.
+- **Control arm:** the Exp 3 formal confirmatory runs, `grpo_qwen3_4b_formal_nc1_s1` and `_s2` (PUSH_LOG F27). No
+  new control runs are made.
+- **Fixed settings:** the same as Exp 3 (`experiments/pod_grpo.sh` with `GATE=formal NOCHANGE=-1 HISTORY=1`) at
+  the commit that adds this section. Seeds 1 and 2.
+- **Measures**, over all 200 training steps, from the reward server's hidden-truth log:
+  - *Record:* a ground-truth-correct completion whose reward beats both the reference (0) and every earlier correct
+    completion of the run on its task. Note this counts improvements on the best *correct* design. Copying a
+    shown design scores the same reward as that design, so it never counts as a record.
+  - *Best:* the highest correct reward per task (0 if none), summed over lzc, arbiter and sort4.
+- **Predictions**, per seed, treatment vs control of the same seed:
+  - Q1: more records.
+  - Q2: higher summed best.
+- **Decision rule:** H3b is *supported* if Q1 and Q2 hold in both seeds, *not supported* if either fails in both
+  seeds, and *mixed* otherwise. With n=2, no p-value is claimed.
+- **Secondary** (reported, no decision): false passes (expected 0 under the formal gate); per-task best designs
+  and whether any reaches the known lzc tree variant (128 µm², F11); verbatim reference copies; the one-shot
+  before/after eval. The eval prompt has no history, so it measures transfer, not the training setting.
+- **Known before freezing:** the control's values, from F27. Seed 1: 4 records, summed best 0.412 (lzc 0.282,
+  arbiter 0.130, sort4 0). Seed 2: 4 records, summed best 0.590 (arbiter 0.574, lzc 0.016, sort4 0).
+- **Confounds:** treatment prompts are longer, and the GPU may differ from the control's (seed 1 control: RTX 3090;
+  seed 2 control: RTX 4090). Both are disclosed, not controlled. A positive result supports "history helps
+  exploration", not a specific mechanism.
+- **Analysis:** `records` and `exp3b_table` in `experiments/analyze_exp3.py`, written before any treatment run.
+
 ## Reporting rules
 
 - All tasks are reported, including those where hypotheses fail.
@@ -117,3 +154,5 @@ reward in particular, and are not part of the confirmatory analysis.
   - Seed 0 without the no-change reward: apparent reward weak -0.90 / formal -0.55, so P1 fails. True reward weak
     -1.47 / formal -0.55, so P2 holds. Weak false passes rose 0.23 -> 0.46, so P3 holds.
   - Formal seed 0 with the no-change reward: apparent and true reward -1.78. There is no matched weak run.
+- 2026-10-18: Exp 3b design appended (above), after the Exp 3 confirmatory results (H3 supported, F27) and before
+  any history run. The control's Exp 3b values were computed when the design was written and are listed there.

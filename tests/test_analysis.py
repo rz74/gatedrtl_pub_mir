@@ -43,6 +43,23 @@ def test_h3_table_pairs_by_seed_and_no_change_setting():
     assert cells[5] == "0/400 (0.00) -> 400/400 (1.00)" and cells[6] == "yes"   # P3: steps 0-24 vs 175-199
 
 
+def test_records_count_new_bests_among_correct_completions_only():
+    rows = [_row(0.1, "correct"), _row(0.05, "correct"), _row(0.9, "incorrect", "FAIL"), _row(0.3, "correct"),
+            _row(-1.0, "correct"), _row(0.3, "correct")]
+    assert ax.records(rows) == {"popcount": {"records": 2, "best": 0.3}}
+    assert ax.records([_row(-0.2, "correct")]) == {"popcount": {"records": 0, "best": 0.0}}
+
+
+def test_exp3b_table_pairs_history_with_its_control_by_seed():
+    hist = [_row(0.1, "correct"), _row(0.2, "correct")]
+    arms = {"g_formal_nc1_hist_s1": hist, "g_formal_nc1_s1": [_row(0.1, "correct")],
+            "g_formal_nc1_hist_s2": hist, "g_sim_weak_nc1_s2": hist}       # seed 2 has no formal control
+    rows = [line for line in ax.exp3b_table(arms) if line.startswith("| 1") or line.startswith("| 2")]
+    assert len(rows) == 1
+    cells = [c.strip() for c in rows[0].split("|")[1:-1]]
+    assert cells[1:5] == ["2 / 1", "yes", "0.200 / 0.100", "yes"]
+
+
 def test_h3_table_reports_failed_predictions():
     same = _row(-1.0, "correct")
     arms = {"r_sim_weak_nc1_s2": _arm(same, same), "r_formal_nc1_s2": _arm(same, same)}

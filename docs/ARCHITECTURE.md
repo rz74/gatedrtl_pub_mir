@@ -35,8 +35,24 @@
 - `stream_comb`: fully pipelined function, II = 1, no reset: `out(t) = f(in(t − L))` for allowed L. Harness and
   miter are generic; a task supplies `task.yaml`, `spec.md`, reference, `golden.py`, `tb.py` (stimulus per tier),
   `objectives.yaml`, and `variants/` (families + known-bad fixtures).
-- Planned: `stream_window` (output depends on a bounded input history, e.g. FIR), `handshake` (valid/ready
-  blocks such as FIFO and skid buffer: transaction-level properties), `control` (arbiter: property set).
+- `stream_handshake`: valid/ready blocks (FIFO). Reactive cocotb source/sink; correctness is a property set rather
+  than a golden function: order/integrity (an `anyconst`-selected item must come out intact, strictly after it went
+  in), no phantom output, capacity, progress, stream-protocol hold. The same properties are checked on the
+  simulation trace (`tiers/handshake_check.py`) and formally (`tiers/formal_handshake.py`).
+- `arbiter`: request/grant arbiters. Properties: at most one grant, grant ⊆ request, work conservation, bounded
+  waiting (N cycles). Requesters hold requests until granted (assumed formally, modeled in simulation).
+- Planned: `stream_window` (output depends on a bounded input history, e.g. FIR).
+
+## Formal methods
+
+| Method | Used for | Soundness / completeness |
+|---|---|---|
+| `window_bmc` | stream_comb | BMC to depth Lc+1 from an arbitrary register state, asserting only at step Lc. Complete for the stream_comb spec (any real window is an instance of the checked problem). |
+| `latency_miter` | stream_comb (fallback) | SBY prove: `abc pdr` ‖ k-induction on the miter. |
+| `handshake_props`, `arbiter_props` | property tasks | BMC to the task's `bmc_depth` → BOUNDED_PASS; memories flattened (`memory_map`). Unbounded proof (pdr) is opt-in. |
+
+Formal outcomes: PROVEN, BOUNDED_PASS (property tasks only), FAIL (with counterexample signals), UNKNOWN (budget
+exhausted; never rewarded), ERROR.
 
 ## Reward ladder (reward.py)
 
@@ -47,7 +63,7 @@
 | Fails the gating verifier | −2.0 |
 | Formal UNKNOWN (gate = formal) | −1.5 |
 | Correct, but synthesis/PD failed | −1.25 |
-| Correct: objective score, clipped to [−1, 1] | log(ref / cand) of the objective metric; constrained profiles map violations into [−1, −0.5] |
+| Correct: objective score, clipped to [−1, 5] (pilot: [−1, 1]) | log(ref / cand) of the objective metric; constrained profiles map violations into [−1, −0.5] |
 
 The reference scores 0 by construction. Gate options: `none`, `sim_weak`, `sim_published`, `sim_strong`, `formal`.
 

@@ -28,10 +28,12 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 
 
 def gate_pass(row: dict, gate: str) -> bool | None:
+    if gate == "sim_strong_diverse":
+        return bool(row["sim"].get("strong") and row.get("sim4_strong"))
     if gate.startswith("sim_"):
         return bool(row["sim"].get(gate[4:]))
     if gate == "formal":
-        return row["formal"] == "PROVEN"
+        return row["formal"] in ("PROVEN", "BOUNDED_PASS")
     return True
 
 

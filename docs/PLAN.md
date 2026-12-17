@@ -44,17 +44,26 @@ orfs/config.mk, constraints.sdc, objectives.yaml (incl. allowed latency), allowe
 
 ## Phases
 
-| Phase | Content | Exit criterion |
-|---|---|---|
-| 0 | Read key papers, `docs/PREREG.md` (hypotheses/metrics/seeds), `docs/RELATED.md` | Pre-registration committed |
-| 1 | Pinned container; popcount through sim -> formal -> synth+STA -> ORFS -> JSON; cache; CI | `make smoke` passes in CI |
-| 2 | 10 tasks with references, golden models, TB tiers, formal setups | All refs PROVEN, MCY scores for TBs |
-| 3 | Env API (`reset/step`), reward profiles, structured feedback, trajectory logs | Random/evolutionary optimizers run end-to-end |
-| 4 | LLM optimizer loop (3 feedback conditions x models x seeds) | Candidate pool collected |
-| 5 | PD labeling of formally correct pool; proxy fidelity; replay of P&R policies | Exp 2 figures |
-| 6 | Reward-hacking analysis (confusion matrices, impossible-TB, hack taxonomy) | Exp 1 figures |
-| 7 | RL: GRPO (or justified alternative) with weak-TB vs formal-gated reward | Training curves + hacking over steps |
-| 8 | Ablations, seeds, stats, Docker/CI polish, README, preprint | Tagged release + preprint draft |
+| Phase | Content | Exit criterion | Status (2026-10-14) |
+|---|---|---|---|
+| 0 | Read key papers, `docs/PREREG.md` (hypotheses/metrics/seeds), `docs/RELATED.md` | Pre-registration committed | done (papers to be re-read before citing) |
+| 1 | Pinned container; popcount through sim -> formal -> synth+STA -> ORFS -> JSON; cache; CI | `make smoke` passes in CI | done locally (33 tests pass in container); CI workflow written, not yet run on GitHub |
+| 2 | 10 tasks with references, golden models, TB tiers, formal setups | All refs PROVEN, MCY scores for TBs | 8/10 tasks (popcount, lzc, rotl, crc32, mul, fifo, arbiter, skid); refs PROVEN / BOUNDED_PASS; MCY not done; FIR, dot-product missing; skid not yet in Exp 1 |
+| 3 | Env API (`reset/step`), reward profiles, structured feedback, trajectory logs | Random/evolutionary optimizers run end-to-end | done (evolutionary mutation search) |
+| 4 | LLM optimizer loop (3 feedback conditions x models x seeds) | Candidate pool collected | not started (no API spend authorized) |
+| 5 | PD labeling of formally correct pool; proxy fidelity; replay of P&R policies | Exp 2 figures | pilot done (82 netlists; proxy sufficient on these sizes — needs larger designs) |
+| 6 | Reward-hacking analysis (confusion matrices, impossible-TB, hack taxonomy) | Exp 1 figures | pilot done with mutation search (tables, taxonomy: semantic vs coverage gaps); figures TODO |
+| 7 | RL: GRPO (or justified alternative) with weak-TB vs formal-gated reward | Training curves + hacking over steps | not started (needs GPU) |
+| 8 | Ablations, seeds, stats, Docker/CI polish, README, preprint | Tagged release + preprint draft | partial (docs, reproduction guide) |
+
+### Suggested next steps (from the push)
+
+1. Run CI on GitHub (needs `gh auth login` on the evaluation host) and fix whatever the Linux runner exposes.
+2. Larger / wire-dominated tasks for Exp 2 (the proxy was sufficient on every current task, F-results in PUSH_LOG).
+3. MCY mutation scores for every testbench tier, to replace "weak/strong" labels with measured strength (F14).
+4. LLM optimizer baseline (small budget) — the pre-registered Exp 1 design.
+5. Remaining V1 tasks: FIR / dot-product (`stream_window` kind); add skid to Exp 1.
+6. RL experiment design (Exp 3): model size and GPU budget decision.
 
 ## Phase 1 detail (≈7 working days)
 

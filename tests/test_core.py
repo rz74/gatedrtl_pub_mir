@@ -102,3 +102,17 @@ def test_sim_gate_uses_selected_tier_only():
     assert rw.compute(rec, ref, "sim_weak", obj)["total"] > 0      # the hack is rewarded under the weak gate
     assert rw.compute(rec, ref, "sim_strong", obj)["total"] == rw.R_GATE
     assert rw.compute(rec, ref, "formal", obj)["total"] == rw.R_GATE
+
+
+def test_mutation_sites_align_with_original_text():
+    """Every mutant differs from the original only inside the module body and never inside a comment."""
+    from gatedrtl.candidate import _strip_comments
+    from gatedrtl.mutate import all_mutants
+    for task in ("popcount", "lzc", "rotl", "crc32", "fifo", "arbiter"):
+        t = load_task(task)
+        src = t.reference_path.read_text()
+        code = _strip_comments(src)
+        assert len(code) == len(src)
+        for _, desc, new in all_mutants(src):
+            i = next(k for k in range(min(len(src), len(new))) if src[k] != new[k])
+            assert code[i] == src[i], (task, desc)      # first changed char is code, not comment

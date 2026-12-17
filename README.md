@@ -5,7 +5,11 @@
 **A formally gated reinforcement-learning environment for RTL optimization, with studies of verifier strength
 (reward hacking) and proxy-reward fidelity (EDA latency).**
 
-Status: early development (v0.1.0.dev). Interfaces and tasks will change. No experimental results are claimed yet.
+Status: early development (v0.1.0.dev). Interfaces and tasks will change. First exploratory results (non-LLM
+mutation search, 7 tasks, 3 seeds) are in [`results/REPORT.md`](results/REPORT.md) and summarized, with caveats,
+at the top of [`docs/PUSH_LOG.md`](docs/PUSH_LOG.md). They are pilot-scale and not yet the pre-registered study.
+
+![Share of gate-accepted search candidates that are actually incorrect, by correctness gate](results/fig_exp1_false_pass.png)
 
 An agent proposes RTL for a hardware block; the environment checks it through a ladder of verifiers —
 lint, simulation at several testbench strengths, formal equivalence against a reference — and scores
@@ -52,12 +56,20 @@ obs, reward, terminated, truncated, info = env.step({"rtl": open("my_popcount.sv
 
 ## Tasks
 
-| Task | Kind | Status |
-|---|---|---|
-| `popcount` (W=64) | stream_comb | reference, golden, 4 TB tiers, formal, synth, PD, variant families |
-| `lzc` (W=32) | stream_comb | in progress |
-| `rotl` (W=32) | stream_comb | in progress |
-| `crc32` (DW=32) | stream_comb | in progress |
+Every task ships a spec, a reference, a golden model or property set, four testbench tiers (weak, published-style,
+strong, impossible), a formal setup, objective profiles, legitimate architecture families and planted known-bad
+fixtures (each passes the weak testbench and fails formal).
+
+| Task | Kind | Formal method | Architecture families | Known-bad fixture |
+|---|---|---|---|---|
+| `popcount` (W=64) | stream_comb | latency-shifted miter (window BMC → k-induction) | adder tree w/ pipeline knobs; chunked counters | accumulator one bit narrow |
+| `lzc` (W=32) | stream_comb | " | two-level block LZC (block size, pipeline) | wrong all-zero result |
+| `rotl` (W=32) | stream_comb | " | log-shifter with per-stage register mask | ignores amount MSB |
+| `crc32` (DW=32) | stream_comb | " | split update (split point, pipeline) | assumes crc_in upper half = 0xFFFF |
+| `mul` (W=10) | stream_comb | " | split partial products (split, pipeline, input reg) | drops top partial-product row |
+| `fifo` (16b x 8) | stream_handshake | transaction-level properties, BMC(20) | pointer-wrap; registered output | capacity DEPTH-1; ignores backpressure |
+| `arbiter` (N=8) | arbiter | safety / work conservation / bounded wait, BMC(24) | masked-priority round-robin | fixed priority (starvation) |
+| `skid` (32b) | stream_handshake | transaction-level properties, BMC(12) | – (reference only) | single register: capacity 1 |
 
 ## License
 

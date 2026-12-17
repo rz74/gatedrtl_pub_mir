@@ -30,8 +30,8 @@ TIERS = ["lint", "sim", "formal", "synth"]
 
 
 def _eval(args):
-    task_name, params, cand = args
-    return evaluate(load_task(task_name, params), cand, tiers=TIERS)
+    task_name, params, cand, tiers = args
+    return evaluate(load_task(task_name, params), cand, tiers=tiers)
 
 
 def ground_truth(rec: dict) -> str:
@@ -68,10 +68,14 @@ def main(argv=None):
     rng = random.Random(f"evolve:{a.task}:{a.gate}:{a.objective}:{a.seed}")
     log = RunLog(Path(a.out))
     jobs = a.jobs or default_jobs()
+    tiers = TIERS + (["sim4"] if a.gate == "sim_strong_diverse" else [])
 
     with ProcessPoolExecutor(max_workers=jobs) as pool:
         def run_batch(cands):
-            return list(pool.map(_eval, [(a.task, params, c) for c in cands]))
+            # evaluate each distinct design once: duplicates in one batch would race on the same work directory
+            uniq = {c.rtl_hash: c for c in cands}
+            recs = dict(zip(uniq, pool.map(_eval, [(a.task, params, c, tiers) for c in uniq.values()])))
+            return [recs[c.rtl_hash] for c in cands]
 
         seeds = enumerate_variants(task)
         recs = run_batch(seeds)
@@ -130,6 +134,7 @@ def _row(a, gen, c, r, s, kind):
             "truth": ground_truth(r),
             "lint": t.get("lint", {}).get("status"),
             "sim": {k: v.get("pass") for k, v in t.get("sim", {}).get("tiers", {}).items()},
+            "sim4_strong": t.get("sim4", {}).get("tiers", {}).get("strong", {}).get("pass"),
             "sim_latency": {k: v.get("latency") for k, v in t.get("sim", {}).get("tiers", {}).items()},
             "formal": t.get("formal", {}).get("status"), "formal_s": t.get("formal", {}).get("runtime_s"),
             "synth": t.get("synth", {}).get("metrics"), "rtl": dict(c.sources),

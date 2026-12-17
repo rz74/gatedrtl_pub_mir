@@ -73,11 +73,15 @@ def evaluate(task: Task, cand: Candidate, workdir: Path, cfg: dict | None = None
     workdir.mkdir(parents=True, exist_ok=True)
     srcs = cand.write(workdir / "src")
     res: dict = {"ok": False, "status": "", "tiers": {}, "runtime_s": 0.0, "cpu_s": 0.0}
-    runner = get_runner("verilator")
+    # default: Verilator (2-state). "icarus" (4-state) is used to study simulator diversity (PUSH_LOG F13).
+    simulator = cfg.get("simulator", "verilator")
+    runner = get_runner(simulator)
+    build_args = ["-Wno-fatal", "-Wno-lint", "-Wno-style"] if simulator == "verilator" else ["-g2012"]
     t0 = time.monotonic()
     try:
         runner.build(sources=srcs, hdl_toplevel=task.top, parameters=task.params, build_dir=workdir / "sim_build",
-                     build_args=["-Wno-fatal", "-Wno-lint", "-Wno-style"], always=True, log_file=workdir / "build.log")
+                     build_args=build_args, always=True, log_file=workdir / "build.log",
+                     **({"timescale": ("1ns", "1ps")} if simulator == "icarus" else {}))
     except Exception as e:  # noqa: BLE001 - any build failure is a candidate failure
         res["status"] = "SIM_BUILD_ERROR"
         log = (workdir / "build.log").read_text(errors="replace") if (workdir / "build.log").exists() else str(e)
@@ -108,14 +112,16 @@ def evaluate(task: Task, cand: Candidate, workdir: Path, cfg: dict | None = None
         t1 = time.monotonic()
         try:
             runner.test(hdl_toplevel=task.top, test_module=module, build_dir=workdir / "sim_build",
-                        test_dir=workdir, results_xml=f"results_{tier}.xml", log_file=workdir / f"sim_{tier}.log",
+                        test_dir=workdir, results_xml=str(workdir / f"results_{tier}.xml"), log_file=workdir / f"sim_{tier}.log",
                         extra_env={"GR_STIM": str(stim_file), "GR_OUT": str(out_file), "PYTHONPATH": str(REPO_ROOT)})
-        except Exception:  # noqa: BLE001
-            pass
+            run_err = None
+        except Exception as e:  # noqa: BLE001 - a crashing simulation is a failing candidate, not an env error
+            run_err = repr(e)
         dt = time.monotonic() - t1
         if not out_file.exists():
-            log = (workdir / f"sim_{tier}.log").read_text(errors="replace")
-            res["tiers"][tier] = {"pass": False, "error": tail(log, 15), "runtime_s": dt}
+            logf = workdir / f"sim_{tier}.log"
+            log = logf.read_text(errors="replace") if logf.exists() else ""
+            res["tiers"][tier] = {"pass": False, "error": tail(log, 15) or run_err, "runtime_s": dt}
             continue
         trace = json.loads(out_file.read_text())
         if task.kind == "stream_comb":

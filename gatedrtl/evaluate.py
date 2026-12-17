@@ -26,6 +26,7 @@ def _tier_module(name: str):
 _TIER_IRRELEVANT = {  # task.yaml sections that cannot affect a tier's result (kept out of its cache key)
     "lint": {"formal", "orfs", "objectives", "clock_period_ns", "latency", "handshake", "arbiter"},
     "sim": {"formal", "orfs", "objectives", "clock_period_ns"},
+    "sim4": {"formal", "orfs", "objectives", "clock_period_ns"},
     "formal": {"orfs", "objectives", "clock_period_ns"},
     "synth": {"formal", "objectives", "latency", "handshake", "arbiter"},
     "pd": {"formal", "objectives", "latency", "handshake", "arbiter"},
@@ -38,11 +39,13 @@ _TIER_CODE = {
     "lint": ["tiers/lint.py", "candidate.py"],
     "sim": ["tiers/sim.py", "tiers/handshake_check.py", "tiers/arbiter_check.py", "tb/stream_comb_tb.py",
             "tb/handshake_tb.py", "tb/arbiter_tb.py"],
+    "sim4": ["tiers/sim4.py", "tiers/sim.py", "tiers/handshake_check.py", "tiers/arbiter_check.py",
+             "tb/stream_comb_tb.py", "tb/handshake_tb.py", "tb/arbiter_tb.py"],
     "formal": ["tiers/formal.py", "tiers/formal_handshake.py", "candidate.py"],
     "synth": ["tiers/synth.py", "tiers/sta_proxy.tcl", "orfs.py"],
     "pd": ["tiers/pd.py", "orfs.py"],
 }
-_TIER_TASK_FILES = {"sim": ["tb.py", "golden.py"], "formal": ["@reference"]}
+_TIER_TASK_FILES = {"sim": ["tb.py", "golden.py"], "sim4": ["tb.py", "golden.py"], "formal": ["@reference"]}
 
 
 def _file_digest(paths: list[Path]) -> str:

@@ -137,6 +137,8 @@ def main():
     ap.add_argument("paths", nargs="+")
     ap.add_argument("--objective", default="adp", choices=["area", "delay", "adp"])
     ap.add_argument("--seeds", type=int, default=500)
+    ap.add_argument("--tie-tol", type=float, default=0.03,
+                    help="regret within this fraction counts as a tie (PD placement-seed noise, PUSH_LOG F16)")
     ap.add_argument("--md")
     a = ap.parse_args()
     pools = load_pool(a.paths)
@@ -146,12 +148,14 @@ def main():
         if len(pool) < 4:
             out += ["pool too small; skipped", ""]
             continue
-        out += ["| policy | median regret | P(regret = 0) | mean regret | mean PD calls (fraction) | mean PD s |",
-                "|---|---|---|---|---|---|"]
+        out += [f"| policy | median regret | P(regret = 0) | P(regret <= {a.tie_tol:.0%}) | mean regret | "
+                "mean PD calls (fraction) | mean PD s |",
+                "|---|---|---|---|---|---|---|"]
         for pol in POLICIES:
             rs = [replay(pool, pol, a.objective, s) for s in range(a.seeds)]
             reg = [r["regret"] for r in rs]
             out.append(f"| {pol.__name__} | {st.median(reg):.4f} | {sum(x == 0 for x in reg) / len(reg):.2f} | "
+                       f"{sum(x <= a.tie_tol for x in reg) / len(reg):.2f} | "
                        f"{st.mean(reg):.4f} | {st.mean(r['pd_calls'] for r in rs):.1f} "
                        f"({st.mean(r['frac_pd'] for r in rs):.2f}) | {st.mean(r['pd_s'] for r in rs):.0f} |")
         out.append("")

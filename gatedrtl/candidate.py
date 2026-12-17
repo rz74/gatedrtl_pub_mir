@@ -65,7 +65,8 @@ _MODULE_RE = re.compile(r"^\s*module\s+([A-Za-z_][A-Za-z0-9_$]*)", re.MULTILINE)
 
 def _strip_comments(text: str) -> str:
     text = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.DOTALL)
-    return re.sub(r"//[^\n]*", "", text)
+    # blank (not delete) line comments so character offsets match the original text (mutate.py relies on this)
+    return re.sub(r"//[^\n]*", lambda m: " " * len(m.group(0)), text)
 
 
 def prefix_module_names(texts: dict[str, str], prefix: str) -> dict[str, str]:

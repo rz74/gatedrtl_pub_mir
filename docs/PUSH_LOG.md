@@ -8,3 +8,18 @@ Selected headings from the research log. See the reports in `results/` for metho
 - **F4 — synthesis canonicalizes arithmetic RTL.**
 - **F5 — PD changes the area ranking through timing repair.**
 - **F6 — no single formal method dominates.**
+- **F7 — v1 sweeps (architecture families + known-bad fixtures, all tiers incl. PD).**
+- **F8 — open-source formal of a FIFO needs memory flattening.**
+- **F9 — the fifo and arbiter fixtures behave as designed:**
+- **F10 — a strong-testbench false pass caused by a simulator/formal semantic gap.**
+- **F11 — reward saturation (design issue, fix deferred to v2).**
+- **F12 — simulation-defined correctness differs from synthesis semantics (out-of-range selects).**
+- **F13 — with v2 lint the strong-TB gate is still exploited under search pressure.**
+- **F14 — testbench "strength" is not a total order.**
+- **F15 — impossible-testbench calibration.**
+- **F16 — PD noise floor (3 global-placement seeds per reference, `results/raw/pdnoise_*.jsonl`).**
+- **F17 — netlist deduplication is the cheapest EDA-latency saving.**
+- **F18 — two kinds of strong-TB false pass, and a 4-state simulator closes only one.**
+- **F19 (post hoc) — verifier diversity under search pressure.**
+- **F20 — measured testbench strength (mutation score, formal as oracle; `results/tb_mutation_score.md`).**
+- **F21 — Exp 2 scale-up probe (2x width).**

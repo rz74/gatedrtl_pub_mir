@@ -66,3 +66,12 @@ Design fixed once the environment is stable (model, algorithm, budget); will be 
 ## Change log
 
 - 2026-10-14: v0.
+- 2026-10-14 (during the first development push; recorded before any confirmatory analysis): all Exp 1 and Exp 2
+  runs in this push are **exploratory pilots**, not the pre-registered study. Deviations from the plan above:
+  (1) the optimizer is a non-LLM mutation search (`gatedrtl.optimizers.evolve`), not an LLM optimizer — no API
+  spend was authorized; (2) 3–4 seeds per cell instead of >= 5; (3) the `T2-published` tier is my own
+  re-implementation of the style of public benchmarks' testbenches, not their code; (4) a fifth gate,
+  `sim_strong_diverse` (strong TB on Verilator and Icarus), was added *after* inspecting pilot outliers (PUSH_LOG
+  F12/F13) — any result about it is post hoc; (5) Exp 2 regret is additionally reported with a 3% tie tolerance,
+  chosen after measuring the PD noise floor (F16) — post hoc; (6) property-specified tasks (fifo, arbiter) use
+  BOUNDED_PASS as ground truth, as allowed above, and are reported together with PROVEN tasks in pooled tables.

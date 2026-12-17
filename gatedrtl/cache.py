@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -58,6 +59,7 @@ class Cache:
             return
         p = self._path(tier, key)
         p.parent.mkdir(parents=True, exist_ok=True)
-        tmp = p.with_suffix(".tmp")
+        # unique temp name: parallel workers may evaluate the same candidate at the same time
+        tmp = p.with_suffix(f".{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp")
         tmp.write_text(json.dumps(record, sort_keys=True, indent=1, default=str))
         tmp.replace(p)

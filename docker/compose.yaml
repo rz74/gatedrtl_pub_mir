@@ -7,9 +7,12 @@ services:
     volumes:
       - ..:/work
     working_dir: /work
-    user: "${UID:-1000}:${GID:-1000}"
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"   # CI sets these to the runner's ids
     environment:
       - HOME=/tmp
       - GATEDRTL_CACHE=/work/build/cache
+      # Verilator's makefile prefixes compiles with $OBJCACHE: reuse compiled runtime objects across candidates
+      - OBJCACHE=ccache
+      - CCACHE_DIR=/work/build/ccache
     mem_limit: 10g
     memswap_limit: 10g

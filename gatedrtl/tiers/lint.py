@@ -23,6 +23,9 @@ FORBIDDEN = {
 }
 
 
+FATAL_VERILATOR_WARNINGS = ("SELRANGE", "MULTIDRIVEN")
+
+
 def policy_check(cand: Candidate) -> list[dict]:
     violations = []
     for fname, text in cand.sources:
@@ -41,6 +44,8 @@ def _yosys_ports(task: Task, srcs: list[Path], workdir: Path) -> tuple[dict | No
         f"hierarchy -check -top {task.top} {chparams}\n"
         "proc\n"
         f"write_json {workdir / 'elab.json'}\n"
+        "flatten\n"
+        f"tee -q -o {workdir / 'check.txt'} check\n"
     )
     (workdir / "elab.ys").write_text(script)
     r = run(["yosys", "-q", "-s", "elab.ys"], cwd=workdir, timeout_s=120, log=workdir / "elab.log")
@@ -80,6 +85,19 @@ def evaluate(task: Task, cand: Candidate, workdir: Path, cfg: dict | None = None
         res["errors"] = [f"expected ports {expected}, got {ports}"]
         return res
 
+    # Structural hazards on which simulators and synthesis/formal disagree: multiply-driven nets and
+    # combinational loops. Verilator resolves multiple drivers silently, so without this check a design can pass
+    # every simulation tier while formal (Yosys semantics) fails it (PUSH_LOG F10).
+    chk = workdir / "check.txt"
+    text = chk.read_text(errors="replace") if chk.exists() else ""
+    hazards = [l.strip() for l in text.splitlines()
+               if "conflicting drivers" in l.lower() or "drivers conflicting" in l.lower()
+               or "found logic loop" in l.lower()]
+    if hazards:
+        res["status"] = "STRUCTURAL_ERROR"
+        res["errors"] = hazards[:10]
+        return res
+
     gflags = [f"-G{k}={v}" for k, v in task.params.items()]
     r = run(["verilator", "--lint-only", "-Wall", "-Wno-DECLFILENAME", "-Wno-UNUSEDPARAM", "-Wno-fatal",
              "--top-module", task.top, *gflags, *[str(s) for s in srcs]],
@@ -93,6 +111,13 @@ def evaluate(task: Task, cand: Candidate, workdir: Path, cfg: dict | None = None
     if r.returncode != 0 or errors:
         res["status"] = "LINT_ERROR"
         res["errors"] = errors[:10] or [tail(r.stdout, 10)]
+        return res
+    # Out-of-range selects / multiple drivers: constructs whose simulated behavior differs from the synthesized
+    # hardware (PUSH_LOG F10, F12). Rejected even though Verilator only warns.
+    fatal = [w for w in warnings if any(f"%Warning-{c}" in w for c in FATAL_VERILATOR_WARNINGS)]
+    if fatal:
+        res["status"] = "STRUCTURAL_ERROR"
+        res["errors"] = fatal[:10]
         return res
     res["ok"] = True
     res["status"] = "OK"

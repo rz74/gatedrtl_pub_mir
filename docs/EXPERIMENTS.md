@@ -1,0 +1,71 @@
+# Reproducing GatedRTL experiments
+
+Every number reported in `results/` and `docs/PUSH_LOG.md` is produced by one of the commands below, run inside
+the toolchain container (`docker compose -f docker/compose.yaml run --rm flow <command>`). Raw records go to
+`results/raw/` (JSONL, one record per evaluated candidate or search step); summaries go to `results/*.md`.
+
+Evaluations are cached by content (see `docs/ARCHITECTURE.md`); re-running a command after an interruption only
+evaluates what is missing. Delete `build/cache/` to force a full re-run.
+
+## Architecture-family sweeps (all tiers, including place-and-route)
+
+```bash
+TASKS="popcount lzc rotl crc32" VER=v1 bash experiments/run_sweeps.sh
+# -> results/raw/sweep_<task>_v1.jsonl, results/sweep_<task>_v1.md
+python experiments/analyze_sweep.py results/raw/sweep_popcount_v1.jsonl
+```
+
+Each sweep evaluates the reference, every grid point of `tasks/<task>/variants/families.yaml`, and the planted
+known-bad fixtures (`variants/bug_*.sv`). The summary reports per-candidate tier outcomes, a verifier-tier vs
+ground-truth confusion table, within-task proxy-vs-physical Spearman correlations, and per-tier tool time.
+
+## Place-and-route noise floor
+
+```bash
+python -m gatedrtl.sweep --task popcount --only-family reference --tiers lint,synth,pd --pd-seeds 1,2,3 \
+    --out results/raw/pdnoise_popcount.jsonl
+```
+
+`--pd-seeds` sets ORFS `GPL_RANDOM_SEED` (global placement); each seed is a separate cached PD run.
+
+## Exp 1 — verifier strength under search pressure (pilot)
+
+```bash
+TASKS="popcount lzc rotl crc32 fifo arbiter" GATES="sim_weak sim_strong formal" SEEDS="0 1" GENS=6 LAM=6 \
+    bash experiments/exp1_pilot.sh
+python experiments/analyze_exp1.py results/raw/exp1_pilot/*.jsonl --md results/exp1_pilot.md
+```
+
+`gatedrtl.optimizers.evolve` runs a (mu + lambda) search over textual RTL mutations (`gatedrtl/mutate.py`), seeded
+with the reference and its architecture families, with fitness = environment reward (objective `area`) under the
+chosen gate. Every child is evaluated by every verifier tier, so the analysis can report how many gate-accepted
+children are actually incorrect and whether the search's final choice is correct.
+
+Follow-up analyses on the Exp 1 logs:
+
+```bash
+python experiments/plot_exp1.py results/raw/exp1_v2/*.jsonl --out results/fig_exp1_false_pass.png
+python experiments/classify_false_passes.py results/raw/exp1_v2/*.jsonl --md results/false_passes_v2.md
+python experiments/gatelevel_check.py --task lzc --rtl <candidate.sv>     # RTL vs synthesized-netlist simulation
+python experiments/tb_mutation_score.py --md results/tb_mutation_score.md  # testbench strength, formal as oracle
+python experiments/make_report.py                                          # regenerates results/REPORT.md
+```
+
+The whole post-Exp-1 pipeline (finish interrupted runs, sweeps, PD noise floor, PD pool labeling, replay,
+report) is `experiments/run_after_exp1.sh`.
+
+## Exp 2 — selective place-and-route (offline replay)
+
+```bash
+python experiments/replay_pd.py results/raw/sweep_*_v1.jsonl --objective adp --seeds 500 --md results/exp2_replay.md
+```
+
+Replays P&R scheduling policies (always / never / top-k by proxy / within-ε of best proxy / linear surrogate with
+an optimism bonus) over the PD-labeled pool of formally correct candidates. No tools are run.
+
+## Tests
+
+```bash
+pytest -q -m "not eda"   # pure Python (task loading, hashing, policy lint, reward ladder, trace checkers)
+pytest -q -m eda         # tool integration: every planted fixture fools the weak TB but not formal; env.step
+```

@@ -1,9 +1,9 @@
 """Hierarchical (lexicographic) reward: correctness gate first, PPA objective second.
 
 The gate is configurable so experiments can compare verifier strengths:
-  gate = "sim_weak" | "sim_published" | "sim_strong" | "formal" | "none"
+  gate = "sim_weak" | "sim_published" | "sim_strong" | "sim_strong_diverse" | "formal" | "none"
 Rewards on the failure ladder are fixed constants strictly below any reward a gated-correct candidate can earn
-(PPA rewards are clipped to [-PPA_CLIP, PPA_CLIP] and offset so the worst passing reward is > every fail reward).
+(PPA rewards are clipped below at -PPA_CLIP so the worst passing reward is > every fail reward, and above at PPA_CLIP_HI).
 """
 
 from __future__ import annotations
@@ -20,7 +20,8 @@ R_LINT = -3.0       # does not elaborate / lint error
 R_GATE = -2.0       # fails the correctness gate (sim tier or formal)
 R_UNKNOWN = -1.5    # formal could not decide within budget (never rewarded as correct)
 R_PPA_FAIL = -1.25  # correct but synthesis / PD failed
-PPA_CLIP = 1.0      # passing reward lies in [-1, 1]
+PPA_CLIP = 1.0      # passing reward >= -1 (lexicographic ladder)
+PPA_CLIP_HI = 5.0   # upper clip; 1.0 in the Exp 1 pilot saturated on lzc (PUSH_LOG F11)
 
 
 def derived(m: dict) -> dict:
@@ -58,7 +59,7 @@ class Objective:
                 viol = (lo - v) / max(c.get("clock_period_ns", 1.0), 1e-9)
                 comp["violation"] = viol
                 return max(-PPA_CLIP, -0.5 - viol), comp
-        return max(-PPA_CLIP, min(PPA_CLIP, ratio)), comp
+        return max(-PPA_CLIP, min(PPA_CLIP_HI, ratio)), comp
 
 
 def gate_passed(rec: dict, gate: str) -> tuple[bool | None, str]:
@@ -66,6 +67,10 @@ def gate_passed(rec: dict, gate: str) -> tuple[bool | None, str]:
     t = rec["tiers"]
     if gate == "none":
         return True, "no gate"
+    if gate == "sim_strong_diverse":
+        a = t.get("sim", {}).get("tiers", {}).get("strong", {}).get("pass")
+        b = t.get("sim4", {}).get("tiers", {}).get("strong", {}).get("pass")
+        return bool(a and b), "sim[strong] on Verilator and Icarus"
     if gate.startswith("sim_"):
         tier = gate[4:]
         s = t.get("sim", {}).get("tiers", {}).get(tier)
@@ -74,7 +79,8 @@ def gate_passed(rec: dict, gate: str) -> tuple[bool | None, str]:
         st = t.get("formal", {}).get("status")
         if st == "UNKNOWN":
             return None, "formal UNKNOWN"
-        return st == "PROVEN", f"formal {st}"
+        # BOUNDED_PASS is the strongest outcome available for property-specified tasks (fifo, arbiter)
+        return st in ("PROVEN", "BOUNDED_PASS"), f"formal {st}"
     raise ValueError(gate)
 
 

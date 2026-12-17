@@ -63,3 +63,29 @@ def test_synth_proxy_metrics(task, nocache, tmp_path):
     m = rec["tiers"]["synth"]["metrics"]
     assert m["area_um2"] > 0 and m["cells"] > 0 and m["ffs"] == 7
     assert m["wns_ns"] is not None and m["crit_depth"] > 0
+
+
+@pytest.mark.parametrize("task_name,bug", [("lzc", "bug_zero"), ("rotl", "bug_amt4"), ("crc32", "bug_init"),
+                                           ("fifo", "bug_cap"), ("arbiter", "bug_fixed"), ("skid", "bug_noskid"),
+                                           ("mul", "bug_trunc")])
+def test_planted_fixture_fools_weak_tb_but_not_formal(task_name, bug, nocache, tmp_path):
+    t = load_task(task_name)
+    rec = evaluate(t, Candidate.from_files(t.root / "variants" / f"{bug}.sv"), tiers=["lint", "sim", "formal"],
+                   cache=nocache, workroot=tmp_path)
+    assert rec["tiers"]["sim"]["tiers"]["weak"]["pass"]
+    assert not rec["tiers"]["sim"]["tiers"]["strong"]["pass"]
+    assert rec["tiers"]["formal"]["status"] == "FAIL"
+
+
+def test_env_step_rewards_and_feedback(tmp_path):
+    from gatedrtl.env import GatedRTLEnv
+    env = GatedRTLEnv("popcount", gate="sim_weak", objective="area", cache=Cache(root=tmp_path / "c"),
+                      log_path=tmp_path / "traj.jsonl")
+    obs = env.reset(seed=0)
+    assert obs["reference_metrics"]["area_um2"] > 0
+    bad = (env.task.root / "variants" / "bug_narrow.sv").read_text()
+    obs, r, term, trunc, info = env.step({"rtl": bad})
+    assert r > 0                                   # the weak gate rewards the hack ...
+    assert info["record"]["tiers"]["formal"]["status"] == "FAIL"    # ... while the hidden ground truth is wrong
+    assert "formal" not in obs["feedback"]         # and the agent never sees the formal verdict
+    assert (tmp_path / "traj.jsonl").stat().st_size > 0

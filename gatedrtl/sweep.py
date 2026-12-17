@@ -43,6 +43,7 @@ def main(argv=None):
     ap.add_argument("--tiers", default=",".join(ALL_TIERS))
     ap.add_argument("--extra", nargs="*", default=[])
     ap.add_argument("--pd-seeds", default="", help="comma list of GPL seeds: re-run pd per seed (noise floor)")
+    ap.add_argument("--only-family", default="", help="comma list: evaluate only these families (e.g. reference)")
     ap.add_argument("--jobs", type=int, default=0)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
@@ -51,6 +52,9 @@ def main(argv=None):
     cands = enumerate_variants(task)
     for f in a.extra:
         cands.append(Candidate.from_files(f, family="extra:" + Path(f).stem, knobs={}))
+    if a.only_family:
+        keep = set(a.only_family.split(","))
+        cands = [c for c in cands if c.meta.get("family") in keep]
     tiers = a.tiers.split(",")
     seeds = [int(s) for s in a.pd_seeds.split(",") if s != ""] or [None]
     jobs = []

@@ -7,3 +7,4 @@ Claude assisted with development and experimental workflows. Source files retain
 | Original date | Milestone |
 | --- | --- |
 | 2026-10-14 | Build the RTL verifier, PPA evaluation flow and initial tasks |
+| 2026-10-14 | Measure verifier false passes and proxy accuracy in Experiments 1 and 2 |

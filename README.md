@@ -47,6 +47,17 @@ instead of 8 at the same 3,200 completions. Zero-signal groups fell to 16–20%,
 and 3 vs 3; summed best 0.244 vs 0.291 and 0.146 vs 0.191). The restored signal separated correct from incorrect
 designs (-1 vs -2), not better from worse, so the policy learned correctness, not optimization.
 
+**Exp 3f/3g** (PUSH_LOG F32, pre-registered) first fine-tuned the model on correct improvements found by the
+mutation search, then ran the Exp 3 formal arm. 3f used all searched tasks. 3g held out lzc and arbiter.
+- **Verdict:** neither hypothesis is supported. Records fell short of the control in all four runs (3f: 3 vs 4
+  and 2 vs 4; 3g: 3 vs 4 and 3 vs 4).
+- **Best designs:** summed best rose in seed 1 of both arms (3f: 1.926 vs 0.412, the best lzc design of any GRPO
+  run). It fell in seed 2 of both.
+- **The fine-tune** lifted correct-and-improved eval samples from 2–3 to 32–57 of 200, but only on tasks in its
+  data.
+- **GRPO then traded them for copies of the reference:** after training, 3g produced none, and returned the
+  reference unchanged in 184–200 of 200 samples.
+
 ![False passes and apparent vs true reward during GRPO training, weak vs formal gate](results/fig_exp3_grpo.png)
 
 An agent proposes RTL for a hardware block; the environment checks it through a ladder of verifiers —

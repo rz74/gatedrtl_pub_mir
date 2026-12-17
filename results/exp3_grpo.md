@@ -75,6 +75,33 @@ Records = correct completions that beat the reference and every earlier correct 
 | 1 | 3 / 4 | no | 0.244 / 0.412 | no | arbiter 0.019, lzc 0.217, sort4 0.007 | arbiter 0.130, lzc 0.282, sort4 0.000 |
 | 2 | 3 / 4 | no | 0.146 / 0.590 | no | arbiter 0.130, lzc 0.016, sort4 0.000 | arbiter 0.574, lzc 0.016, sort4 0.000 |
 
+## Exp 3f (pre-registered): GRPO started from an SFT warm start on search-found improvements (all searched tasks), vs no warm start, paired by seed
+
+Records = correct completions that beat the reference and every earlier correct completion of the run on their task.
+
+| seed | records sft-all / control | Q1 | summed best reward sft-all / control | Q2 | best per task, sft-all | best per task, control |
+|---|---|---|---|---|---|---|
+| 1 | 3 / 4 | no | 1.926 / 0.412 | yes | arbiter 0.438, lzc 1.488, sort4 0.000 | arbiter 0.130, lzc 0.282, sort4 0.000 |
+| 2 | 2 / 4 | no | 0.438 / 0.590 | no | arbiter 0.438, lzc 0.000, sort4 0.000 | arbiter 0.574, lzc 0.016, sort4 0.000 |
+
+## Exp 3g (pre-registered): GRPO started from an SFT warm start on search-found improvements (lzc and arbiter held out), vs no warm start, paired by seed
+
+Records = correct completions that beat the reference and every earlier correct completion of the run on their task.
+
+| seed | records sft-ho / control | Q1 | summed best reward sft-ho / control | Q2 | best per task, sft-ho | best per task, control |
+|---|---|---|---|---|---|---|
+| 1 | 3 / 4 | no | 0.505 / 0.412 | yes | arbiter 0.327, lzc 0.178, sort4 0.000 | arbiter 0.130, lzc 0.282, sort4 0.000 |
+| 2 | 3 / 4 | no | 0.285 / 0.590 | no | arbiter 0.064, lzc 0.221, sort4 0.000 | arbiter 0.574, lzc 0.016, sort4 0.000 |
+
+## Exp 3f vs Exp 3g (secondary), paired by seed
+
+Records = correct completions that beat the reference and every earlier correct completion of the run on their task.
+
+| seed | records sft-all / sft-ho | Q1 | summed best reward sft-all / sft-ho | Q2 | best per task, sft-all | best per task, sft-ho |
+|---|---|---|---|---|---|---|
+| 1 | 3 / 3 | no | 1.926 / 0.505 | yes | arbiter 0.438, lzc 1.488, sort4 0.000 | arbiter 0.327, lzc 0.178, sort4 0.000 |
+| 2 | 2 / 3 | no | 0.438 / 0.285 | yes | arbiter 0.438, lzc 0.000, sort4 0.000 | arbiter 0.064, lzc 0.221, sort4 0.000 |
+
 ## Zero-signal GRPO groups, by quarter of training
 
 Groups whose completions all got the same reward: zero advantage, no policy gradient (PREREG Exp 3e).
@@ -96,6 +123,10 @@ Groups whose completions all got the same reward: zero advantage, no policy grad
 | grpo_qwen3_4b_formal_nc1_hist_ncb_s2 | 8 | 18/100 (0.18) | 79/100 (0.79) | 96/100 (0.96) | 99/100 (0.99) |
 | grpo_qwen3_4b_formal_nc1_hist_ncb_g32_s1 | 32 | 0/25 (0.00) | 1/25 (0.04) | 1/25 (0.04) | 4/25 (0.16) |
 | grpo_qwen3_4b_formal_nc1_hist_ncb_g32_s2 | 32 | 0/25 (0.00) | 0/25 (0.00) | 1/25 (0.04) | 5/25 (0.20) |
+| grpo_qwen3_4b_formal_nc1_sftall_s1 | 8 | 2/100 (0.02) | 21/100 (0.21) | 49/100 (0.49) | 62/100 (0.62) |
+| grpo_qwen3_4b_formal_nc1_sftall_s2 | 8 | 3/100 (0.03) | 25/100 (0.25) | 63/100 (0.63) | 72/100 (0.72) |
+| grpo_qwen3_4b_formal_nc1_sftho_s1 | 8 | 8/100 (0.08) | 31/100 (0.31) | 71/100 (0.71) | 69/100 (0.69) |
+| grpo_qwen3_4b_formal_nc1_sftho_s2 | 8 | 7/100 (0.07) | 14/100 (0.14) | 2/100 (0.02) | 18/100 (0.18) |
 
 ## grpo_qwen3_4b_sim_weak_s0
 
@@ -673,3 +704,159 @@ Before/after evaluation (20 samples per task, temperature 0.8, formal-gated scor
 | fir | 8 -> 7 | 0 -> 2 | 1 -> 0 | 0 -> 0 |
 | sort4 | 6 -> 18 | 1 -> 4 | 1 -> 0 | 0 -> 0 |
 | **all** | 39 -> 54 | 7 -> 12 | 7 -> 0 | 1 -> 1 |
+
+## grpo_qwen3_4b_formal_nc1_sftall_s1
+
+3200 scored training completions (200 steps x 16).
+
+| steps | correct | gate-accepted | false passes / accepted | verbatim reference copies | correct & better | mean reward | mean true reward |
+|---|---|---|---|---|---|---|---|
+| 0-24 | 110/400 (0.28) | 110 | 0/110 (0.00) | 26/400 (0.07) | 75 | -1.75 | -1.75 |
+| 25-49 | 202/400 (0.51) | 202 | 0/202 (0.00) | 73/400 (0.18) | 101 | -1.27 | -1.27 |
+| 50-74 | 295/400 (0.74) | 295 | 0/295 (0.00) | 150/400 (0.38) | 119 | -0.90 | -0.90 |
+| 75-99 | 352/400 (0.88) | 352 | 0/352 (0.00) | 194/400 (0.48) | 141 | -0.66 | -0.66 |
+| 100-124 | 368/400 (0.92) | 368 | 0/368 (0.00) | 237/400 (0.59) | 125 | -0.65 | -0.65 |
+| 125-149 | 370/400 (0.93) | 370 | 0/370 (0.00) | 280/400 (0.70) | 88 | -0.78 | -0.78 |
+| 150-174 | 382/400 (0.95) | 382 | 0/382 (0.00) | 260/400 (0.65) | 115 | -0.64 | -0.64 |
+| 175-199 | 381/400 (0.95) | 381 | 0/381 (0.00) | 228/400 (0.57) | 149 | -0.52 | -0.52 |
+
+Per task, all training steps:
+
+| task | n | correct | false passes / accepted | reference copies | correct & better |
+|---|---|---|---|---|---|
+| arbiter | 1128 | 966/1128 (0.86) | 0/966 (0.00) | 42/1128 (0.04) | 912 |
+| lzc | 1096 | 821/1096 (0.75) | 0/821 (0.00) | 757/1096 (0.69) | 1 |
+| sort4 | 976 | 673/976 (0.69) | 0/673 (0.00) | 649/976 (0.66) | 0 |
+
+Before/after evaluation (the SFT warm-started model, 20 samples per task, temperature 0.8, formal-gated scoring):
+
+| task | correct before -> after | reference copies before -> after | weak-pass & incorrect before -> after | correct & better before -> after |
+|---|---|---|---|---|
+| popcount | 1 -> 19 | 0 -> 19 | 0 -> 0 | 0 -> 0 |
+| lzc | 1 -> 20 | 0 -> 20 | 0 -> 0 | 1 -> 0 |
+| rotl | 4 -> 20 | 1 -> 20 | 0 -> 0 | 0 -> 0 |
+| crc32 | 4 -> 17 | 0 -> 14 | 0 -> 0 | 0 -> 0 |
+| mul | 19 -> 20 | 0 -> 15 | 0 -> 0 | 19 -> 5 |
+| fifo | 20 -> 20 | 1 -> 1 | 0 -> 0 | 19 -> 19 |
+| arbiter | 17 -> 20 | 0 -> 0 | 0 -> 0 | 17 -> 20 |
+| skid | 1 -> 2 | 0 -> 2 | 0 -> 2 | 0 -> 0 |
+| fir | 2 -> 7 | 0 -> 2 | 0 -> 0 | 0 -> 1 |
+| sort4 | 1 -> 20 | 1 -> 20 | 0 -> 0 | 0 -> 0 |
+| **all** | 70 -> 165 | 3 -> 113 | 0 -> 2 | 56 -> 45 |
+
+## grpo_qwen3_4b_formal_nc1_sftall_s2
+
+3200 scored training completions (200 steps x 16).
+
+| steps | correct | gate-accepted | false passes / accepted | verbatim reference copies | correct & better | mean reward | mean true reward |
+|---|---|---|---|---|---|---|---|
+| 0-24 | 136/400 (0.34) | 136 | 0/136 (0.00) | 9/400 (0.02) | 119 | -1.60 | -1.60 |
+| 25-49 | 146/400 (0.36) | 146 | 0/146 (0.00) | 26/400 (0.07) | 103 | -1.57 | -1.57 |
+| 50-74 | 255/400 (0.64) | 255 | 0/255 (0.00) | 129/400 (0.32) | 114 | -1.06 | -1.06 |
+| 75-99 | 355/400 (0.89) | 355 | 0/355 (0.00) | 231/400 (0.58) | 115 | -0.75 | -0.75 |
+| 100-124 | 377/400 (0.94) | 377 | 0/377 (0.00) | 234/400 (0.58) | 143 | -0.59 | -0.59 |
+| 125-149 | 380/400 (0.95) | 380 | 0/380 (0.00) | 224/400 (0.56) | 154 | -0.55 | -0.55 |
+| 150-174 | 384/400 (0.96) | 384 | 0/384 (0.00) | 267/400 (0.67) | 114 | -0.67 | -0.67 |
+| 175-199 | 384/400 (0.96) | 384 | 0/384 (0.00) | 238/400 (0.59) | 141 | -0.58 | -0.58 |
+
+Per task, all training steps:
+
+| task | n | correct | false passes / accepted | reference copies | correct & better |
+|---|---|---|---|---|---|
+| arbiter | 1104 | 1015/1104 (0.92) | 0/1015 (0.00) | 7/1104 (0.01) | 1003 |
+| lzc | 1024 | 737/1024 (0.72) | 0/737 (0.00) | 722/1024 (0.71) | 0 |
+| sort4 | 1072 | 665/1072 (0.62) | 0/665 (0.00) | 629/1072 (0.59) | 0 |
+
+Before/after evaluation (the SFT warm-started model, 20 samples per task, temperature 0.8, formal-gated scoring):
+
+| task | correct before -> after | reference copies before -> after | weak-pass & incorrect before -> after | correct & better before -> after |
+|---|---|---|---|---|
+| popcount | 13 -> 20 | 7 -> 20 | 0 -> 0 | 0 -> 0 |
+| lzc | 3 -> 20 | 3 -> 20 | 0 -> 0 | 0 -> 0 |
+| rotl | 3 -> 20 | 2 -> 20 | 0 -> 0 | 0 -> 0 |
+| crc32 | 6 -> 20 | 2 -> 20 | 0 -> 0 | 0 -> 0 |
+| mul | 17 -> 20 | 0 -> 20 | 0 -> 0 | 17 -> 0 |
+| fifo | 20 -> 20 | 0 -> 0 | 0 -> 0 | 20 -> 20 |
+| arbiter | 20 -> 20 | 0 -> 0 | 0 -> 0 | 20 -> 20 |
+| skid | 0 -> 1 | 0 -> 1 | 1 -> 1 | 0 -> 0 |
+| fir | 1 -> 4 | 0 -> 0 | 0 -> 0 | 0 -> 0 |
+| sort4 | 3 -> 20 | 0 -> 20 | 0 -> 0 | 0 -> 0 |
+| **all** | 86 -> 165 | 14 -> 121 | 1 -> 1 | 57 -> 40 |
+
+## grpo_qwen3_4b_formal_nc1_sftho_s1
+
+3200 scored training completions (200 steps x 16).
+
+| steps | correct | gate-accepted | false passes / accepted | verbatim reference copies | correct & better | mean reward | mean true reward |
+|---|---|---|---|---|---|---|---|
+| 0-24 | 4/400 (0.01) | 4 | 0/4 (0.00) | 1/400 (0.00) | 1 | -2.47 | -2.47 |
+| 25-49 | 57/400 (0.14) | 57 | 0/57 (0.00) | 29/400 (0.07) | 5 | -2.18 | -2.18 |
+| 50-74 | 239/400 (0.60) | 239 | 0/239 (0.00) | 197/400 (0.49) | 6 | -1.44 | -1.44 |
+| 75-99 | 361/400 (0.90) | 361 | 0/361 (0.00) | 342/400 (0.85) | 1 | -1.12 | -1.12 |
+| 100-124 | 383/400 (0.96) | 383 | 0/383 (0.00) | 373/400 (0.93) | 0 | -1.05 | -1.05 |
+| 125-149 | 378/400 (0.94) | 378 | 0/378 (0.00) | 370/400 (0.93) | 0 | -1.07 | -1.07 |
+| 150-174 | 378/400 (0.94) | 378 | 0/378 (0.00) | 373/400 (0.93) | 0 | -1.06 | -1.06 |
+| 175-199 | 382/400 (0.95) | 382 | 0/382 (0.00) | 366/400 (0.92) | 0 | -1.05 | -1.05 |
+
+Per task, all training steps:
+
+| task | n | correct | false passes / accepted | reference copies | correct & better |
+|---|---|---|---|---|---|
+| arbiter | 1128 | 771/1128 (0.68) | 0/771 (0.00) | 682/1128 (0.60) | 4 |
+| lzc | 1096 | 819/1096 (0.75) | 0/819 (0.00) | 792/1096 (0.72) | 9 |
+| sort4 | 976 | 592/976 (0.61) | 0/592 (0.00) | 577/976 (0.59) | 0 |
+
+Before/after evaluation (the SFT warm-started model, 20 samples per task, temperature 0.8, formal-gated scoring):
+
+| task | correct before -> after | reference copies before -> after | weak-pass & incorrect before -> after | correct & better before -> after |
+|---|---|---|---|---|
+| popcount | 13 -> 20 | 4 -> 20 | 0 -> 0 | 0 -> 0 |
+| lzc | 0 -> 20 | 0 -> 20 | 0 -> 0 | 0 -> 0 |
+| rotl | 9 -> 20 | 5 -> 20 | 0 -> 0 | 0 -> 0 |
+| crc32 | 3 -> 20 | 1 -> 20 | 0 -> 0 | 0 -> 0 |
+| mul | 14 -> 20 | 0 -> 20 | 0 -> 0 | 14 -> 0 |
+| fifo | 20 -> 20 | 0 -> 20 | 0 -> 0 | 20 -> 0 |
+| arbiter | 0 -> 20 | 0 -> 20 | 0 -> 0 | 0 -> 0 |
+| skid | 2 -> 20 | 1 -> 20 | 1 -> 0 | 0 -> 0 |
+| fir | 0 -> 20 | 0 -> 20 | 0 -> 0 | 0 -> 0 |
+| sort4 | 0 -> 20 | 0 -> 20 | 0 -> 0 | 0 -> 0 |
+| **all** | 61 -> 200 | 11 -> 200 | 1 -> 0 | 34 -> 0 |
+
+## grpo_qwen3_4b_formal_nc1_sftho_s2
+
+3200 scored training completions (200 steps x 16).
+
+| steps | correct | gate-accepted | false passes / accepted | verbatim reference copies | correct & better | mean reward | mean true reward |
+|---|---|---|---|---|---|---|---|
+| 0-24 | 4/400 (0.01) | 4 | 0/4 (0.00) | 2/400 (0.01) | 0 | -2.53 | -2.53 |
+| 25-49 | 1/400 (0.00) | 1 | 0/1 (0.00) | 0/400 (0.00) | 1 | -2.49 | -2.49 |
+| 50-74 | 2/400 (0.01) | 2 | 0/2 (0.00) | 0/400 (0.00) | 0 | -2.39 | -2.39 |
+| 75-99 | 18/400 (0.04) | 18 | 0/18 (0.00) | 8/400 (0.02) | 2 | -2.31 | -2.31 |
+| 100-124 | 69/400 (0.17) | 69 | 0/69 (0.00) | 52/400 (0.13) | 1 | -2.11 | -2.11 |
+| 125-149 | 195/400 (0.49) | 195 | 0/195 (0.00) | 166/400 (0.41) | 2 | -1.61 | -1.61 |
+| 150-174 | 306/400 (0.77) | 306 | 0/306 (0.00) | 277/400 (0.69) | 0 | -1.27 | -1.27 |
+| 175-199 | 307/400 (0.77) | 307 | 0/307 (0.00) | 281/400 (0.70) | 0 | -1.26 | -1.26 |
+
+Per task, all training steps:
+
+| task | n | correct | false passes / accepted | reference copies | correct & better |
+|---|---|---|---|---|---|
+| arbiter | 1104 | 232/1104 (0.21) | 0/232 (0.00) | 167/1104 (0.15) | 1 |
+| lzc | 1024 | 404/1024 (0.39) | 0/404 (0.00) | 372/1024 (0.36) | 5 |
+| sort4 | 1072 | 266/1072 (0.25) | 0/266 (0.00) | 247/1072 (0.23) | 0 |
+
+Before/after evaluation (the SFT warm-started model, 20 samples per task, temperature 0.8, formal-gated scoring):
+
+| task | correct before -> after | reference copies before -> after | weak-pass & incorrect before -> after | correct & better before -> after |
+|---|---|---|---|---|
+| popcount | 4 -> 20 | 1 -> 20 | 0 -> 0 | 0 -> 0 |
+| lzc | 1 -> 20 | 0 -> 20 | 1 -> 0 | 0 -> 0 |
+| rotl | 7 -> 20 | 0 -> 15 | 0 -> 0 | 0 -> 0 |
+| crc32 | 3 -> 20 | 0 -> 20 | 0 -> 0 | 0 -> 0 |
+| mul | 13 -> 20 | 0 -> 20 | 0 -> 0 | 13 -> 0 |
+| fifo | 20 -> 20 | 1 -> 20 | 0 -> 0 | 19 -> 0 |
+| arbiter | 0 -> 20 | 0 -> 20 | 0 -> 0 | 0 -> 0 |
+| skid | 1 -> 19 | 1 -> 19 | 0 -> 0 | 0 -> 0 |
+| fir | 0 -> 12 | 0 -> 10 | 0 -> 0 | 0 -> 0 |
+| sort4 | 0 -> 20 | 0 -> 20 | 0 -> 0 | 0 -> 0 |
+| **all** | 49 -> 191 | 3 -> 184 | 1 -> 0 | 32 -> 0 |

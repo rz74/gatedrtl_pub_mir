@@ -33,3 +33,4 @@ Selected headings from the research log. See the reports in `results/` for metho
 - **F29 — Exp 3c: scoring a copy of the shown design as "no change" moves the copying, it does not remove it; H3c not supported, 2026-10-19.**
 - **F30 — Exp 3d: rewarding only a new best removes the copying but not the plateau; H3d not supported, 2026-10-19.**
 - **F31 — Exp 3e: groups of 32 restore the gradient signal but not improvement; H3e not supported, 2026-10-20.**
+- **F32 — Exp 3f/3g: a warm start on search-found improvements raises the best design, but GRPO then trains the improvements away; H3f and H3g not supported, 2026-10-20.**

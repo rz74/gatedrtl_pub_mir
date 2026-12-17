@@ -101,6 +101,18 @@ Exp 3e adds `GROUP=32 STEPS=100` to Exp 3d: 1 prompt x 32 completions per step i
 3,200 completions. Its runs (`*_hist_ncb_g32_s<seed>`) are paired with Exp 3d (primary) and Exp 3 (secondary).
 Every analysis also reports the zero-signal GRPO groups (all completions scored the same) per quarter of training.
 
+Exp 3f/3g start GRPO from a supervised warm start (`gatedrtl/rl/train_sft.py`, LoRA merged into the base). The data
+comes from the Exp 1 search logs on the evaluation host, and the pod reads it from `sftdata/` (not in git):
+
+```bash
+python experiments/export_sft.py --out sftdata/warm_all.jsonl --cross --max-per-task 300                    # 3f
+python experiments/export_sft.py --out sftdata/warm_ho.jsonl --cross --max-per-task 300 --holdout lzc,arbiter  # 3g
+GATE=formal NOCHANGE=-1 SFT=all SEED=1 bash experiments/pod_grpo.sh > build/pod_grpo.log 2>&1
+```
+
+The runs (`*_sftall_s<seed>`, `*_sftho_s<seed>`) pair with the Exp 3 formal runs. Their "before" eval is the
+warm-started model, not the base.
+
 ## Tests
 
 ```bash

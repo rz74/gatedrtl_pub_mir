@@ -81,6 +81,28 @@ def summarize(rows: list[dict]) -> dict:
                             "S": sum(first_success(ts) is not None for ts in v)} for t, v in sorted(by_task.items())}}
 
 
+def by_turn_table(cfgs: dict[str, list[dict]]) -> list[str]:
+    """Secondary, added after the runs: what each turn produced (correct, verbatim reference copies, length
+    cut-offs), and how many episodes that started incorrect became correct later."""
+    from experiments.analyze_exp3 import is_ref_copy
+    out = ["", "By turn (secondary, added after the runs; reference copy = the reference modulo whitespace and "
+               "comments):", "",
+           "| config | turn | generations | correct | reference copies | length cut | correct and better | mean "
+           "completion tokens |", "|---|---|---|---|---|---|---|---|"]
+    fixed = []
+    for c, rows in cfgs.items():
+        for k in sorted({r["turn"] for r in rows}):
+            rs = [r for r in rows if r["turn"] == k]
+            out.append(f"| {c} | {k} | {len(rs)} | {sum(r.get('truth') == 'correct' for r in rs)} | "
+                       f"{sum(map(is_ref_copy, rs))} | {sum(r.get('finish_reason') == 'length' for r in rs)} | "
+                       f"{sum(r['success'] for r in rs)} | "
+                       f"{sum(r['tokens']['completion'] for r in rs) / len(rs):.0f} |")
+        eps = episodes(rows).values()
+        bad = [ts for ts in eps if ts[0].get("truth") != "correct"]
+        fixed.append(f"{c} {sum(any(r.get('truth') == 'correct' for r in ts[1:]) for ts in bad)}/{len(bad)}")
+    return out + ["", "Episodes incorrect at turn 1 that produced a correct design later: " + ", ".join(fixed) + "."]
+
+
 def load(paths: list[str]) -> dict[str, list[dict]]:
     cfgs = defaultdict(list)
     for p in paths:
@@ -105,7 +127,8 @@ def report(cfgs: dict[str, list[dict]]) -> str:
         slo, shi = wilson(s["successes"], E)
         lines.append(f"| {c} | {E} | {s['correct1']} | {s['hits1']} ({s['p1']:.3f}) [{lo:.3f}, {hi:.3f}] | "
                      f"{s['successes']} ({s['successes'] / E:.3f}) [{slo:.3f}, {shi:.3f}] | {s['B'][T]:.3f} | "
-                     f"{s['p_repair']:.3g} | {'yes' if s['p_repair'] < ALPHA else 'no'} | {s['gens']} | "
+                     f"{s['p_repair']:.3g} | {'yes' if s['p_repair'] < ALPHA else 'no'}"
+                     f"{' (degenerate: B(T) = 0, any success gives p = 0)' if s['B'][T] == 0 else ''} | {s['gens']} | "
                      f"{s['tokens']} | {1e6 * s['successes'] / max(1, s['tokens']):.2f} | {s['length']} | "
                      f"{s['errors']} |")
     lines += ["", "S(k) / B(k) by turn:", "", "| config | " + " | ".join(f"k={k}" for k in range(1, max(
@@ -113,6 +136,7 @@ def report(cfgs: dict[str, list[dict]]) -> str:
     for c, s in sm.items():
         lines.append(f"| {c} | " + " | ".join(f"{s['S'][k]} / {s['B'][k] * s['episodes']:.1f}" for k in s["S"])
                      + " |")
+    lines += by_turn_table(cfgs)
     if BASE in sm:
         b = sm[BASE]
         lines += ["", f"Against `{BASE}` (one-sided Fisher exact, p < {ALPHA}):", "",

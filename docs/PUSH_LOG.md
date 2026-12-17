@@ -34,3 +34,5 @@ Selected headings from the research log. See the reports in `results/` for metho
 - **F30 — Exp 3d: rewarding only a new best removes the copying but not the plateau; H3d not supported, 2026-10-19.**
 - **F31 — Exp 3e: groups of 32 restore the gradient signal but not improvement; H3e not supported, 2026-10-20.**
 - **F32 — Exp 3f/3g: a warm start on search-found improvements raises the best design, but GRPO then trains the improvements away; H3f and H3g not supported, 2026-10-20.**
+- **F33 — Exp 4: thinking mode raises the rate of correct improvements; repair turns with the formal gate's feedback do not beat resampling, 2026-10-23.**
+- **F34 — Exp 3h: stronger testbenches cut RL's false passes from ~50% to 3–7%, but what still gets through is one hack that no simulation tier can see; H3h not supported, H3 replication mixed, 2026-10-23.**

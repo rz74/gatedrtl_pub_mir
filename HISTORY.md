@@ -22,3 +22,4 @@ Claude assisted with development and experimental workflows. Source files retain
 | 2026-10-20 | Define supervised warm starts and holdouts |
 | 2026-10-21 | Evaluate warm starts followed by GRPO |
 | 2026-10-23 | Specify verifier replication and repair experiments |
+| 2026-10-29 | Report replication, thinking and repair results |

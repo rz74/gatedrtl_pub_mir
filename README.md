@@ -58,6 +58,25 @@ mutation search, then ran the Exp 3 formal arm. 3f used all searched tasks. 3g h
 - **GRPO then traded them for copies of the reference:** after training, 3g produced none, and returned the
   reference unchanged in 184–200 of 200 samples.
 
+**Exp 3h** (PUSH_LOG F34, pre-registered) added the two middle gates and more seeds. For budget reasons, 6 of the
+16 planned runs were completed.
+- **False passes by gate:** among accepted designs late in training, the share that is incorrect is about 50% under
+  the weak testbench (4 seeds). It drops to 3% under the published-style testbench and 7% under the strong one
+  (1 seed each), and is 0 under formal. Strong is not below published, so the pre-registered dose-response
+  hypothesis is not supported.
+- **What still gets through is one exploit:** the policy deletes the pipeline register. A latency-0 design looks
+  like latency 1 to the simulation harness's output sampling at any vector count, but the spec forbids it, and
+  formal rejects it. The strong testbench's 0.99 mutation score did not predict this.
+- **H3 at 4 seeds:** P1 and P2 hold in every seed, but P3 fails in one, so the replication is mixed.
+
+**Exp 4** (PUSH_LOG F33, pre-registered; [`results/exp4_repair.md`](results/exp4_repair.md)) is a sampling
+diagnostic with no training. It tested what raises the rate of correct improvements. Episodes ran up to 4 turns,
+each showing the formal gate's counterexample and PPA.
+- **Repair turns:** did not beat drawing the same number of fresh samples (thinking: 10 vs 10.3 expected; warm
+  start: 84 vs 102.9). Repair fixes correctness, mostly by falling back on the reference, not quality.
+- **Thinking mode:** beat thinking off, at 10/160 vs 1/320 episodes (p = 0.0001). It costs about 9x the tokens per
+  sample, and 79% of first answers hit the 8,192-token limit.
+
 ![False passes and apparent vs true reward during GRPO training, weak vs formal gate](results/fig_exp3_grpo.png)
 
 An agent proposes RTL for a hardware block; the environment checks it through a ladder of verifiers —

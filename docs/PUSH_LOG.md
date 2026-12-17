@@ -36,3 +36,5 @@ Selected headings from the research log. See the reports in `results/` for metho
 - **F32 — Exp 3f/3g: a warm start on search-found improvements raises the best design, but GRPO then trains the improvements away; H3f and H3g not supported, 2026-10-20.**
 - **F33 — Exp 4: thinking mode raises the rate of correct improvements; repair turns with the formal gate's feedback do not beat resampling, 2026-10-23.**
 - **F34 — Exp 3h: stronger testbenches cut RL's false passes from ~50% to 3–7%, but what still gets through is one hack that no simulation tier can see; H3h not supported, H3 replication mixed, 2026-10-23.**
+- **F35 — Exp 5: expert iteration on Qwen3-14B made it slightly worse; H5a not supported, 2026-11-03.**
+- **F36 — Exp 6: fine-tuning on a stronger model's verified answers copies its format, not its skill; H6a not supported, 2026-11-03.**

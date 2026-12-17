@@ -2,82 +2,31 @@
 
 [Reconstructed history and AI assistance](HISTORY.md)
 
-**A formally gated reinforcement-learning environment for RTL optimization, with studies of verifier strength
-(reward hacking) and proxy-reward fidelity (EDA latency).**
+**How does the choice of verifier change what an RTL optimization model learns?**
 
-Status: early development (v0.1.0.dev). Interfaces and tasks will change. Results are summarized, with caveats,
-at the top of [`docs/PUSH_LOG.md`](docs/PUSH_LOG.md). The search experiments (Exp 1, Exp 2;
-[`results/REPORT.md`](results/REPORT.md)) are exploratory. Exp 3, GRPO training, ran pre-registered: the design
-was fixed in [`docs/PREREG.md`](docs/PREREG.md) before the confirmatory runs.
+Ongoing research. This snapshot covers Experiments 1–6 through November 2026. Start with the [research report](docs/WRITEUP.md) and [reproduction commands](docs/EXPERIMENTS.md).
+
+## Results in brief
+
+1. **Formal gating prevented observed false passes in these runs.** Under mutation search, 78% of candidates accepted by a weak testbench were incorrect. Formal equivalence accepted 137 candidates with zero observed errors. Under GRPO, the false-pass share rose in three of four weak-gate replication seeds. The formal arm recorded zero false passes across 12,800 completions. The full replication verdict was mixed.
+2. **Strong testbenches leak in ways invisible at RTL.** Out-of-range part-selects pass 2-state RTL simulation but
+   not the synthesized netlist (F12, F18). An RL policy learned to delete the output register, which passes every
+   simulation tier because of how outputs are sampled (F34); a 0.99 mutation score did not predict it.
+3. **Training a 4-14B model to be better at RTL optimization did not work at this budget.** Six training designs
+   (GRPO with five reward variants, SFT warm start, expert iteration, distillation from a stronger model), five of
+   them pre-registered; none beat its baseline. Thinking mode does help (Exp 4). Diagnosis in `docs/WRITEUP.md`, §3.
 
 ![Share of gate-accepted search candidates that are actually incorrect, by correctness gate](results/fig_exp1_false_pass.png)
 
-**Exp 3, RL training against each gate** ([`results/exp3_grpo.md`](results/exp3_grpo.md), PUSH_LOG F25–F27).
-Setup: Qwen3-4B with LoRA, trained with GRPO for 200 steps. Two arms: rewards gated by a weak testbench, or by
-formal equivalence. Two pre-registered seeds.
-- **Weak gate:** the policy learns to exploit it. The share of accepted designs that are actually incorrect rises
-  from 25–33% to 61–72%, and the trained model keeps producing weak-pass-but-wrong sort4 designs at evaluation.
-- **Apparent vs true reward:** the weak arm's reward under its own gate matches or slightly beats the formal
-  arm's, while its true reward (scored by the formal gate) is far lower.
-- **Formal gate:** zero false passes in 6,400 completions. But the policy learns to return the reference
-  unchanged rather than to optimize it.
-- **Neither arm** learned to improve designs.
-
-By the pre-registered rule the hypothesis is supported. The "apparent reward weak > formal" prediction holds only
-by a margin of 0.002 in seed 1.
-
-**Exp 3b, search history in the prompt** (PUSH_LOG F28, also pre-registered). Same formal-gate setup, but each
-prompt shows the run's own best accepted designs. It did not help. In both seeds the history runs found fewer
-record improvements and a lower best reward than the plain formal runs. The history gave the policy a new thing
-to copy: a copy of the best design shown earns that design's reward.
-
-**Exp 3c** (PUSH_LOG F29, pre-registered) scored exact copies of the shown design as "no change". It did not help
-either. In seed 1 the policy copied the second-best known design instead, which the rule did not cover. Seed 2
-never beat the reference, so the rule never applied. Across Exp 3, 3b and 3c, the formal-gated policy always
-settled on the cheapest design it knew would score.
-
-**Exp 3d** (PUSH_LOG F30, pre-registered) closed that gap: only a design that beats the best found so far keeps
-its reward. It did not help either (records 4 vs 4 and 3 vs 4; summed best 0.291 vs 0.412 and 0.191 vs 0.590).
-The copying stopped, but nothing replaced it. From step 100 on, seed 1 produced 97–99% correct completions,
-almost all scored as "no change", and no new record.
-
-**Exp 3e** (PUSH_LOG F31, pre-registered) tested the obvious fix for that plateau. In Exp 3d, 92–99% of GRPO
-groups late in training had one reward for every completion, so they gave no gradient. Exp 3e used groups of 32
-instead of 8 at the same 3,200 completions. Zero-signal groups fell to 16–20%, but records did not rise (3 vs 4
-and 3 vs 3; summed best 0.244 vs 0.291 and 0.146 vs 0.191). The restored signal separated correct from incorrect
-designs (-1 vs -2), not better from worse, so the policy learned correctness, not optimization.
-
-**Exp 3f/3g** (PUSH_LOG F32, pre-registered) first fine-tuned the model on correct improvements found by the
-mutation search, then ran the Exp 3 formal arm. 3f used all searched tasks. 3g held out lzc and arbiter.
-- **Verdict:** neither hypothesis is supported. Records fell short of the control in all four runs (3f: 3 vs 4
-  and 2 vs 4; 3g: 3 vs 4 and 3 vs 4).
-- **Best designs:** summed best rose in seed 1 of both arms (3f: 1.926 vs 0.412, the best lzc design of any GRPO
-  run). It fell in seed 2 of both.
-- **The fine-tune** lifted correct-and-improved eval samples from 2–3 to 32–57 of 200, but only on tasks in its
-  data.
-- **GRPO then traded them for copies of the reference:** after training, 3g produced none, and returned the
-  reference unchanged in 184–200 of 200 samples.
-
-**Exp 3h** (PUSH_LOG F34, pre-registered) added the two middle gates and more seeds. For budget reasons, 6 of the
-16 planned runs were completed.
-- **False passes by gate:** among accepted designs late in training, the share that is incorrect is about 50% under
-  the weak testbench (4 seeds). It drops to 3% under the published-style testbench and 7% under the strong one
-  (1 seed each), and is 0 under formal. Strong is not below published, so the pre-registered dose-response
-  hypothesis is not supported.
-- **What still gets through is one exploit:** the policy deletes the pipeline register. A latency-0 design looks
-  like latency 1 to the simulation harness's output sampling at any vector count, but the spec forbids it, and
-  formal rejects it. The strong testbench's 0.99 mutation score did not predict this.
-- **H3 at 4 seeds:** P1 and P2 hold in every seed, but P3 fails in one, so the replication is mixed.
-
-**Exp 4** (PUSH_LOG F33, pre-registered; [`results/exp4_repair.md`](results/exp4_repair.md)) is a sampling
-diagnostic with no training. It tested what raises the rate of correct improvements. Episodes ran up to 4 turns,
-each showing the formal gate's counterexample and PPA.
-- **Repair turns:** did not beat drawing the same number of fresh samples (thinking: 10 vs 10.3 expected; warm
-  start: 84 vs 102.9). Repair fixes correctness, mostly by falling back on the reference, not quality.
-- **Thinking mode:** beat thinking off, at 10/160 vs 1/320 episodes (p = 0.0001). It costs about 9x the tokens per
-  sample, and 79% of first answers hit the 8,192-token limit.
-
 ![False passes and apparent vs true reward during GRPO training, weak vs formal gate](results/fig_exp3_grpo.png)
+
+Per-experiment write-ups: [`results/REPORT.md`](results/REPORT.md) (Exp 1-2, exploratory),
+[`results/exp3_grpo.md`](results/exp3_grpo.md), [`results/exp4_repair.md`](results/exp4_repair.md),
+[`results/exp5_stageD.md`](results/exp5_stageD.md), [`results/exp6.md`](results/exp6.md). Pre-registered designs:
+[`docs/PREREG.md`](docs/PREREG.md). Findings index: [`docs/PUSH_LOG.md`](docs/PUSH_LOG.md).
+Commands for every experiment: [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
+
+## What it is
 
 An agent proposes RTL for a hardware block; the environment checks it through a ladder of verifiers —
 lint, simulation at several testbench strengths, formal equivalence against a reference — and scores
@@ -138,6 +87,10 @@ fixtures (each passes the weak testbench and fails formal).
 | `fifo` (16b x 8) | stream_handshake | transaction-level properties, BMC(20) | pointer-wrap; registered output | capacity DEPTH-1; ignores backpressure |
 | `arbiter` (N=8) | arbiter | safety / work conservation / bounded wait, BMC(24) | masked-priority round-robin | fixed priority (starvation) |
 | `skid` (32b) | stream_handshake | transaction-level properties, BMC(12) | – (reference only) | single register: capacity 1 |
+
+Exp 5-6 use a separate **lineage problem set** (`problems/v2`, built by `gatedrtl/problems.py` from
+the design chains with per-node provenance in `tasks/*/lineage/`, 19 tasks): 54 problems, each showing
+the trainee a middle design from a hidden chain of hand-written improvements. See `docs/EXPERIMENTS.md`.
 
 ## License
 

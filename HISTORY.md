@@ -14,3 +14,4 @@ Claude assisted with development and experimental workflows. Source files retain
 | 2026-10-18 | Specify the search-history ablation |
 | 2026-10-19 | Report the search-history ablation |
 | 2026-10-19 | Define the shown-design copy penalty |
+| 2026-10-19 | Evaluate the shown-design copy penalty |

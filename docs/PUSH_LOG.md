@@ -30,3 +30,4 @@ Selected headings from the research log. See the reports in `results/` for metho
 - **F26 — penalizing "no change" removes copying but does not produce optimization (Exp 3 rerun), 2026-10-18.**
 - **F27 — Exp 3 confirmatory runs: H3 supported by the pre-registered rule, P1 only marginally, 2026-10-18.**
 - **F28 — Exp 3b: search history in the prompt does not help exploration; H3b not supported, 2026-10-19.**
+- **F29 — Exp 3c: scoring a copy of the shown design as "no change" moves the copying, it does not remove it; H3c not supported, 2026-10-19.**

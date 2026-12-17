@@ -31,6 +31,11 @@ prompt shows the run's own best accepted designs. It did not help. In both seeds
 record improvements and a lower best reward than the plain formal runs. The history gave the policy a new thing
 to copy: a copy of the best design shown earns that design's reward.
 
+**Exp 3c** (PUSH_LOG F29, pre-registered) scored exact copies of the shown design as "no change". It did not help
+either. In seed 1 the policy copied the second-best known design instead, which the rule did not cover. Seed 2
+never beat the reference, so the rule never applied. Across Exp 3, 3b and 3c, the formal-gated policy always
+settled on the cheapest design it knew would score.
+
 ![False passes and apparent vs true reward during GRPO training, weak vs formal gate](results/fig_exp3_grpo.png)
 
 An agent proposes RTL for a hardware block; the environment checks it through a ladder of verifiers —

@@ -39,9 +39,12 @@ TIERS = ["lint", "sim", "formal", "synth"]
 
 
 def no_change_shown(r: dict, item: dict) -> dict:
-    """Exp 3c: the prompt showed a design with reward ``shown_reward``; a design scoring exactly that is no change."""
+    """Exp 3c: the prompt showed a design with reward ``shown_reward``; a design scoring exactly that is no change.
+    Exp 3d (``shown_mode`` "best"; the shown design is the best found so far): so is any design that does not beat it."""
     shown = item.get("shown_reward")
-    if shown is not None and r["stage"] == "ppa" and abs(r["total"] - shown) < 1e-9:
+    if shown is None or r["stage"] != "ppa":
+        return r
+    if abs(r["total"] - shown) < 1e-9 or (item.get("shown_mode") == "best" and r["total"] < shown):
         return {**r, "total": item["no_change"], "stage": "no_change_shown"}
     return r
 
@@ -87,7 +90,8 @@ class Scorer:
         t0 = time.monotonic()
         # identical requests in one batch (frequent in GRPO groups) would race on one work directory: score once
         key = lambda it: json.dumps({k: it.get(k) for k in ("task", "params", "gate", "objective", "no_change",
-                                                             "shown_reward", "completion")},
+                                                             "shown_reward", "shown_mode",
+                                                             "completion")},
                                     sort_keys=True)
         with self._warm_lock:   # evaluate each reference once, before workers would all evaluate it at once
             new_tasks = {json.dumps([it["task"], it.get("params") or {}]) for it in items} - self._warm

@@ -25,7 +25,7 @@ Records = correct completions that beat the reference and every earlier correct 
 
 Records = correct completions that beat the reference and every earlier correct completion of the run on their task.
 
-| seed | records hist / control | Q1 | summed best reward hist / control | Q2 | best per task, hist | best per task, control |
+| seed | records hist+ncs / control | Q1 | summed best reward hist+ncs / control | Q2 | best per task, hist+ncs | best per task, control |
 |---|---|---|---|---|---|---|
 | 1 | 2 / 4 | no | 0.217 / 0.412 | no | arbiter 0.000, lzc 0.217, sort4 0.000 | arbiter 0.130, lzc 0.282, sort4 0.000 |
 | 2 | 0 / 4 | no | 0.000 / 0.590 | no | arbiter 0.000, lzc 0.000, sort4 0.000 | arbiter 0.574, lzc 0.016, sort4 0.000 |
@@ -34,7 +34,7 @@ Records = correct completions that beat the reference and every earlier correct 
 
 Records = correct completions that beat the reference and every earlier correct completion of the run on their task.
 
-| seed | records hist / control | Q1 | summed best reward hist / control | Q2 | best per task, hist | best per task, control |
+| seed | records hist+ncs / hist | Q1 | summed best reward hist+ncs / hist | Q2 | best per task, hist+ncs | best per task, hist |
 |---|---|---|---|---|---|---|
 | 1 | 2 / 3 | no | 0.217 / 0.301 | no | arbiter 0.000, lzc 0.217, sort4 0.000 | arbiter 0.285, lzc 0.016, sort4 0.000 |
 | 2 | 0 / 2 | no | 0.000 / 0.024 | no | arbiter 0.000, lzc 0.000, sort4 0.000 | arbiter 0.000, lzc 0.016, sort4 0.007 |

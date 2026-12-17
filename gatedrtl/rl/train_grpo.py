@@ -33,16 +33,16 @@ from gatedrtl.task import load_task  # noqa: E402
 
 
 def make_reward_fn(url: str, run_id: str, no_change: float | None = None, archive: Archive | None = None,
-                   no_change_shown: bool = False):
+                   no_change_shown: str | None = None):
     step = {"n": 0}
 
     def gatedrtl_reward(prompts, completions, task, gate, objective, **kw):
         texts = [c[-1]["content"] if isinstance(c, list) else c for c in completions]
         items = [{"task": t, "gate": g, "objective": o, "completion": x, "no_change": no_change}
                  for t, g, o, x in zip(task, gate, objective, texts)]
-        if no_change_shown:   # Exp 3c: reproducing the shown design's reward counts as no change
+        if no_change_shown:   # Exp 3c ("exact") / 3d ("best"): not beating the shown design counts as no change
             for it, i in zip(items, kw["idx"]):
-                it["shown_reward"] = archive.shown.get(i)
+                it["shown_reward"], it["shown_mode"] = archive.shown.get(i), no_change_shown
         body = json.dumps({"items": items, "meta": {"run": run_id, "call": step["n"]}}).encode()
         req = urllib.request.Request(url.rstrip("/") + "/score", data=body,
                                      headers={"Content-Type": "application/json"})
@@ -110,9 +110,9 @@ def main(argv=None):
                     help="reward for a correct design with the reference's exact PPA (default: 0, its PPA score)")
     ap.add_argument("--history", action="store_true",
                     help="Exp 3b: prompts show the run's best gate-accepted designs so far (gatedrtl.rl.archive)")
-    ap.add_argument("--no-change-shown", action="store_true",
-                    help="Exp 3c: with --history, a correct design scoring exactly the shown design's reward gets "
-                         "the no-change reward")
+    ap.add_argument("--no-change-shown", nargs="?", const="exact", choices=["exact", "best"],
+                    help="with --history: a correct design scoring exactly the shown design's reward (Exp 3c, "
+                         "'exact') or not beating it (Exp 3d, 'best') gets the no-change reward")
     ap.add_argument("--cpu", action="store_true")
     a = ap.parse_args(argv)
     if a.no_change_shown and not (a.history and a.no_change_reward is not None):

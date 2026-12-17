@@ -210,8 +210,12 @@ def main():
         lines += exp3b_table(arms)
     if any("_hist_ncs_s" in run for run in arms):
         t = "Exp 3c (pre-registered): history, copying the shown design scored as no change,"
-        lines += exp3b_table(arms, "_hist_ncs", "", t + " vs no history")
-        lines += exp3b_table(arms, "_hist_ncs", "_hist", t + " vs history (secondary)")
+        lines += exp3b_table(arms, "_hist_ncs", "", t + " vs no history", "hist+ncs / control")
+        lines += exp3b_table(arms, "_hist_ncs", "_hist", t + " vs history (secondary)", "hist+ncs / hist")
+    if any("_hist_ncb_s" in run for run in arms):
+        t = "Exp 3d (pre-registered): history, not beating the best design found so far scored as no change,"
+        lines += exp3b_table(arms, "_hist_ncb", "", t + " vs no history", "hist+ncb / control")
+        lines += exp3b_table(arms, "_hist_ncb", "_hist", t + " vs history (secondary)", "hist+ncb / hist")
     for r in a.roots:
         lines += arm(Path(r))[1]
     text = "\n".join(lines)

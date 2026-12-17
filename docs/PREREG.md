@@ -158,6 +158,30 @@ The no-change reward of Exp 3 applied only to the reference's PPA, not to the sh
   the copy payoff helps", not a specific mechanism.
 - **Analysis:** `exp3b_table` with `treat="_hist_ncs"` in `experiments/analyze_exp3.py`, written before any run.
 
+### Exp 3d design (fixed 2026-10-19, before any run): reward only a new best
+
+H3d. Under the formal gate with search history, scoring every design that does not beat the best design found so
+far as "no change" makes the policy find more and better correct improvements than one-shot prompts. Motivation:
+in Exp 3c (PUSH_LOG F29) H3c was not supported. The exact-match rule was sidestepped by converging on the
+second-best known design, which still earned its positive reward.
+
+- **Treatment arm:** Exp 3b's treatment plus `--no-change-shown best`. When the prompt shows an archived design with
+  reward r > 0 (always the best so far on its task), a gate-accepted completion scored on PPA with reward <= r gets
+  the no-change reward -1 and stage `no_change_shown`. Only a completion with reward > r keeps its reward. When
+  the reference is shown, the rule is the Exp 3 no-change rule. The trainer never sees ground truth. `pod_grpo.sh`
+  with `GATE=formal NOCHANGE=-1 HISTORY=1 NCBEST=1` at the commit that adds this section. Seeds 1 and 2.
+- **Control arm (primary):** the Exp 3 formal confirmatory runs (`grpo_qwen3_4b_formal_nc1_s1`, `_s2`).
+  **Secondary comparison:** the Exp 3b runs (`..._formal_nc1_hist_s1`, `_s2`).
+- **Measures, predictions and decision rule:** identical to Exp 3b/3c (Q1 more records, Q2 higher summed best, per
+  seed vs the primary control). *Supported* if both hold in both seeds, *not supported* if either fails in both
+  seeds, *mixed* otherwise. With n=2, no p-value is claimed.
+- **Secondary** (reported, no decision): as in Exp 3c.
+- **Known before freezing:** the control, Exp 3b and Exp 3c results (F27–F29). In Exp 3c seed 2, nothing beat the
+  reference in 200 steps, so the history and the rule were never active. The same can happen here, and such a seed
+  counts as a failure of Q1/Q2 like any other.
+- **Confounds:** as in Exp 3c. The GPU is chosen by availability under the budget, and the type is reported.
+- **Analysis:** `exp3b_table` with `treat="_hist_ncb"` in `experiments/analyze_exp3.py`, written before any run.
+
 ## Reporting rules
 
 - All tasks are reported, including those where hypotheses fail.
@@ -186,3 +210,6 @@ The no-change reward of Exp 3 applied only to the reference's PPA, not to the sh
   any history run. The control's Exp 3b values were computed when the design was written and are listed there.
 - 2026-10-19: Exp 3c design appended (above), after the Exp 3b results (H3b not supported, F28) and before any
   Exp 3c run. The treatment rule was chosen from the F28 diagnosis.
+- 2026-10-19: Exp 3d design appended (above), after the Exp 3c results (H3c not supported, F29) and before any
+  Exp 3d run. In the same commit the Exp 3c tables' column labels were fixed ("hist+ncs" for the treatment). The
+  label edit had been meant for the design commit but did not apply. Values and decisions are unchanged.

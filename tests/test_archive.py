@@ -58,3 +58,13 @@ def test_no_change_shown_only_rescores_exact_matches_of_the_shown_reward():
     assert no_change_shown({"total": 0.1, "stage": "ppa"}, item)["total"] == 0.1        # worse, still scored
     assert no_change_shown({"total": -2.0, "stage": "gate"}, item)["stage"] == "gate"
     assert no_change_shown({"total": 0.25, "stage": "ppa"}, {"no_change": -1.0})["total"] == 0.25  # reference shown
+
+
+def test_no_change_best_rescores_everything_that_does_not_beat_the_shown_best():
+    from gatedrtl.rl.reward_server import no_change_shown
+    item = {"no_change": -1.0, "shown_reward": 0.25, "shown_mode": "best"}
+    assert no_change_shown({"total": 0.25, "stage": "ppa"}, item)["stage"] == "no_change_shown"
+    assert no_change_shown({"total": 0.2, "stage": "ppa"}, item) == {"total": -1.0, "stage": "no_change_shown"}
+    assert no_change_shown({"total": -0.4, "stage": "ppa"}, item)["total"] == -1.0
+    assert no_change_shown({"total": 0.3, "stage": "ppa"}, item)["total"] == 0.3        # a new best
+    assert no_change_shown({"total": -2.0, "stage": "gate"}, item)["total"] == -2.0

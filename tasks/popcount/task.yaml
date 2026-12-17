@@ -1,0 +1,22 @@
+# GatedRTL task definition: population count
+name: popcount
+kind: stream_comb          # fully pipelined function, II=1: out(t+L) = f(in(t))
+top: popcount
+spec: spec.md
+reference: ref/popcount.sv
+golden: golden.py:popcount
+params:
+  W: 64
+ports:
+  clk:   {dir: in,  width: 1, role: clock}
+  in_data:  {dir: in,  width: W}
+  out_count: {dir: out, width: "clog2(W+1)"}
+latency:
+  reference: 1
+  allowed: [1, 2, 3, 4]    # candidate declares nothing; env checks each allowed L in this order
+clock_period_ns: 1.0       # Nangate45 target used for proxy STA and ORFS SDC
+formal:
+  method: [window_bmc, latency_miter]   # sequential portfolio
+  depth: 8                 # k-induction depth for latency_miter
+  timeout_s: 300
+objectives: objectives.yaml

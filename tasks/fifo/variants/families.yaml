@@ -1,0 +1,6 @@
+ptrwrap:
+  file: ptrwrap.sv
+  grid: {}
+outreg:
+  file: outreg.sv
+  grid: {}

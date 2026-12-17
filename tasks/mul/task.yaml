@@ -1,0 +1,23 @@
+# GatedRTL task definition: pipelined unsigned multiplier
+name: mul
+kind: stream_comb
+top: mul
+spec: spec.md
+reference: ref/mul.sv
+golden: golden.py:mul
+params:
+  W: 10
+ports:
+  clk: {dir: in,  width: 1, role: clock}
+  a:   {dir: in,  width: W}
+  b:   {dir: in,  width: W}
+  p:   {dir: out, width: "2*W"}
+latency:
+  reference: 1
+  allowed: [1, 2, 3, 4]
+clock_period_ns: 0.8
+formal:
+  method: [window_bmc, latency_miter]
+  depth: 8
+  timeout_s: 300
+objectives: objectives.yaml

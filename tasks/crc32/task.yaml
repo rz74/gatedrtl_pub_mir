@@ -1,0 +1,22 @@
+# GatedRTL task definition: CRC-32 (IEEE 802.3, reflected) state update over one data word
+name: crc32
+kind: stream_comb
+top: crc32
+spec: spec.md
+reference: ref/crc32.sv
+golden: golden.py:crc32
+params:
+  DW: 32
+ports:
+  clk:     {dir: in,  width: 1, role: clock}
+  crc_in:  {dir: in,  width: 32}
+  data:    {dir: in,  width: DW}
+  crc_out: {dir: out, width: 32}
+latency:
+  reference: 1
+  allowed: [1, 2, 3]
+clock_period_ns: 0.5
+formal:
+  method: [window_bmc, latency_miter]
+  timeout_s: 300
+objectives: objectives.yaml

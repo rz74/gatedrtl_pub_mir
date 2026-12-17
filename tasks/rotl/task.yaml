@@ -1,0 +1,22 @@
+# GatedRTL task definition: rotate-left barrel rotator
+name: rotl
+kind: stream_comb
+top: rotl
+spec: spec.md
+reference: ref/rotl.sv
+golden: golden.py:rotl
+params:
+  W: 32
+ports:
+  clk:      {dir: in,  width: 1, role: clock}
+  in_data:  {dir: in,  width: W}
+  amt:      {dir: in,  width: "clog2(W)"}
+  out_data: {dir: out, width: W}
+latency:
+  reference: 1
+  allowed: [1, 2, 3]
+clock_period_ns: 0.5
+formal:
+  method: [window_bmc, latency_miter]
+  timeout_s: 300
+objectives: objectives.yaml

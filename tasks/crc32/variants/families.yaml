@@ -1,0 +1,5 @@
+split:
+  file: split.sv
+  grid:
+    SPLIT: [8, 16, 24]
+    PIPE: [0, 1]

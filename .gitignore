@@ -1,0 +1,9 @@
+build/
+results/raw/
+__pycache__/
+.pytest_cache/
+*.pyc
+sim_build/
+*.vcd
+*.fst
+results.xml

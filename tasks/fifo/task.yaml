@@ -1,0 +1,31 @@
+# GatedRTL task definition: synchronous valid/ready FIFO
+name: fifo
+kind: stream_handshake
+top: fifo
+spec: spec.md
+reference: ref/fifo.sv
+golden: null                 # behavior is defined by transaction-level properties (no data transform)
+params:
+  DW: 16
+  DEPTH: 8
+ports:
+  clk:       {dir: in,  width: 1, role: clock}
+  rst:       {dir: in,  width: 1, role: reset}
+  in_valid:  {dir: in,  width: 1}
+  in_ready:  {dir: out, width: 1}
+  in_data:   {dir: in,  width: DW}
+  out_valid: {dir: out, width: 1}
+  out_ready: {dir: in,  width: 1}
+  out_data:  {dir: out, width: DW}
+handshake:
+  capacity: DEPTH            # in_ready must be high whenever occupancy < capacity
+  max_latency: 2             # an item must be presented on the output within this many cycles of entering
+latency:
+  reference: 1
+  allowed: [1, 2]
+clock_period_ns: 0.6
+formal:
+  method: handshake_props
+  bmc_depth: 20             # 2*DEPTH + 4: covers fill, full-throughput, drain and refill
+  timeout_s: 300
+objectives: objectives.yaml

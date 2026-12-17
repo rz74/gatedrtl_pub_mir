@@ -1,0 +1,4 @@
+log_stages:
+  file: log_stages.sv
+  grid:
+    REG_MASK: [0, 1, 2, 4, 8, 5, 10, 15]

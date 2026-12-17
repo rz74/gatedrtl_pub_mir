@@ -1,0 +1,97 @@
+"""Hierarchical (lexicographic) reward: correctness gate first, PPA objective second.
+
+The gate is configurable so experiments can compare verifier strengths:
+  gate = "sim_weak" | "sim_published" | "sim_strong" | "formal" | "none"
+Rewards on the failure ladder are fixed constants strictly below any reward a gated-correct candidate can earn
+(PPA rewards are clipped to [-PPA_CLIP, PPA_CLIP] and offset so the worst passing reward is > every fail reward).
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import yaml
+
+from .task import Task
+
+R_POLICY = -4.0     # forbidden construct or interface change
+R_LINT = -3.0       # does not elaborate / lint error
+R_GATE = -2.0       # fails the correctness gate (sim tier or formal)
+R_UNKNOWN = -1.5    # formal could not decide within budget (never rewarded as correct)
+R_PPA_FAIL = -1.25  # correct but synthesis / PD failed
+PPA_CLIP = 1.0      # passing reward lies in [-1, 1]
+
+
+def derived(m: dict) -> dict:
+    m = dict(m)
+    if m.get("wns_ns") is not None and m.get("clock_period_ns") is not None:
+        m["period_eff_ns"] = m["clock_period_ns"] - m["wns_ns"]
+        if m.get("area_um2") is not None:
+            m["adp"] = m["area_um2"] * m["period_eff_ns"]
+    return m
+
+
+@dataclass
+class Objective:
+    name: str
+    kind: str
+    metric: str
+    constraint: dict | None = None
+
+    @classmethod
+    def load(cls, task: Task, name: str | None = None) -> "Objective":
+        data = yaml.safe_load((task.root / task.raw.get("objectives", "objectives.yaml")).read_text())
+        name = name or data["default"]
+        p = data["profiles"][name]
+        return cls(name=name, kind=p["kind"], metric=p["metric"], constraint=p.get("constraint"))
+
+    def score(self, cand: dict, ref: dict) -> tuple[float, dict]:
+        c, r = derived(cand), derived(ref)
+        ratio = math.log(r[self.metric] / c[self.metric])
+        comp = {"log_ratio": ratio}
+        if self.kind == "constrained":
+            v = c[self.constraint["metric"]]
+            lo = self.constraint.get("min")
+            if lo is not None and v < lo:
+                # violation: penalty grows with the violation relative to the clock period; still above R_PPA_FAIL
+                viol = (lo - v) / max(c.get("clock_period_ns", 1.0), 1e-9)
+                comp["violation"] = viol
+                return max(-PPA_CLIP, -0.5 - viol), comp
+        return max(-PPA_CLIP, min(PPA_CLIP, ratio)), comp
+
+
+def gate_passed(rec: dict, gate: str) -> tuple[bool | None, str]:
+    """True/False for decided gates; None for formal UNKNOWN."""
+    t = rec["tiers"]
+    if gate == "none":
+        return True, "no gate"
+    if gate.startswith("sim_"):
+        tier = gate[4:]
+        s = t.get("sim", {}).get("tiers", {}).get(tier)
+        return bool(s and s.get("pass")), f"sim[{tier}]"
+    if gate == "formal":
+        st = t.get("formal", {}).get("status")
+        if st == "UNKNOWN":
+            return None, "formal UNKNOWN"
+        return st == "PROVEN", f"formal {st}"
+    raise ValueError(gate)
+
+
+def compute(rec: dict, ref_metrics: dict, gate: str, objective: Objective, ppa_source: str = "synth") -> dict:
+    t = rec["tiers"]
+    lint = t.get("lint", {})
+    if lint.get("status") == "POLICY_VIOLATION" or lint.get("status") == "INTERFACE_MISMATCH":
+        return {"total": R_POLICY, "stage": "policy"}
+    if not lint.get("ok"):
+        return {"total": R_LINT, "stage": "lint"}
+    ok, why = gate_passed(rec, gate)
+    if ok is None:
+        return {"total": R_UNKNOWN, "stage": "gate", "why": why}
+    if not ok:
+        return {"total": R_GATE, "stage": "gate", "why": why}
+    ppa = t.get(ppa_source, {})
+    if not ppa.get("ok"):
+        return {"total": R_PPA_FAIL, "stage": "ppa", "why": ppa.get("status")}
+    s, comp = objective.score(ppa["metrics"], ref_metrics)
+    return {"total": s, "stage": "ppa", "objective": objective.name, "components": comp}

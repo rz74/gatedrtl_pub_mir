@@ -1,0 +1,15 @@
+services:
+  flow:
+    image: gatedrtl/flow:dev
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    volumes:
+      - ..:/work
+    working_dir: /work
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      - HOME=/tmp
+      - GATEDRTL_CACHE=/work/build/cache
+    mem_limit: 10g
+    memswap_limit: 10g

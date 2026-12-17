@@ -1,0 +1,18 @@
+# Objective profiles. Metrics come from the PPA source chosen by the environment (synth proxy or pd).
+# kind: ratio  -> reward = log(ref / cand) of `metric` (positive = better than reference)
+# kind: constrained -> ratio reward on `metric` if constraint holds, else a penalty proportional to violation
+default: area_at_timing
+profiles:
+  area:
+    kind: ratio
+    metric: area_um2
+  delay:
+    kind: ratio
+    metric: period_eff_ns        # clock_period - wns: the period at which the design would just close
+  adp:
+    kind: ratio
+    metric: adp                  # area_um2 * period_eff_ns
+  area_at_timing:
+    kind: constrained
+    metric: area_um2
+    constraint: {metric: wns_ns, min: 0.0}

@@ -1,0 +1,12 @@
+# Legitimate architecture families for the parameter-sweep optimizer. Each grid point is one candidate.
+# `require` filters grid points with Python expressions over task params and knobs.
+tree_pipe:
+  file: tree_pipe.sv
+  grid:
+    REG_EVERY: [0, 1, 2, 3, 4, 5]     # REG_EVERY=1 gives latency 6 (> allowed 4): expected to be rejected
+chunk_lut:
+  file: chunk_lut.sv
+  grid:
+    CHUNK: [2, 4, 8, 16]
+    PIPE: [0, 1]
+  require: ["W % CHUNK == 0"]

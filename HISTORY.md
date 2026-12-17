@@ -1,0 +1,9 @@
+# Research milestones
+
+This release reconstructs selected stages of the research from a separate development repository. Dates below refer to the original work in UTC. Git timestamps in this repository record the reconstruction. This history preserves the sequence of recorded designs and reports but cannot independently establish preregistration dates.
+
+Claude assisted with development and experimental workflows. Source files retain individual design credits. Local infrastructure notes, session links and operational logs have been omitted. Raw trajectories and trained weights are outside this release.
+
+| Original date | Milestone |
+| --- | --- |
+| 2026-10-14 | Build the RTL verifier, PPA evaluation flow and initial tasks |

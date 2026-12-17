@@ -1,0 +1,6 @@
+split:
+  file: split.sv
+  grid:
+    S: [3, 5, 7]
+    PIPE: [0, 1]
+    IN_REG: [0, 1]

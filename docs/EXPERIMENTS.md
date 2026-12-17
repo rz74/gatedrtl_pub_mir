@@ -97,6 +97,10 @@ reward gets the no-change reward. Its runs (`*_hist_ncs_s<seed>`) are paired wit
 Exp 3d uses `NCBEST=1` instead (`--no-change-shown best`): every completion whose reward does not beat the shown
 best gets the no-change reward. Its runs (`*_hist_ncb_s<seed>`) are paired in the same way.
 
+Exp 3e adds `GROUP=32 STEPS=100` to Exp 3d: 1 prompt x 32 completions per step instead of 2 x 8, at the same
+3,200 completions. Its runs (`*_hist_ncb_g32_s<seed>`) are paired with Exp 3d (primary) and Exp 3 (secondary).
+Every analysis also reports the zero-signal GRPO groups (all completions scored the same) per quarter of training.
+
 ## Tests
 
 ```bash

@@ -182,6 +182,40 @@ second-best known design, which still earned its positive reward.
 - **Confounds:** as in Exp 3c. The GPU is chosen by availability under the budget, and the type is reported.
 - **Analysis:** `exp3b_table` with `treat="_hist_ncb"` in `experiments/analyze_exp3.py`, written before any run.
 
+### Exp 3e design (fixed 2026-10-20, before any run): larger GRPO groups at the same budget
+
+H3e. Under the Exp 3d reward, GRPO groups of 32 completions per prompt find more and better correct improvements
+than groups of 8, at the same number of scored completions. Motivation: in Exp 3d (PUSH_LOG F30), H3d was not
+supported. A post hoc count from the logged trajectories showed that 92% (s1) and 99% (s2) of the groups of 8 in
+the last quarter had a single reward for every completion. Such a group has zero advantage and gives no gradient.
+Correct improvements were about 1 in 400 completions, so a group of 8 rarely contains one. A group of 32 contains
+one 4 times as often.
+
+- **Treatment arm:** Exp 3d's arm with `GROUP=32 STEPS=100`. Each step uses 1 prompt x 32 completions (micro-batch
+  2 x 16 accumulation), 100 steps, so 3,200 scored completions as in all Exp 3 runs. Same LR (2e-5), LoRA, reward,
+  history and decoding. `pod_grpo.sh` with `GATE=formal NOCHANGE=-1 HISTORY=1 NCBEST=1 GROUP=32 STEPS=100` at the
+  commit that adds this section. Seeds 1 and 2. Run names `grpo_qwen3_4b_formal_nc1_hist_ncb_g32_s<seed>`.
+- **Control arm (primary):** the Exp 3d runs (`grpo_qwen3_4b_formal_nc1_hist_ncb_s1`, `_s2`), the arm that differs
+  only in group size and step count. **Secondary comparison:** the Exp 3 formal runs (`..._formal_nc1_s1`, `_s2`).
+- **Measures, predictions and decision rule:** identical to Exp 3b–3d, against the primary control. Q1: more
+  records. Q2: higher summed best. Both are judged per seed. *Supported* if both hold in both seeds, *not supported*
+  if either fails in both seeds, *mixed* otherwise. With n=2, no p-value is claimed.
+- **Secondary** (reported, no decision):
+  - The zero-signal group fraction per quarter of training (`zero_signal_table`). Prediction: lower than Exp 3d's
+    in the last quarter.
+  - Everything listed for Exp 3c.
+- **Known before freezing:**
+  - The control, Exp 3b, Exp 3c and Exp 3d results (F27–F30).
+  - The zero-signal fractions of all 13 earlier runs. They were computed before this design was written and are in
+    `results/exp3_grpo.md`.
+- **Confounds:**
+  - Half as many optimizer steps (100 vs 200), each over the same number of completions (32 vs 16).
+  - One prompt per step instead of two, so each step trains on one task.
+  - GPU type chosen by availability under the budget; reported.
+  - A positive result supports "larger groups at the same budget help", not a specific mechanism.
+- **Analysis:** `exp3b_table(treat="_hist_ncb_g32", control="_hist_ncb")`, `zero_signal_table` and per-run step
+  sizes (`group_size`, `step_size`) in `experiments/analyze_exp3.py`, written before any run.
+
 ## Reporting rules
 
 - All tasks are reported, including those where hypotheses fail.
@@ -213,3 +247,6 @@ second-best known design, which still earned its positive reward.
 - 2026-10-19: Exp 3d design appended (above), after the Exp 3c results (H3c not supported, F29) and before any
   Exp 3d run. In the same commit the Exp 3c tables' column labels were fixed ("hist+ncs" for the treatment). The
   label edit had been meant for the design commit but did not apply. Values and decisions are unchanged.
+- 2026-10-20: Exp 3e design appended (above), after the Exp 3d results (H3d not supported, F30) and before any
+  Exp 3e run. The zero-signal count that motivated it is post hoc and was run on all 13 earlier runs before the
+  design was fixed. It is now part of every analysis output (`zero_signal_table`); the other tables are unchanged.

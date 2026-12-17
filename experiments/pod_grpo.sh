@@ -20,7 +20,8 @@ NOCHANGE=${NOCHANGE:-}              # e.g. -1: reward for returning the referenc
 HISTORY=${HISTORY:-}                # 1: prompts show the run's best accepted designs so far (Exp 3b)
 NCSHOWN=${NCSHOWN:-}                # 1 (with HISTORY, NOCHANGE): matching the shown design's reward is no change (Exp 3c)
 NCBEST=${NCBEST:-}                  # 1 (with HISTORY, NOCHANGE): not beating the shown best design is no change (Exp 3d)
-RUN=grpo_qwen3_4b_${GATE}${NOCHANGE:+_nc${NOCHANGE#-}}${HISTORY:+_hist}${NCSHOWN:+_ncs}${NCBEST:+_ncb}_s${SEED}
+GROUP=${GROUP:-}                    # e.g. 32: GRPO group size, 1 prompt per step (Exp 3e); default 2 prompts x 8
+RUN=grpo_qwen3_4b_${GATE}${NOCHANGE:+_nc${NOCHANGE#-}}${HISTORY:+_hist}${NCSHOWN:+_ncs}${NCBEST:+_ncb}${GROUP:+_g$GROUP}_s${SEED}
 OUT=runs/$RUN
 nvidia-smi --query-gpu=timestamp,memory.used,utilization.gpu --format=csv -l 30 > build/gpu_$RUN.csv &
 SMI=$!
@@ -31,9 +32,11 @@ python -m gatedrtl.rl.reward_server --host 127.0.0.1 --port 8765 --jobs "$JOBS" 
 RS=$!
 for i in $(seq 60); do curl -sf http://127.0.0.1:8765/health > /dev/null && break; sleep 2; done
 
-# 2 prompts x group of 8 = 16 completions per step (micro-batch 2 x 8 accumulation)
+# 2 prompts x group of 8 = 16 completions per step (micro-batch 2 x 8 accumulation); GROUP=g: 1 prompt x g
+NGEN=${GROUP:-8}
+ACCUM=$(( ${GROUP:-16} / 2 ))
 /opt/rl/bin/python -m gatedrtl.rl.train_grpo --model "$MODEL" --tasks "$TASKS" --gate "$GATE" --seed "$SEED" \
-    --max-steps "$STEPS" --num-generations 8 --batch-size 2 --grad-accum 8 --grad-ckpt --lr "$LR" \
+    --max-steps "$STEPS" --num-generations "$NGEN" --batch-size 2 --grad-accum "$ACCUM" --grad-ckpt --lr "$LR" \
     --max-completion-length 2048 --vllm --vllm-mem 0.45 ${NOCHANGE:+--no-change-reward "$NOCHANGE"} ${HISTORY:+--history} ${NCSHOWN:+--no-change-shown} ${NCBEST:+--no-change-shown best} --out "$OUT" > "build/train_$RUN.log" 2>&1
 echo "=== train exit $? $(date -u)"
 kill $RS; wait $RS 2>/dev/null

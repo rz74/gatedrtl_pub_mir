@@ -76,3 +76,26 @@ def test_exp3c_table_pairs_with_both_controls():
     assert any(l.startswith("| 1 | 2 / 1 | yes | 0.300 / 0.400 | no") for l in vs_hist)
     assert "hist+ncs / hist" in "\n".join(vs_hist)
     assert any(l.startswith("| 1 | 1 / 1 | no | 0.400 / 0.200 | yes") for l in ax.exp3b_table(arms))  # 3b ignores 3c
+
+
+def _called(rewards: list[float], per_call: int) -> list[dict]:
+    return [dict(_row(r, "correct"), call=i // per_call, t=i) for i, r in enumerate(rewards)]
+
+
+def test_zero_signal_counts_groups_with_one_reward():
+    rows = _called([-1.0] * 8 + [-1.0] * 7 + [0.2], per_call=16)   # one call, two groups of 8
+    assert ax.zero_signal(rows, 8) == (1, 2)
+    assert ax.zero_signal(_called([-1.0] * 31 + [0.2] + [-1.0] * 32, per_call=32), 32) == (1, 2)
+
+
+def test_group_size_and_step_size_follow_the_run_name():
+    assert (ax.group_size("g_formal_nc1_hist_ncb_s1"), ax.step_size("g_formal_nc1_hist_ncb_s1")) == (8, 16)
+    assert (ax.group_size("g_formal_nc1_hist_ncb_g32_s2"), ax.step_size("g_formal_nc1_hist_ncb_g32_s2")) == (32, 32)
+
+
+def test_exp3e_table_pairs_with_exp3d_not_with_itself():
+    g32, ncb = [_row(0.1, "correct"), _row(0.3, "correct")], [_row(0.2, "correct")]
+    arms = {"g_formal_nc1_hist_ncb_g32_s1": g32, "g_formal_nc1_hist_ncb_s1": ncb}
+    assert any(l.startswith("| 1 | 2 / 1 | yes | 0.300 / 0.200 | yes")
+               for l in ax.exp3b_table(arms, "_hist_ncb_g32", "_hist_ncb", "t", "g32 / 3d"))
+    assert not any(l.startswith("| 1 ") for l in ax.exp3b_table(arms, "_hist_ncb", "", "t", "x / y"))  # no control

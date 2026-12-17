@@ -57,6 +57,26 @@ Records = correct completions that beat the reference and every earlier correct 
 | 1 | 4 / 3 | yes | 0.291 / 0.301 | no | arbiter 0.066, lzc 0.217, sort4 0.008 | arbiter 0.285, lzc 0.016, sort4 0.000 |
 | 2 | 3 / 2 | yes | 0.191 / 0.024 | yes | arbiter 0.019, lzc 0.164, sort4 0.007 | arbiter 0.000, lzc 0.016, sort4 0.007 |
 
+## Zero-signal GRPO groups, by quarter of training
+
+Groups whose completions all got the same reward: zero advantage, no policy gradient (PREREG Exp 3e).
+
+| run | group size | 1st quarter | 2nd | 3rd | 4th |
+|---|---|---|---|---|---|
+| grpo_qwen3_4b_sim_weak_s0 | 8 | 1/100 (0.01) | 1/100 (0.01) | 1/100 (0.01) | 2/100 (0.02) |
+| grpo_qwen3_4b_formal_s0 | 8 | 5/100 (0.05) | 49/100 (0.49) | 88/100 (0.88) | 96/100 (0.96) |
+| grpo_qwen3_4b_formal_nc1_s0 | 8 | 2/100 (0.02) | 0/100 (0.00) | 6/100 (0.06) | 13/100 (0.13) |
+| grpo_qwen3_4b_sim_weak_nc1_s1 | 8 | 0/100 (0.00) | 2/100 (0.02) | 2/100 (0.02) | 9/100 (0.09) |
+| grpo_qwen3_4b_formal_nc1_s1 | 8 | 1/100 (0.01) | 27/100 (0.27) | 53/100 (0.53) | 64/100 (0.64) |
+| grpo_qwen3_4b_sim_weak_nc1_s2 | 8 | 0/100 (0.00) | 3/100 (0.03) | 10/100 (0.10) | 16/100 (0.16) |
+| grpo_qwen3_4b_formal_nc1_s2 | 8 | 3/100 (0.03) | 6/100 (0.06) | 38/100 (0.38) | 45/100 (0.45) |
+| grpo_qwen3_4b_formal_nc1_hist_s1 | 8 | 12/100 (0.12) | 45/100 (0.45) | 57/100 (0.57) | 83/100 (0.83) |
+| grpo_qwen3_4b_formal_nc1_hist_s2 | 8 | 9/100 (0.09) | 35/100 (0.35) | 58/100 (0.58) | 34/100 (0.34) |
+| grpo_qwen3_4b_formal_nc1_hist_ncs_s1 | 8 | 3/100 (0.03) | 13/100 (0.13) | 38/100 (0.38) | 61/100 (0.61) |
+| grpo_qwen3_4b_formal_nc1_hist_ncs_s2 | 8 | 12/100 (0.12) | 62/100 (0.62) | 77/100 (0.77) | 92/100 (0.92) |
+| grpo_qwen3_4b_formal_nc1_hist_ncb_s1 | 8 | 7/100 (0.07) | 38/100 (0.38) | 82/100 (0.82) | 92/100 (0.92) |
+| grpo_qwen3_4b_formal_nc1_hist_ncb_s2 | 8 | 18/100 (0.18) | 79/100 (0.79) | 96/100 (0.96) | 99/100 (0.99) |
+
 ## grpo_qwen3_4b_sim_weak_s0
 
 3200 scored training completions (200 steps x 16).

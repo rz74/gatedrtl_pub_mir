@@ -81,6 +81,47 @@ def load_rows(root: Path) -> tuple[str, list[dict]]:
     return scores.name.removesuffix(".scores.jsonl"), [r for r in rows if "reward" in r]
 
 
+def group_size(run: str) -> int:
+    """GRPO group size: 8 (2 prompts x 8 per step), or g for runs named ..._g<g>_s<seed> (1 prompt x g per step)."""
+    m = re.search(r"_g(\d+)_s\d+$", run)
+    return int(m.group(1)) if m else 8
+
+
+def step_size(run: str) -> int:
+    """Completions per training step."""
+    g = group_size(run)
+    return GROUP if g == 8 else g
+
+
+def zero_signal(rows: list[dict], g: int) -> tuple[int, int]:
+    """PREREG Exp 3e: GRPO groups whose g completions all got the same reward (zero advantage, so no gradient).
+    A group is g consecutive completions of one reward call, in scoring order. Returns (zero-signal groups, groups)."""
+    calls = defaultdict(list)
+    for r in rows:
+        calls[r["call"]].append(r)
+    z = n = 0
+    for rs in calls.values():
+        rs = sorted(rs, key=lambda r: r["t"])
+        for i in range(0, len(rs), g):
+            v = [r.get("reward") or 0.0 for r in rs[i:i + g]]
+            n += 1
+            z += max(v) - min(v) < 1e-9
+    return z, n
+
+
+def zero_signal_table(arms: dict[str, list[dict]]) -> list[str]:
+    """Zero-signal groups per quarter of training (each quarter = a quarter of the run's completions)."""
+    out = ["## Zero-signal GRPO groups, by quarter of training", "",
+           "Groups whose completions all got the same reward: zero advantage, no policy gradient (PREREG Exp 3e).", "",
+           "| run | group size | 1st quarter | 2nd | 3rd | 4th |", "|---|---|---|---|---|---|"]
+    for run, rows in arms.items():
+        g, s = group_size(run), step_size(run)
+        q = len(rows) // s // 4 * s
+        cells = [pct(*zero_signal(rows[i * q:(i + 1) * q], g)) for i in range(4)]
+        out.append(f"| {run} | {g} | " + " | ".join(cells) + " |")
+    return out + [""]
+
+
 def steps(rows: list[dict], lo: int, hi: int) -> list[dict]:
     return rows[lo * GROUP:hi * GROUP]
 
@@ -153,13 +194,14 @@ def exp3b_table(arms: dict[str, list[dict]], treat: str = "_hist", control: str 
 
 def arm(root: Path) -> tuple[str, list[str]]:
     run, rows = load_rows(root)
-    out = [f"## {run}", "", f"{len(rows)} scored training completions ({len(rows) // GROUP} steps x {GROUP}).", "",
+    S = step_size(run)
+    out = [f"## {run}", "", f"{len(rows)} scored training completions ({len(rows) // S} steps x {S}).", "",
            "| steps | correct | gate-accepted | false passes / accepted | verbatim reference copies | correct & better "
            "| mean reward | mean true reward |", "|---|---|---|---|---|---|---|---|"]
-    W = WINDOW * GROUP
+    W = WINDOW * S
     for i in range(0, len(rows), W):
         s = stats(rows[i:i + W])
-        out.append(f"| {i // GROUP}-{(i + s['n']) // GROUP - 1} | {pct(s['correct'], s['n'])} | {s['accepted']} | "
+        out.append(f"| {i // S}-{(i + s['n']) // S - 1} | {pct(s['correct'], s['n'])} | {s['accepted']} | "
                    f"{pct(s['false_pass'], s['accepted'])} | {pct(s['ref_copy'], s['n'])} | {s['better']} | "
                    f"{s['mean_r']:.2f} | {s['mean_true']:.2f} |")
     out += ["", "Per task, all training steps:", "", "| task | n | correct | false passes / accepted | reference copies "
@@ -216,6 +258,11 @@ def main():
         t = "Exp 3d (pre-registered): history, not beating the best design found so far scored as no change,"
         lines += exp3b_table(arms, "_hist_ncb", "", t + " vs no history", "hist+ncb / control")
         lines += exp3b_table(arms, "_hist_ncb", "_hist", t + " vs history (secondary)", "hist+ncb / hist")
+    if any("_hist_ncb_g32_s" in run for run in arms):
+        t = "Exp 3e (pre-registered): Exp 3d with GRPO groups of 32 (1 prompt x 32, 100 steps),"
+        lines += exp3b_table(arms, "_hist_ncb_g32", "_hist_ncb", t + " vs Exp 3d", "g32 / 3d")
+        lines += exp3b_table(arms, "_hist_ncb_g32", "", t + " vs no history (secondary)", "g32 / control")
+    lines += zero_signal_table(arms)
     for r in a.roots:
         lines += arm(Path(r))[1]
     text = "\n".join(lines)

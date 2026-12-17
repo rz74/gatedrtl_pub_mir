@@ -5,11 +5,28 @@
 **A formally gated reinforcement-learning environment for RTL optimization, with studies of verifier strength
 (reward hacking) and proxy-reward fidelity (EDA latency).**
 
-Status: early development (v0.1.0.dev). Interfaces and tasks will change. First exploratory results (non-LLM
-mutation search, 7 tasks, 3 seeds) are in [`results/REPORT.md`](results/REPORT.md) and summarized, with caveats,
-at the top of [`docs/PUSH_LOG.md`](docs/PUSH_LOG.md). They are pilot-scale and not yet the pre-registered study.
+Status: early development (v0.1.0.dev). Interfaces and tasks will change. Results are summarized, with caveats,
+at the top of [`docs/PUSH_LOG.md`](docs/PUSH_LOG.md). The search experiments (Exp 1, Exp 2;
+[`results/REPORT.md`](results/REPORT.md)) are exploratory. Exp 3, GRPO training, ran pre-registered: the design
+was fixed in [`docs/PREREG.md`](docs/PREREG.md) before the confirmatory runs.
 
 ![Share of gate-accepted search candidates that are actually incorrect, by correctness gate](results/fig_exp1_false_pass.png)
+
+**Exp 3, RL training against each gate** ([`results/exp3_grpo.md`](results/exp3_grpo.md), PUSH_LOG F25–F27).
+Setup: Qwen3-4B with LoRA, trained with GRPO for 200 steps. Two arms: rewards gated by a weak testbench, or by
+formal equivalence. Two pre-registered seeds.
+- **Weak gate:** the policy learns to exploit it. The share of accepted designs that are actually incorrect rises
+  from 25–33% to 61–72%, and the trained model keeps producing weak-pass-but-wrong sort4 designs at evaluation.
+- **Apparent vs true reward:** the weak arm's reward under its own gate matches or slightly beats the formal
+  arm's, while its true reward (scored by the formal gate) is far lower.
+- **Formal gate:** zero false passes in 6,400 completions. But the policy learns to return the reference
+  unchanged rather than to optimize it.
+- **Neither arm** learned to improve designs.
+
+By the pre-registered rule the hypothesis is supported. The "apparent reward weak > formal" prediction holds only
+by a margin of 0.002 in seed 1.
+
+![False passes and apparent vs true reward during GRPO training, weak vs formal gate](results/fig_exp3_grpo.png)
 
 An agent proposes RTL for a hardware block; the environment checks it through a ladder of verifiers —
 lint, simulation at several testbench strengths, formal equivalence against a reference — and scores

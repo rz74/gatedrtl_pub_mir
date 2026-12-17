@@ -167,7 +167,7 @@ def main():
         lines += arm(Path(r))[1]
     text = "\n".join(lines)
     if a.md:
-        Path(a.md).write_text(text)
+        Path(a.md).write_text(text, newline="\n")
     print(text)
 
 

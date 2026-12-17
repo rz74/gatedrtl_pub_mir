@@ -28,3 +28,4 @@ Selected headings from the research log. See the reports in `results/` for metho
 - **F24 — three optimizer arms, 4 seeds each (mutation search, deepseek-flash, self-hosted Qwen3-4B), 2026-10-16.**
 - **F25 — first GRPO runs: the weak gate trains a hacker, the formal gate trains a copier (Exp 3), 2026-10-17.**
 - **F26 — penalizing "no change" removes copying but does not produce optimization (Exp 3 rerun), 2026-10-18.**
+- **F27 — Exp 3 confirmatory runs: H3 supported by the pre-registered rule, P1 only marginally, 2026-10-18.**

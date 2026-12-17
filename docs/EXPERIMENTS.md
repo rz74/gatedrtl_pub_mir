@@ -63,6 +63,25 @@ python experiments/replay_pd.py results/raw/sweep_*_v1.jsonl --objective adp --s
 Replays P&R scheduling policies (always / never / top-k by proxy / within-ε of best proxy / linear surrogate with
 an optimism bonus) over the PD-labeled pool of formally correct candidates. No tools are run.
 
+## Exp 3 — GRPO under a weak vs a formal gate (pre-registered)
+
+The design is fixed in `docs/PREREG.md` (Exp 3 design). Run one arm per GPU pod inside
+`gatedrtl-rl` (24 GB of VRAM is enough: RTX 3090, 4090 or A40), with the repo at
+`/workspace/gatedrtl`:
+
+```bash
+GATE=sim_weak SEED=1 NOCHANGE=-1 bash experiments/pod_grpo.sh > build/pod_grpo.log 2>&1   # and GATE=formal
+```
+
+Each run trains for 200 steps, logs every scored completion with its hidden ground truth
+(`results/raw/exp3/<run>.scores.jsonl`), and then samples the base model and the trained adapter 20 times on all
+10 tasks. Copy back `results/raw/exp3`, then:
+
+```bash
+python experiments/analyze_exp3.py <run dir>... --md results/exp3_grpo.md     # H3 table (P1-P3), curves, eval
+python experiments/plot_exp3.py <run dir>... --out results/fig_exp3_grpo.png   # confirmatory seeds only
+```
+
 ## Tests
 
 ```bash

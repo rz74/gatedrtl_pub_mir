@@ -10,3 +10,4 @@ Claude assisted with development and experimental workflows. Source files retain
 | 2026-10-14 | Measure verifier false passes and proxy accuracy in Experiments 1 and 2 |
 | 2026-10-17 | Add LLM search, the GRPO harness and optimizer baselines |
 | 2026-10-18 | Record the confirmatory GRPO protocol after pilot runs |
+| 2026-10-18 | Report the initial weak and formal gate comparison |

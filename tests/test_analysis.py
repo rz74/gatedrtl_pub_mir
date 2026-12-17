@@ -99,3 +99,13 @@ def test_exp3e_table_pairs_with_exp3d_not_with_itself():
     assert any(l.startswith("| 1 | 2 / 1 | yes | 0.300 / 0.200 | yes")
                for l in ax.exp3b_table(arms, "_hist_ncb_g32", "_hist_ncb", "t", "g32 / 3d"))
     assert not any(l.startswith("| 1 ") for l in ax.exp3b_table(arms, "_hist_ncb", "", "t", "x / y"))  # no control
+
+
+def test_sft_tables_pair_each_warm_start_with_the_plain_formal_run():
+    arms = {"g_formal_nc1_sftall_s1": [_row(0.5, "correct")], "g_formal_nc1_sftho_s1": [_row(0.1, "correct")],
+            "g_formal_nc1_s1": [_row(0.2, "correct")]}
+    assert any(l.startswith("| 1 | 1 / 1 | no | 0.500 / 0.200 | yes")
+               for l in ax.exp3b_table(arms, "_sftall", "", "t", "sft-all / control"))
+    assert any(l.startswith("| 1 | 1 / 1 | no | 0.100 / 0.200 | no")
+               for l in ax.exp3b_table(arms, "_sftho", "", "t", "sft-ho / control"))
+    assert ax.step_size("g_formal_nc1_sftall_s1") == 16 and ax.group_size("g_formal_nc1_sftall_s1") == 8

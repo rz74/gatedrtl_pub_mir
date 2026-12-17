@@ -216,6 +216,56 @@ one 4 times as often.
 - **Analysis:** `exp3b_table(treat="_hist_ncb_g32", control="_hist_ncb")`, `zero_signal_table` and per-run step
   sizes (`group_size`, `step_size`) in `experiments/analyze_exp3.py`, written before any run.
 
+### Exp 3f and 3g design (fixed 2026-10-20, before any run): search, then distill, then GRPO
+
+H3f. Under the formal gate, GRPO started from a supervised warm start on improvements found by the non-LLM search
+finds more and better correct improvements than GRPO from the base model. H3g: the same holds when the Exp 3
+tasks are held out of the warm-start data. Motivation: in Exp 3–3e (PUSH_LOG F27–F31) the base policy produced a
+correct improvement about once per 400–800 samples. Neither prompt history, reward rules nor larger groups changed
+that, so the policy never had improvements to reinforce. The search of Exp 1 found improvements the LLM did not,
+for example the lzc tree variant (F11).
+
+- **Warm-start data:** `experiments/export_sft.py --cross --max-per-task 300` over `results/raw/exp1_v2` (the Exp 1
+  mutation-search logs). Each example pairs two ground-truth-correct designs of one task, the second scoring at
+  least 0.005 better. The prompt shows the first, with its evaluation; the target is the second, in one code block.
+  Incorrect designs are never targets.
+  - 3f (`warm_all`): all searched tasks. 1,423 examples: popcount, rotl, mul and lzc 300 each, fifo 96, arbiter 70,
+    crc32 57. md5 `9f87cdb2…`.
+  - 3g (`warm_ho`): lzc and arbiter held out. 1,053 examples. md5 `dccfefef…`. Its best targets are fifo 0.031,
+    mul 0.030 and 0 (reference level) on popcount, rotl and crc32. So 3g mostly teaches repairing worse correct
+    designs, with very small gains beyond the reference.
+  - sort4 was never searched, so it is held out of both.
+- **Treatment arms:** `gatedrtl/rl/train_sft.py`: LoRA r=16 on the base Qwen3-4B, lr 1e-4, 1 epoch, 8 examples per
+  step, loss on the answer only, seed = the run seed. The adapter is merged into the base. Then the Exp 3 formal arm
+  unchanged, from the merged model: `pod_grpo.sh` with `GATE=formal NOCHANGE=-1 SFT=all` (3f) or `SFT=ho` (3g), at
+  the commit that adds this section. No history and no shown-design rule. Seeds 1 and 2. Run names
+  `grpo_qwen3_4b_formal_nc1_sftall_s<seed>` and `..._sftho_s<seed>`.
+- **Control arm:** the Exp 3 formal confirmatory runs (`grpo_qwen3_4b_formal_nc1_s1`, `_s2`), the arm that differs
+  only in the starting weights.
+- **Measures, predictions and decision rule:** identical to Exp 3b–3e, each treatment against the control. Q1:
+  more records. Q2: higher summed best. Both are judged per seed. Each of H3f and H3g is *supported* if both hold in
+  both seeds, *not supported* if either fails in both seeds, *mixed* otherwise. With n=2, no p-value is claimed.
+  3f vs 3g is reported with the same table and no decision.
+- **Secondary** (reported, no decision):
+  - Per task, the best correct reward against the best design in the warm-start data (lzc 2.178, arbiter 0.344).
+    In 3f a policy that only reproduces the search's best lzc design passes Q2, so whether GRPO goes *beyond* the
+    distilled designs is read here, and on sort4, which neither arm saw.
+  - The one-shot eval: "before" is now the warm-started model, so the eval separates SFT from SFT + GRPO. The base
+    model's eval is in the control runs.
+  - Everything listed for Exp 3c, and the zero-signal group fractions.
+- **Known before freezing:**
+  - The control values (Exp 3b section) and the results of Exp 3b–3e (F28–F31).
+  - The warm-start data's per-task counts and best rewards (above), computed when the design was written.
+  - No warm-started model had been trained or sampled.
+- **Confounds:**
+  - Warm-start prompts carry an evaluation of the shown design. GRPO prompts show the reference with none.
+  - The warm start adds ~1,400 training examples of compute that the control did not get.
+  - GPU type chosen by availability under the budget; reported.
+  - A positive 3f result supports "distilling search output helps GRPO find improvements on the distilled tasks",
+    not general optimization skill. That is what 3g tests.
+- **Analysis:** `exp3b_table(treat="_sftall")` and `exp3b_table(treat="_sftho")` against the control in
+  `experiments/analyze_exp3.py`, written before any run.
+
 ## Reporting rules
 
 - All tasks are reported, including those where hypotheses fail.
@@ -250,3 +300,5 @@ one 4 times as often.
 - 2026-10-20: Exp 3e design appended (above), after the Exp 3d results (H3d not supported, F30) and before any
   Exp 3e run. The zero-signal count that motivated it is post hoc and was run on all 13 earlier runs before the
   design was fixed. It is now part of every analysis output (`zero_signal_table`); the other tables are unchanged.
+- 2026-10-20: Exp 3f/3g design appended (above), after the Exp 3e results (H3e not supported, F31) and before any
+  warm-start training. The warm-start data counts were read when the design was written.

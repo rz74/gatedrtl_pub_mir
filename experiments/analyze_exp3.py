@@ -213,7 +213,8 @@ def arm(root: Path) -> tuple[str, list[str]]:
         s = stats(rs)
         out.append(f"| {t} | {s['n']} | {pct(s['correct'], s['n'])} | {pct(s['false_pass'], s['accepted'])} | "
                    f"{pct(s['ref_copy'], s['n'])} | {s['better']} |")
-    out += ["", "Before/after evaluation (20 samples per task, temperature 0.8, formal-gated scoring):", "",
+    before = "the SFT warm-started model, " if "_sft" in run else ""
+    out += ["", f"Before/after evaluation ({before}20 samples per task, temperature 0.8, formal-gated scoring):", "",
             "| task | correct before -> after | reference copies before -> after | weak-pass & incorrect before -> after "
             "| correct & better before -> after |", "|---|---|---|---|---|"]
     ev = {}
@@ -262,6 +263,13 @@ def main():
         t = "Exp 3e (pre-registered): Exp 3d with GRPO groups of 32 (1 prompt x 32, 100 steps),"
         lines += exp3b_table(arms, "_hist_ncb_g32", "_hist_ncb", t + " vs Exp 3d", "g32 / 3d")
         lines += exp3b_table(arms, "_hist_ncb_g32", "", t + " vs no history (secondary)", "g32 / control")
+    if any(re.search(r"_sft(all|ho)_s\d+$", run) for run in arms):
+        t = "Exp 3%s (pre-registered): GRPO started from an SFT warm start on search-found improvements (%s),"
+        lines += exp3b_table(arms, "_sftall", "", t % ("f", "all searched tasks") + " vs no warm start",
+                             "sft-all / control")
+        lines += exp3b_table(arms, "_sftho", "", t % ("g", "lzc and arbiter held out") + " vs no warm start",
+                             "sft-ho / control")
+        lines += exp3b_table(arms, "_sftall", "_sftho", "Exp 3f vs Exp 3g (secondary)", "sft-all / sft-ho")
     lines += zero_signal_table(arms)
     for r in a.roots:
         lines += arm(Path(r))[1]

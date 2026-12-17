@@ -21,11 +21,20 @@ HISTORY=${HISTORY:-}                # 1: prompts show the run's best accepted de
 NCSHOWN=${NCSHOWN:-}                # 1 (with HISTORY, NOCHANGE): matching the shown design's reward is no change (Exp 3c)
 NCBEST=${NCBEST:-}                  # 1 (with HISTORY, NOCHANGE): not beating the shown best design is no change (Exp 3d)
 GROUP=${GROUP:-}                    # e.g. 32: GRPO group size, 1 prompt per step (Exp 3e); default 2 prompts x 8
-RUN=grpo_qwen3_4b_${GATE}${NOCHANGE:+_nc${NOCHANGE#-}}${HISTORY:+_hist}${NCSHOWN:+_ncs}${NCBEST:+_ncb}${GROUP:+_g$GROUP}_s${SEED}
+SFT=${SFT:-}                        # all | ho: first fine-tune on sftdata/warm_$SFT.jsonl and start GRPO from it (Exp 3f/3g)
+RUN=grpo_qwen3_4b_${GATE}${NOCHANGE:+_nc${NOCHANGE#-}}${HISTORY:+_hist}${NCSHOWN:+_ncs}${NCBEST:+_ncb}${GROUP:+_g$GROUP}${SFT:+_sft$SFT}_s${SEED}
 OUT=runs/$RUN
 nvidia-smi --query-gpu=timestamp,memory.used,utilization.gpu --format=csv -l 30 > build/gpu_$RUN.csv &
 SMI=$!
 echo "=== $RUN start $(date -u) jobs=$JOBS"
+
+# warm start: supervised LoRA on search-found improvements, merged into the base; GRPO and the "before" eval use it
+if [ -n "$SFT" ]; then
+    /opt/rl/bin/python -m gatedrtl.rl.train_sft --model "$MODEL" --data "sftdata/warm_$SFT.jsonl" --seed "$SEED" \
+        --out "runs/sft_${SFT}_s$SEED" > "build/sft_$RUN.log" 2>&1
+    echo "=== sft exit $? $(date -u)"
+    MODEL=/workspace/gatedrtl/runs/sft_${SFT}_s$SEED/merged
+fi
 
 python -m gatedrtl.rl.reward_server --host 127.0.0.1 --port 8765 --jobs "$JOBS" \
     --log "results/raw/exp3/$RUN.scores.jsonl" > "build/rs_$RUN.log" 2>&1 &

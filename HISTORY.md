@@ -12,3 +12,4 @@ Claude assisted with development and experimental workflows. Source files retain
 | 2026-10-18 | Record the confirmatory GRPO protocol after pilot runs |
 | 2026-10-18 | Report the initial weak and formal gate comparison |
 | 2026-10-18 | Specify the search-history ablation |
+| 2026-10-19 | Report the search-history ablation |

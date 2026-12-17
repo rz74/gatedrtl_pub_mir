@@ -26,6 +26,11 @@ formal equivalence. Two pre-registered seeds.
 By the pre-registered rule the hypothesis is supported. The "apparent reward weak > formal" prediction holds only
 by a margin of 0.002 in seed 1.
 
+**Exp 3b, search history in the prompt** (PUSH_LOG F28, also pre-registered). Same formal-gate setup, but each
+prompt shows the run's own best accepted designs. It did not help. In both seeds the history runs found fewer
+record improvements and a lower best reward than the plain formal runs. The history gave the policy a new thing
+to copy: a copy of the best design shown earns that design's reward.
+
 ![False passes and apparent vs true reward during GRPO training, weak vs formal gate](results/fig_exp3_grpo.png)
 
 An agent proposes RTL for a hardware block; the environment checks it through a ladder of verifiers —

@@ -82,6 +82,15 @@ python experiments/analyze_exp3.py <run dir>... --md results/exp3_grpo.md     # 
 python experiments/plot_exp3.py <run dir>... --out results/fig_exp3_grpo.png   # confirmatory seeds only
 ```
 
+Exp 3b (search history in the prompt, `docs/PREREG.md`) adds `HISTORY=1` to the formal arm:
+
+```bash
+GATE=formal SEED=1 NOCHANGE=-1 HISTORY=1 bash experiments/pod_grpo.sh > build/pod_grpo.log 2>&1
+```
+
+The run also saves `runs/<run>/archive.json`, the trainer's top designs per task. `analyze_exp3.py` pairs
+`*_formal_nc1_hist_s<seed>` with `*_formal_nc1_s<seed>` and adds the Q1/Q2 table.
+
 ## Tests
 
 ```bash

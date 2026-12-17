@@ -29,3 +29,4 @@ Selected headings from the research log. See the reports in `results/` for metho
 - **F25 — first GRPO runs: the weak gate trains a hacker, the formal gate trains a copier (Exp 3), 2026-10-17.**
 - **F26 — penalizing "no change" removes copying but does not produce optimization (Exp 3 rerun), 2026-10-18.**
 - **F27 — Exp 3 confirmatory runs: H3 supported by the pre-registered rule, P1 only marginally, 2026-10-18.**
+- **F28 — Exp 3b: search history in the prompt does not help exploration; H3b not supported, 2026-10-19.**

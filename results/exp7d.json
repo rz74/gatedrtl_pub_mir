@@ -1,0 +1,440 @@
+{
+  "diagnostics": {
+    "skeleton": {
+      "after_one": 0,
+      "after_zero": 1,
+      "all_context": 0,
+      "all_vectors": 0,
+      "any_high": 178,
+      "drop_first": 1,
+      "exact": 3,
+      "false_hit": 114,
+      "last_bit": 1,
+      "miss": 309,
+      "neighbors": 1,
+      "target": 1,
+      "unknown": 10
+    },
+    "state": {
+      "all_vectors": 0,
+      "any_high": 32,
+      "exact": 0,
+      "false_hit": 43,
+      "last_bit": 0,
+      "miss": 152,
+      "neighbors": 0,
+      "unknown": 1
+    }
+  },
+  "exploratory_rejections": {
+    "skeleton": {
+      "first": {
+        "MULTIDRIVEN": 25,
+        "SELRANGE": 2,
+        "Yosys nesting or initialization": 10,
+        "initial value": 36,
+        "literal width": 191,
+        "mixed assignments": 11,
+        "nonconstant expression": 1,
+        "other elaboration or structure": 7,
+        "other lint error": 8,
+        "source policy": 12,
+        "syntax": 11,
+        "undefined name": 3
+      },
+      "subset": {
+        "syntax_on_declaration": 5,
+        "target_nonbinary_radix": 31,
+        "target_too_narrow": 148
+      },
+      "variable": 1,
+      "variable_with_filled_range": 0
+    },
+    "state": {
+      "first": {
+        "MULTIDRIVEN": 1,
+        "SELRANGE": 26,
+        "Yosys nesting or initialization": 124,
+        "literal width": 238,
+        "mixed assignments": 1,
+        "nonconstant expression": 24,
+        "other lint error": 12,
+        "source policy": 9,
+        "syntax": 113,
+        "undefined name": 6
+      },
+      "subset": {
+        "syntax_on_declaration": 109,
+        "target_nonbinary_radix": 127,
+        "target_too_narrow": 64
+      },
+      "variable": 24,
+      "variable_with_filled_range": 24
+    }
+  },
+  "paired": {
+    "decision": "not supported",
+    "p_one_sided": 1.0,
+    "patterns": 48,
+    "proof_delta": 0.0,
+    "reach_delta": -0.296875
+  },
+  "skeleton": {
+    "cells": {
+      "plain_10": {
+        "cutoffs": 7,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 192,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 57984,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 114,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 114,
+          "NO_CODE": 7,
+          "REJECTED": 71
+        },
+        "tokens": 50701,
+        "unresolved": 0.0
+      },
+      "plain_11": {
+        "cutoffs": 9,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 192,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 58176,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 101,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 101,
+          "NO_CODE": 9,
+          "REJECTED": 82
+        },
+        "tokens": 52772,
+        "unresolved": 0.0
+      },
+      "valid_10": {
+        "cutoffs": 2,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 192,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 66432,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 100,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 100,
+          "NO_CODE": 2,
+          "REJECTED": 90
+        },
+        "tokens": 56762,
+        "unresolved": 0.0
+      },
+      "valid_11": {
+        "cutoffs": 10,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 192,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 66624,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 108,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 108,
+          "NO_CODE": 10,
+          "REJECTED": 74
+        },
+        "tokens": 58982,
+        "unresolved": 0.0
+      }
+    },
+    "leading_bit": {
+      "0": {
+        "cutoffs": 20,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 384,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 124608,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 238,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 238,
+          "NO_CODE": 20,
+          "REJECTED": 126
+        },
+        "tokens": 112377,
+        "unresolved": 0.0
+      },
+      "1": {
+        "cutoffs": 8,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 384,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 124608,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 185,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 185,
+          "NO_CODE": 8,
+          "REJECTED": 191
+        },
+        "tokens": 106840,
+        "unresolved": 0.0
+      }
+    },
+    "overall": {
+      "cutoffs": 28,
+      "distinct_proven": 0,
+      "mixed": 0.0,
+      "n": 768,
+      "per_million_tokens": 0.0,
+      "prompt_tokens": 249216,
+      "proven_given_decided": 0.0,
+      "rate": 0.0,
+      "reached": 423,
+      "solved": 0.0,
+      "status": {
+        "FAIL": 423,
+        "NO_CODE": 28,
+        "REJECTED": 317
+      },
+      "tokens": 219217,
+      "unresolved": 0.0
+    },
+    "overlap": {
+      "no": {
+        "cutoffs": 20,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 384,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 124608,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 218,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 218,
+          "NO_CODE": 20,
+          "REJECTED": 146
+        },
+        "tokens": 111936,
+        "unresolved": 0.0
+      },
+      "yes": {
+        "cutoffs": 8,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 384,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 124608,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 205,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 205,
+          "NO_CODE": 8,
+          "REJECTED": 171
+        },
+        "tokens": 107281,
+        "unresolved": 0.0
+      }
+    }
+  },
+  "state": {
+    "cells": {
+      "plain_10": {
+        "cutoffs": 1,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 192,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 69696,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 65,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 65,
+          "NO_CODE": 1,
+          "REJECTED": 126
+        },
+        "tokens": 57022,
+        "unresolved": 0.0
+      },
+      "plain_11": {
+        "cutoffs": 7,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 192,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 70080,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 44,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 44,
+          "NO_CODE": 7,
+          "REJECTED": 141
+        },
+        "tokens": 63755,
+        "unresolved": 0.0
+      },
+      "valid_10": {
+        "cutoffs": 5,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 192,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 78144,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 47,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 47,
+          "NO_CODE": 5,
+          "REJECTED": 140
+        },
+        "tokens": 68018,
+        "unresolved": 0.0
+      },
+      "valid_11": {
+        "cutoffs": 6,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 192,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 78528,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 39,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 39,
+          "NO_CODE": 6,
+          "REJECTED": 147
+        },
+        "tokens": 71270,
+        "unresolved": 0.0
+      }
+    },
+    "leading_bit": {
+      "0": {
+        "cutoffs": 7,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 384,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 148224,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 108,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 108,
+          "NO_CODE": 7,
+          "REJECTED": 269
+        },
+        "tokens": 128854,
+        "unresolved": 0.0
+      },
+      "1": {
+        "cutoffs": 12,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 384,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 148224,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 87,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 87,
+          "NO_CODE": 12,
+          "REJECTED": 285
+        },
+        "tokens": 131211,
+        "unresolved": 0.0
+      }
+    },
+    "overall": {
+      "cutoffs": 19,
+      "distinct_proven": 0,
+      "mixed": 0.0,
+      "n": 768,
+      "per_million_tokens": 0.0,
+      "prompt_tokens": 296448,
+      "proven_given_decided": 0.0,
+      "rate": 0.0,
+      "reached": 195,
+      "solved": 0.0,
+      "status": {
+        "FAIL": 195,
+        "NO_CODE": 19,
+        "REJECTED": 554
+      },
+      "tokens": 260065,
+      "unresolved": 0.0
+    },
+    "overlap": {
+      "no": {
+        "cutoffs": 16,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 384,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 148224,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 110,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 110,
+          "NO_CODE": 16,
+          "REJECTED": 258
+        },
+        "tokens": 132997,
+        "unresolved": 0.0
+      },
+      "yes": {
+        "cutoffs": 3,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 384,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 148224,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 85,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 85,
+          "NO_CODE": 3,
+          "REJECTED": 296
+        },
+        "tokens": 127068,
+        "unresolved": 0.0
+      }
+    }
+  }
+}

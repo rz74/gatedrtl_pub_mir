@@ -21,6 +21,8 @@ Ongoing research. Experiments 1–6 study optimization. [Experiment 7](results/e
    [Experiment 7b](results/exp7b.md) examines the timing errors.
    [An explicit timing reminder](results/exp7c.md) also yielded no proofs. Three designs passed
    every one-bit change of the target but missed a match after a leading one.
+   [Supplying history storage and a fill counter](results/exp7d.md) reduced the share of designs
+   that reached a formal verdict from 55.1% to 25.4%.
 
 ![Share of gate-accepted search candidates that are actually incorrect, by correctness gate](results/fig_exp1_false_pass.png)
 

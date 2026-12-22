@@ -62,3 +62,9 @@ edges including 540 hits. These counts describe planted controls only.
 of 1,536 designs passed every one-bit change of the target, then missed a match after a
 leading one. The study used all remaining short-pattern symmetry groups. The aggregate
 report includes both the frozen diagnostics and separate exploratory probes.
+
+## Exp 7d — history storage and a saturating sample counter
+
+The [state scaffold](../results/exp7d.md) reduced decisive verdicts from 423 to 195
+out of 768 per arm. No answer proved in either setting. Follow-up diagnostics found
+more syntax and initialization failures. See the [aggregate data](../results/exp7d.json).

@@ -1,0 +1,377 @@
+{
+  "cell_probes": {
+    "plain_long": {
+      "skeleton": {
+        "all_vectors": 0,
+        "any_high": 62,
+        "exact": 4,
+        "false_hit": 46,
+        "last_bit": 1,
+        "miss": 93,
+        "neighbors": 1,
+        "unknown": 6
+      },
+      "timing": {
+        "all_vectors": 0,
+        "any_high": 91,
+        "exact": 5,
+        "false_hit": 69,
+        "last_bit": 2,
+        "miss": 73,
+        "neighbors": 2,
+        "unknown": 35
+      }
+    },
+    "plain_short": {
+      "skeleton": {
+        "all_vectors": 0,
+        "any_high": 39,
+        "exact": 15,
+        "false_hit": 32,
+        "last_bit": 0,
+        "miss": 58,
+        "neighbors": 0,
+        "unknown": 2
+      },
+      "timing": {
+        "all_vectors": 0,
+        "any_high": 60,
+        "exact": 8,
+        "false_hit": 46,
+        "last_bit": 0,
+        "miss": 47,
+        "neighbors": 0,
+        "unknown": 19
+      }
+    },
+    "valid_long": {
+      "skeleton": {
+        "all_vectors": 0,
+        "any_high": 49,
+        "exact": 1,
+        "false_hit": 21,
+        "last_bit": 0,
+        "miss": 119,
+        "neighbors": 0,
+        "unknown": 6
+      },
+      "timing": {
+        "all_vectors": 0,
+        "any_high": 55,
+        "exact": 1,
+        "false_hit": 33,
+        "last_bit": 0,
+        "miss": 101,
+        "neighbors": 0,
+        "unknown": 17
+      }
+    },
+    "valid_short": {
+      "skeleton": {
+        "all_vectors": 0,
+        "any_high": 31,
+        "exact": 3,
+        "false_hit": 23,
+        "last_bit": 0,
+        "miss": 75,
+        "neighbors": 0,
+        "unknown": 5
+      },
+      "timing": {
+        "all_vectors": 0,
+        "any_high": 35,
+        "exact": 6,
+        "false_hit": 30,
+        "last_bit": 0,
+        "miss": 60,
+        "neighbors": 0,
+        "unknown": 7
+      }
+    }
+  },
+  "diagnostics": {
+    "skeleton": {
+      "all_vectors": 0,
+      "any_high": 181,
+      "exact": 23,
+      "false_hit": 122,
+      "last_bit": 1,
+      "miss": 345,
+      "neighbors": 1,
+      "unknown": 19
+    },
+    "timing": {
+      "all_vectors": 0,
+      "any_high": 241,
+      "exact": 20,
+      "false_hit": 178,
+      "last_bit": 2,
+      "miss": 281,
+      "neighbors": 2,
+      "unknown": 78
+    }
+  },
+  "exploratory_context_passes": {
+    "skeleton": {
+      "after_one": 0,
+      "after_zero": 1,
+      "drop_first": 1,
+      "target": 1
+    },
+    "timing": {
+      "after_one": 0,
+      "after_zero": 2,
+      "drop_first": 1,
+      "target": 2
+    }
+  },
+  "exploratory_word_counts": {
+    "skeleton": {
+      "1/2048": 1,
+      "2/512": 11,
+      "2040/2048": 1,
+      "256/256": 1,
+      "32/512": 1,
+      "4/1024": 2,
+      "512/512": 5,
+      "96/1024": 1
+    },
+    "timing": {
+      "1/1024": 2,
+      "2/512": 13,
+      "2048/2048": 1,
+      "4/1024": 3,
+      "4/512": 1
+    }
+  },
+  "paired": {
+    "decision": "not supported",
+    "p_one_sided": 1.0,
+    "patterns": 48,
+    "proof_delta": 0.0,
+    "reach_delta": -0.010416666666666666
+  },
+  "paired_counts": {
+    "all_vectors": {
+      "neither": 768
+    },
+    "decisive": {
+      "both": 301,
+      "neither": 143,
+      "skeleton": 166,
+      "timing": 158
+    },
+    "exact": {
+      "both": 4,
+      "neither": 729,
+      "skeleton": 19,
+      "timing": 16
+    },
+    "last_bit": {
+      "neither": 765,
+      "skeleton": 1,
+      "timing": 2
+    },
+    "neighbors": {
+      "neither": 765,
+      "skeleton": 1,
+      "timing": 2
+    }
+  },
+  "skeleton": {
+    "cells": {
+      "plain_long": {
+        "cutoffs": 8,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 256,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 77440,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 139,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 139,
+          "NO_CODE": 8,
+          "REJECTED": 109
+        },
+        "tokens": 68121,
+        "unresolved": 0.0
+      },
+      "plain_short": {
+        "cutoffs": 1,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 128,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 38488,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 90,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 90,
+          "NO_CODE": 1,
+          "REJECTED": 37
+        },
+        "tokens": 33901,
+        "unresolved": 0.0
+      },
+      "valid_long": {
+        "cutoffs": 12,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 256,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 88704,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 140,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 140,
+          "NO_CODE": 12,
+          "REJECTED": 104
+        },
+        "tokens": 83306,
+        "unresolved": 0.0
+      },
+      "valid_short": {
+        "cutoffs": 2,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 128,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 44120,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 98,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 98,
+          "NO_CODE": 2,
+          "REJECTED": 28
+        },
+        "tokens": 39061,
+        "unresolved": 0.0
+      }
+    },
+    "overall": {
+      "cutoffs": 23,
+      "distinct_proven": 0,
+      "mixed": 0.0,
+      "n": 768,
+      "per_million_tokens": 0.0,
+      "prompt_tokens": 248752,
+      "proven_given_decided": 0.0,
+      "rate": 0.0,
+      "reached": 467,
+      "solved": 0.0,
+      "status": {
+        "FAIL": 467,
+        "NO_CODE": 23,
+        "REJECTED": 278
+      },
+      "tokens": 224389,
+      "unresolved": 0.0
+    }
+  },
+  "timing": {
+    "cells": {
+      "plain_long": {
+        "cutoffs": 3,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 256,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 92032,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 142,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 142,
+          "NO_CODE": 3,
+          "REJECTED": 111
+        },
+        "tokens": 52913,
+        "unresolved": 0.0
+      },
+      "plain_short": {
+        "cutoffs": 0,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 128,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 45784,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 93,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 93,
+          "REJECTED": 35
+        },
+        "tokens": 25172,
+        "unresolved": 0.0
+      },
+      "valid_long": {
+        "cutoffs": 7,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 256,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 103296,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 134,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 134,
+          "NO_CODE": 7,
+          "REJECTED": 115
+        },
+        "tokens": 74836,
+        "unresolved": 0.0
+      },
+      "valid_short": {
+        "cutoffs": 0,
+        "distinct_proven": 0,
+        "mixed": 0.0,
+        "n": 128,
+        "per_million_tokens": 0.0,
+        "prompt_tokens": 51416,
+        "proven_given_decided": 0.0,
+        "rate": 0.0,
+        "reached": 90,
+        "solved": 0.0,
+        "status": {
+          "FAIL": 90,
+          "REJECTED": 38
+        },
+        "tokens": 34666,
+        "unresolved": 0.0
+      }
+    },
+    "overall": {
+      "cutoffs": 10,
+      "distinct_proven": 0,
+      "mixed": 0.0,
+      "n": 768,
+      "per_million_tokens": 0.0,
+      "prompt_tokens": 292528,
+      "proven_given_decided": 0.0,
+      "rate": 0.0,
+      "reached": 459,
+      "solved": 0.0,
+      "status": {
+        "FAIL": 459,
+        "NO_CODE": 10,
+        "REJECTED": 299
+      },
+      "tokens": 187587,
+      "unresolved": 0.0
+    }
+  }
+}

@@ -19,6 +19,8 @@ Ongoing research. Experiments 1–6 study optimization. [Experiment 7](results/e
 4. **A detector skeleton helped more designs reach the solver.** The share reaching a
    verdict rose from 16.8% to 59.1%. Both prompts produced zero proofs in 768 draws each.
    [Experiment 7b](results/exp7b.md) examines the timing errors.
+   [An explicit timing reminder](results/exp7c.md) also yielded no proofs. Three designs passed
+   every one-bit change of the target but missed a match after a leading one.
 
 ![Share of gate-accepted search candidates that are actually incorrect, by correctness gate](results/fig_exp1_false_pass.png)
 

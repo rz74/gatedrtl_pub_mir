@@ -55,3 +55,10 @@ to one arm. Before model sampling, all 96 independent implementations proved. Al
 prefix-only faults pulsed for the exact pattern, also fired on the wrong last bit, and
 failed formal verification. Icarus and the Python oracle agreed across 19,183 reference
 edges including 540 hits. These counts describe planted controls only.
+
+## Exp 7c paired result
+
+[Adding a timing reminder](../results/exp7c.md) yielded zero proofs in both arms. Three
+of 1,536 designs passed every one-bit change of the target, then missed a match after a
+leading one. The study used all remaining short-pattern symmetry groups. The aggregate
+report includes both the frozen diagnostics and separate exploratory probes.

@@ -11,6 +11,7 @@ from experiments.exp7b import ARMS, DECIDED, analyze, schedule
 from experiments.fsm_oracle import oracle, vectors
 from experiments.replay_exp7 import replay_one
 from gatedrtl.llm.prompt import extract_rtl, strip_thinking
+from gatedrtl.tiers import formal_fsm as gate
 from gatedrtl.tiers.formal_fsm import _source, _structure
 from gatedrtl.util import run
 
@@ -81,13 +82,40 @@ def verify(job):
     return probe(row, problem)
 
 
+def first_mismatch(c):
+    for i, (started, actual, expected) in enumerate(zip(c["started"], c["actual"], c["expected"], strict=True)):
+        if started == 1 and (actual, expected) in ((0, 1), (1, 0)):
+            return i, "miss" if expected else "false_hit"
+    return None
+
+
+def extend_trace(row, problem):
+    """Repeat the identical failed proof if the archived VCD prefix ended before the mismatch."""
+    rtl = extract_rtl(strip_thinking(row["text"]))
+    if len(row["cex"]["started"]) < 64 or gate.Candidate.from_text(rtl).rtl_hash != row["rtl_hash"]:
+        raise ValueError("missing mismatch or changed RTL")
+    with tempfile.TemporaryDirectory() as tmp:
+        wd = Path(tmp)
+        if gate._check(problem.task, rtl, wd, None, 10) != ("FAIL", "abc pdr"):
+            raise ValueError("original failure did not repeat")
+        trace, = (wd/"fsm").glob("engine_*/trace*.vcd")
+        full = {k.split(".")[-1]: v for k, v in gate.vcd.parse(trace, max_steps=4096).items()
+                if k.count(".") == 1}
+    # The capped parser repeats the final step when it breaks at its limit.
+    if any(full[k][:64] != v[:64] for k, v in row["cex"].items()) or first_mismatch(full) is None:
+        raise ValueError("cannot confirm archived counterexample")
+    return full
+
+
 def probe(row, problem, *, last_bit=False):
     report = dict(arm=row["arm"], key=row["key"], draw=row["draw"], status=row["status"])
     if row["status"] == "FAIL":
         c = row["cex"]
-        report["witness"] = next("miss" if e else "false_hit" for s, a, e in
-                                 zip(c["started"], c["actual"], c["expected"], strict=True)
-                                 if s == 1 and a in (0, 1) and e in (0, 1) and a != e)
+        mismatch = first_mismatch(c)
+        if mismatch is None:
+            report["extended_cex"] = extend_trace(row, problem)
+            mismatch = first_mismatch(report["extended_cex"])
+        report["witness"] = mismatch[1]
     if row["status"] in DECIDED:
         report.update(simulate(problem, extract_rtl(strip_thinking(row["text"])), last_bit=last_bit))
     return report

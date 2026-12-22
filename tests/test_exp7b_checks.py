@@ -45,3 +45,25 @@ def test_selectivity():
     assert selectivity(t, t.example()) == dict(width=3, words=8, exact_pulses=1, flipped_last=False)
     prefix = t.example().replace("(((history << 1) | din) == 3'b101)", "(history == 3'b010)")
     assert selectivity(t, prefix) == dict(width=3, words=8, exact_pulses=2, flipped_last=True)
+
+
+@pytest.mark.eda
+def test_late_witness_is_recovered_without_changing_reward():
+    from experiments.exp7b_checks import first_mismatch, probe
+    from gatedrtl.fsm import Detector, Problem
+    from gatedrtl.rl.fsm import score
+
+    task = Detector("101")
+    problem = Problem("test", "long", task)
+    # A late stuck-high fault. The design is correct for the first 40 active edges.
+    text = task.example().replace("  always_ff", "  logic [5:0] age;\n  always_ff")
+    text = text.replace("if (rst) begin", "if (rst) begin age <= 0;")
+    text = text.replace("history <= (", "age <= age + 1; history <= (")
+    text = text.replace("hit <= (filled", "hit <= (age == 40) || (filled")
+    row = dict(arm="test", key=problem.key, draw=0, text=text, **score(task, text))
+    assert row["status"] == "FAIL" and first_mismatch(row["cex"]) is None
+    result = probe(row, problem, last_bit=True)
+    assert result["witness"] == "false_hit" and first_mismatch(result["extended_cex"])[0] >= 64
+    assert row["reward"] == 0 and "extended_cex" not in row
+    with pytest.raises(ValueError, match="changed RTL"):
+        probe(dict(row, text=task.example()), problem)

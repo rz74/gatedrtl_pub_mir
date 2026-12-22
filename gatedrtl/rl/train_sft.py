@@ -52,9 +52,27 @@ def chunked_loss(model, ids: list[int], labels: list[int], dev: str, chunk: int)
     return total / max(1, len(pos))
 
 
+def resume_lora(model, path):
+    """Continue a saved adapter in place on a fresh base, with fresh optimizer state."""
+    import torch
+    from peft import PeftModel, get_peft_model_state_dict
+    from safetensors.torch import load_file
+
+    model = PeftModel.from_pretrained(model, str(path), is_trainable=True)
+    original = load_file(str(Path(path)/"adapter_model.safetensors"))
+    loaded = get_peft_model_state_dict(model)
+    if loaded.keys() != original.keys() or any(
+            not torch.equal(v.detach().cpu(), original[k]) for k, v in loaded.items()):
+        raise ValueError("starting adapter differs from saved tensors")
+    if not loaded or any(p.requires_grad != ("lora_" in k) for k, p in model.named_parameters()):
+        raise ValueError("unexpected trainable parameters")
+    return model
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
+    ap.add_argument("--initial-adapter")
     ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--seed", type=int, default=0)
@@ -91,17 +109,21 @@ def main(argv=None):
     if not a.cpu:
         model.gradient_checkpointing_enable()
         model.enable_input_require_grads()
-    model = get_peft_model(model, LoraConfig(r=a.lora_r, lora_alpha=2 * a.lora_r, target_modules="all-linear",
-                                             task_type="CAUSAL_LM"))
+    if a.initial_adapter:
+        model = resume_lora(model, a.initial_adapter)
+    else:
+        model = get_peft_model(model, LoraConfig(r=a.lora_r, lora_alpha=2 * a.lora_r, target_modules="all-linear",
+                                                 task_type="CAUSAL_LM"))
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=a.lr, weight_decay=0.0)
     n_steps = max(1, a.epochs * len(data) // a.grad_accum)
-    sched = get_linear_schedule_with_warmup(opt, max(1, n_steps // 20), n_steps)
+    sched = get_linear_schedule_with_warmup(opt, 0 if a.initial_adapter else max(1, n_steps // 20), n_steps)
     log = open(out / "train_log.jsonl", "w")
     model.train()
     step, acc, acc_loss = 0, 0, 0.0
+    rng = random.Random(a.seed) if a.initial_adapter else random
     for ep in range(a.epochs):
         order = list(range(len(data)))
-        random.shuffle(order)
+        rng.shuffle(order)
         for i in order:
             ids, labels = data[i]
             if a.loss_chunk:

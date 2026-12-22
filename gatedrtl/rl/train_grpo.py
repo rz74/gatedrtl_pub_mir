@@ -86,6 +86,7 @@ def build_dataset(tasks: list[str], gate: str, objective: str, copies: int, arch
 def main(argv=None, *, training_data=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
+    ap.add_argument("--initial-adapter")
     ap.add_argument("--tasks", required=True)
     ap.add_argument("--gate", default="formal")
     ap.add_argument("--objective", default="area")
@@ -131,6 +132,18 @@ def main(argv=None, *, training_data=None):
         reward_fn = make_reward_fn(a.reward_url, run_id, a.no_change_reward, archive, a.no_change_shown)
     else:
         ds, reward_fn = training_data
+    model = a.model
+    init = {"dtype": "float32" if a.cpu else "bfloat16"}
+    options = {}
+    if a.initial_adapter:
+        from transformers import AutoModelForCausalLM
+        from gatedrtl.rl.train_sft import resume_lora
+        model = resume_lora(AutoModelForCausalLM.from_pretrained(a.model, **init), a.initial_adapter)
+        if a.grad_ckpt:
+            model.enable_input_require_grads()
+        init = None
+        # Exp 7g supplies already shuffled pairs and uses the original GRPO loss.
+        options = dict(shuffle_dataset=False, loss_type="grpo", save_strategy="no", warmup_steps=0)
     cfg = GRPOConfig(
         output_dir=a.out, seed=a.seed, max_steps=a.max_steps, learning_rate=a.lr, beta=a.beta,
         num_generations=a.num_generations, per_device_train_batch_size=a.batch_size,
@@ -140,16 +153,16 @@ def main(argv=None, *, training_data=None):
         # same template setting as the baseline (GATEDRTL_LLM_EXTRA_BODY): thinking off unless asked
         chat_template_kwargs={"enable_thinking": a.thinking}, gradient_checkpointing=a.grad_ckpt,
         # load the policy in bf16: the default fp32 load took ~15 GB of a 24 GB card for a 4B model (pod smoke)
-        model_init_kwargs={"dtype": "float32" if a.cpu else "bfloat16"},
+        model_init_kwargs=init, **options,
         **({"vllm_mode": "colocate", "vllm_gpu_memory_utilization": a.vllm_mem,
             "vllm_max_model_length": a.max_model_len, "vllm_enable_sleep_mode": True} if a.vllm else {}),
     )
     peft = LoraConfig(r=a.lora_r, lora_alpha=2 * a.lora_r, target_modules="all-linear", task_type="CAUSAL_LM") \
-        if a.lora_r else None
-    trainer = GRPOTrainer(model=a.model, reward_funcs=[reward_fn], args=cfg,
+        if a.lora_r and not a.initial_adapter else None
+    trainer = GRPOTrainer(model=model, reward_funcs=[reward_fn], args=cfg,
                           train_dataset=ds, peft_config=peft)
     trainer.train()
-    trainer.save_model(a.out)
+    trainer.save_model(str(Path(a.out)/"adapter") if a.initial_adapter else a.out)
     if archive is not None:   # what the prompts showed at the end of training
         (Path(a.out) / "archive.json").write_text(json.dumps(
             {t: archive.top(t, 20) for t in archive.designs}, indent=1))

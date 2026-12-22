@@ -1,0 +1,105 @@
+"""Exploratory CPU checks for Exp 7b. These do not affect formal rewards or selection."""
+import argparse
+import json
+import tempfile
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+from experiments.exp7 import read
+from experiments.exp7b import ARMS, DECIDED, analyze, schedule
+from experiments.fsm_oracle import oracle, vectors
+from experiments.replay_exp7 import replay_one
+from gatedrtl.llm.prompt import extract_rtl, strip_thinking
+from gatedrtl.tiers.formal_fsm import _source, _structure
+from gatedrtl.util import run
+
+
+def simulate(problem, rtl):
+    """Sample the synthesized logic after each rising edge. Unknown values fail strict checks."""
+    task = problem.task
+    bits = task.pattern
+    exact = [(1, 0, 1)] + [(0, int(b), 1) for b in bits]
+    # Each one-bit neighbor must stay low for its entire trace, including reset.
+    negatives = []
+    for i in range(len(bits)):
+        neighbor = exact.copy()
+        neighbor[i+1] = (0, 1-int(bits[i]), 1)
+        negatives.extend(neighbor)
+    seq = exact + negatives + list(vectors(task, int(problem.key, 16)))
+    expected = "".join(map(str, oracle(task, seq)))
+    pins = ", ".join(f".{p}({p})" for p in task.inputs + ["hit"])
+    tb = f"""module tb;
+  reg clk=0, rst, din, valid;
+  wire hit;
+  detector dut({pins});
+  initial begin
+"""
+    for reset, bit, valid in seq:
+        tb += (f"rst={reset}; din={bit}; valid={valid}; #1 clk=1; #1 "
+               '$write("%b", hit); clk=0; #1;\n')
+    tb += "  end\nendmodule\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        wd = Path(tmp)
+        code = _source(rtl)
+        if not code:
+            raise ValueError("unexpected policy failure")
+        (wd / "dut.sv").write_text(code)
+        (wd / "tb.sv").write_text(tb)
+        script = ("read_verilog -sv -noautowire dut.sv; hierarchy -check -top detector; "
+                  "proc -norom; check -assert; write_json dut.json; write_verilog -noattr net.v")
+        for cmd in (["yosys", "-q", "-p", script], ["iverilog", "-g2012", "-s", "tb", "-o", "sim",
+                                                   "net.v", "tb.sv"], ["vvp", "sim"]):
+            result = run(cmd, cwd=wd, timeout_s=10)
+            if not result.ok:
+                raise RuntimeError(f"{cmd[0]} failed on {problem.key}")
+            if cmd[0] == "yosys" and _structure(json.loads((wd / "dut.json").read_text()), task.inputs):
+                raise ValueError("unexpected structure failure")
+    actual = result.stdout.strip()
+    if len(actual) != len(expected) or set(actual) - set("01xz"):
+        raise ValueError("invalid trace")
+    prefix = len(exact)
+    near = prefix + len(negatives)
+    return dict(exact=actual[:prefix] == expected[:prefix], neighbors=actual[:near] == expected[:near],
+                all_vectors=actual == expected, any_high="1" in actual, unknown=bool(set(actual) - set("01")))
+
+
+def verify(job):
+    row, (problem, _) = job
+    fresh = replay_one(job)
+    if (row["status"], row["reward"]) != (fresh["status"], fresh["reward"]):
+        raise ValueError(f"verdict changed for {row['key']}, {row['arm']}, draw {row['draw']}")
+    report = dict(arm=row["arm"], key=row["key"], draw=row["draw"], status=row["status"])
+    if row["status"] == "FAIL":
+        c = row["cex"]
+        report["witness"] = next("miss" if e else "false_hit" for s, a, e in
+                                 zip(c["started"], c["actual"], c["expected"], strict=True)
+                                 if s == 1 and a in (0, 1) and e in (0, 1) and a != e)
+    if row["status"] in DECIDED:
+        report.update(simulate(problem, extract_rtl(strip_thinking(row["text"]))))
+    return report
+
+
+def run_checks(path, dest, workers):
+    rows = read(path)
+    analyze(rows)
+    jobs = list(zip(rows, schedule(), strict=True))
+    with dest.open("x") as out, ProcessPoolExecutor(workers) as pool:
+        for result in pool.map(verify, jobs):
+            print(json.dumps(result), file=out, flush=True)
+    reports = read(dest)
+    for arm in ARMS:
+        subset = [r for r in reports if r["arm"] == arm]
+        print(arm, len(subset), "verified", Counter(r["status"] for r in subset))
+        print(Counter(r["witness"] for r in subset if "witness" in r))
+        print({k: sum(r.get(k, False) for r in subset)
+               for k in ("exact", "neighbors", "all_vectors", "any_high", "unknown")})
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("path", type=Path)
+    ap.add_argument("dest", type=Path)
+    ap.add_argument("--jobs", type=int, default=3)
+    args = ap.parse_args()
+    run_checks(args.path, args.dest, args.jobs)

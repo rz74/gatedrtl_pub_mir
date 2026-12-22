@@ -68,6 +68,7 @@ def main(argv=None):
     ap.add_argument("--loss-chunk", type=int, default=0,
                     help="compute the loss over the labelled tokens in chunks of this many, recomputing each "
                          "chunk's logits in backward (long completions: full-vocabulary logits would not fit)")
+    ap.add_argument("--adapter-only", action="store_true", help="save the LoRA adapter and skip the merged model")
     ap.add_argument("--cpu", action="store_true")
     a = ap.parse_args(argv)
 
@@ -120,9 +121,10 @@ def main(argv=None):
                 if step >= n_steps:
                     break
     model.save_pretrained(out / "adapter")
-    merged = model.merge_and_unload()
-    merged.save_pretrained(out / "merged")
-    tok.save_pretrained(out / "merged")
+    if not a.adapter_only:
+        merged = model.merge_and_unload()
+        merged.save_pretrained(out / "merged")
+        tok.save_pretrained(out / "merged")
     (out / "summary.json").write_text(json.dumps({"examples": len(rows), "used": len(data), "steps": step,
                                                   "tasks": sorted({r["meta"]["task"] for r in rows})}, indent=1))
 

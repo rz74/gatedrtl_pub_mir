@@ -555,3 +555,9 @@ on fresh patterns, the final-bit diagnostic and the narrow two-witness recovery 
 
 Frozen before sampling on 2026-12-22. See the [paired protocol](EXP7D.md) for the
 exact scaffold, pattern selection, proof rule and previous-history controls.
+
+## Exp 7e — supervised detector baseline
+
+Frozen before Qwen training and sampling on 2026-12-22. The [one-seed pilot](EXP7E.md)
+compares a fixed final adapter with the base model. Fresh specifications of trained
+lengths form the primary comparison. Recall and length transfer are separate diagnostics.

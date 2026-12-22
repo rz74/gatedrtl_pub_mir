@@ -550,3 +550,8 @@ the supplied shell increases proven correctness. It leaves the training hypothes
 
 Frozen before sampling on 2026-12-22. The [protocol](EXP7C.md) specifies a paired test
 on fresh patterns, the final-bit diagnostic and the narrow two-witness recovery rule.
+
+## Exp 7d — history storage and fill counter
+
+Frozen before sampling on 2026-12-22. See the [paired protocol](EXP7D.md) for the
+exact scaffold, pattern selection, proof rule and previous-history controls.

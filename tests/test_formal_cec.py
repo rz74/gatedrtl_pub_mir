@@ -6,7 +6,7 @@ import shutil
 import pytest
 
 from gatedrtl.candidate import Candidate
-from gatedrtl.problems import load_lineage
+from gatedrtl.variants import set_param_defaults
 from gatedrtl.task import load_task
 from gatedrtl.tiers import formal, formal_cec
 
@@ -198,8 +198,11 @@ def test_rare_input_bug_fails(tmp_path):
 # Known-good lineage nodes at widths where gate v1 was UNKNOWN (PUSH_LOG F22, dropped lineages), checked with the
 # task's own (opted-in) formal portfolio and budget. Not provable by v2 either: fir v4_fullcsa at W >= 10, popcount
 # v3_csa_tree at W >= 96 (BDDs blow up, SAT sweeping finds no internal equivalences).
-GOOD = [("fir", "csd/lineage.dropped.yaml", n, {"W": w}) for n in ("v1_foldtree", "v2_csdtree", "v3_csdcsa")
-        for w in (8, 12)] + [("fir", "csd/lineage.dropped.yaml", "v4_fullcsa", {"W": 8})] +        [("crc32", "xormatrix/lineage.dropped.yaml", n, {"DW": dw}) for n in ("v3_matrix", "v4_merged") for dw in (32, 64)] +        [("mul", "csa/lineage.yaml", n, {"W": w}) for n in ("v1_addtree", "v2_wallace") for w in (10, 12)] +        [("popcount", "csa/lineage.dropped.yaml", n, {"W": w}) for n, w in (("v2_adder_tree", 64), ("v2_adder_tree", 128),
+GOOD = [("fir", "csd", n, {"W": w}) for n in ("v1_foldtree", "v2_csdtree", "v3_csdcsa")
+        for w in (8, 12)] + [("fir", "csd", "v4_fullcsa", {"W": 8})] + \
+       [("crc32", "xormatrix", n, {"DW": dw}) for n in ("v3_matrix", "v4_merged") for dw in (32, 64)] + \
+       [("mul", "csa", n, {"W": w}) for n in ("v1_addtree", "v2_wallace") for w in (10, 12)] + \
+       [("popcount", "csa", n, {"W": w}) for n, w in (("v2_adder_tree", 64), ("v2_adder_tree", 128),
                                                                            ("v3_csa_tree", 64))]
 
 
@@ -208,7 +211,8 @@ GOOD = [("fir", "csd/lineage.dropped.yaml", n, {"W": w}) for n in ("v1_foldtree"
 @pytest.mark.parametrize("task_name,lineage,node,params", GOOD)
 def test_lineage_nodes_proven_within_budget(task_name, lineage, node, params, tmp_path):
     t = load_task(task_name, params)
-    lin = load_lineage(t.root / "lineage" / lineage)
-    cand = Candidate.from_text(lin.rtl(next(n for n in lin.nodes if n["id"] == node), params))
+    # Test the original RTL even when the benchmark prunes a node (e.g. FIR v4_fullcsa).
+    src = (t.root / "lineage" / lineage / "nodes" / f"{node}.sv").read_text()
+    cand = Candidate.from_text(set_param_defaults(src, params))
     r = formal.evaluate(t, cand, tmp_path, {"latency": 1})
     assert r["status"] == "PROVEN" and r["portfolio"][-1]["method"] == "abc_cec"

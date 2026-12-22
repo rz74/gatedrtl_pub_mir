@@ -126,3 +126,54 @@ def test_explicit_transition_tables(p, enabled):
     t = Detector(p, enabled)
     rtl = t.reference().replace("gold", "detector")
     assert gate.evaluate(t, rtl)["status"] == "PROVEN"
+
+
+@pytest.mark.eda
+def test_output_witness_reconstruction():
+    # The final nonblocking assignment overrides even reset, leaving hit unconstrained.
+    t = Detector("0110110101100")
+    rtl = t.example().replace("  end\nendmodule", "    hit <= hit;\n  end\nendmodule")
+    assert "hit <= hit" in rtl
+    r = gate.evaluate(t, rtl)
+    assert r["status"] == "FAIL" and r["reward"] == 0
+    assert gate._lost_output_witness(r["original_error"])
+    c = r["cex"]
+    assert c["reset"][0] == 1 and c["started"][0] == 0
+    assert any(s == 1 and a == 1 and e == 0 for s, a, e in zip(c["started"], c["actual"], c["expected"]))
+
+
+def test_output_recovery_fails_closed(monkeypatch):
+    detail = ("Yosys witness signal mismatch for actual[0]: signal not found in design\n"
+              "ERROR: engine_0: Could not determine aigsmt status.\n"
+              "engine_0 (abc pdr) returned FAIL\nDONE (ERROR, rc=16)")
+    attempts = []
+    monkeypatch.setattr(gate, "_confirm_failure", lambda *args: attempts.append(1))
+    for d, depth in [(detail, 24), (detail.replace("actual", "other"), None),
+                     (detail.replace("FAIL", "UNKNOWN"), None), (detail, None)]:
+        monkeypatch.setattr(gate, "_check", lambda *args: ("ERROR", d))
+        r = gate.evaluate(T, T.example(), depth=depth)
+        assert r["status"] == "ERROR" and r["reward"] == 0
+    assert attempts == [1]
+
+
+def test_no_recovery_without_two_failures_and_binary_mismatch(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    (tmp_path/"fsm.sby").write_text("mode prove\nabc pdr\n")
+    a = "engine_0 (abc pdr) returned FAIL\nDONE (FAIL, rc=2)"
+    b = "engine_0 (smtbmc yices) returned FAIL for basecase\nDONE (FAIL, rc=2)"
+    passed = "DONE (PASS, rc=0)"
+    trace = tmp_path/"smt_retry/engine_0/trace.vcd"
+    trace.parent.mkdir(parents=True)
+    trace.touch()
+    for first, second, actual in [(passed, b, 1), (a, passed, 1), (a, b, None), (a, b, 0)]:
+        messages = iter([first, second])
+
+        def fake_run(*args, **kwargs):
+            text = next(messages)
+            return SimpleNamespace(stdout=text, timed_out=False, returncode=0 if text == passed else 2)
+
+        monkeypatch.setattr(gate, "run", fake_run)
+        monkeypatch.setattr(gate.vcd, "parse", lambda path: {
+            "m.reset": [1, 0], "m.started": [0, 1], "m.actual": [1, actual], "m.expected": [0, 0]})
+        assert gate._confirm_failure(tmp_path, 10) is None

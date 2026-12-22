@@ -131,6 +131,45 @@ env.sv
     return "ERROR", tail(r.stdout, 8)
 
 
+def _lost_output_witness(detail):
+    """ABC found a failure but aiw2yw could not map the miter output (Exp 7g)."""
+    return all(marker in detail for marker in (
+        "Yosys witness signal mismatch for actual[0]: signal not found in design",
+        "ERROR: engine_0: Could not determine aigsmt status.",
+        "engine_0 (abc pdr) returned FAIL",
+        "DONE (ERROR, rc=16)",
+    ))
+
+
+def _confirm_failure(wd, timeout):
+    """Require a clean ABC failure and an independent Yices base-case witness. Never prove."""
+    config = (wd/"fsm.sby").read_text()
+    if config.count("mode prove\n") != 1 or config.count("abc pdr\n") != 1:
+        return None
+    retries = (
+        ("abc_retry", config.replace("mode prove\n", "mode prove\naigsmt none\n"),
+         "engine_0 (abc pdr) returned FAIL"),
+        ("smt_retry", config.replace("abc pdr\n", "smtbmc yices\n"),
+         "engine_0 (smtbmc yices) returned FAIL for basecase"),
+    )
+    for name, script, expected in retries:
+        (wd/f"{name}.sby").write_text(script)
+        result = run(["sby", "-f", f"{name}.sby"], cwd=wd, timeout_s=timeout+10)
+        if (result.timed_out or result.returncode != 2 or expected not in result.stdout
+                or re.findall(r"DONE \((\w+), rc=(\d+)\)", result.stdout) != [("FAIL", "2")]):
+            return None
+    traces = list((wd/"smt_retry").glob("engine_*/trace*.vcd"))
+    if len(traces) != 1:
+        return None
+    cex = {k.split(".")[-1]: v for k, v in vcd.parse(traces[0]).items() if k.count(".") == 1}
+    if not cex["reset"] or cex["reset"][0] != 1 or cex["started"][0] != 0:
+        return None
+    if any(s == 1 and (a, e) in ((0, 1), (1, 0)) for s, a, e in
+           zip(cex["started"], cex["actual"], cex["expected"], strict=True)):
+        return cex
+    return None
+
+
 def evaluate(task, rtl: str, *, depth: int | None = None, timeout: int = 10):
     """Fresh workspace per call. The sole success path is SBY prove PASS."""
     if (depth is not None and depth < 2) or timeout < 1:
@@ -141,7 +180,12 @@ def evaluate(task, rtl: str, *, depth: int | None = None, timeout: int = 10):
         wd = Path(tmp)
         try:
             status, detail = _check(task, rtl, wd, depth, timeout)
-            if status == "FAIL":
+            if status == "ERROR" and depth is None and _lost_output_witness(detail):
+                cex = _confirm_failure(wd, timeout)
+                if cex is not None:
+                    result.update(cex=cex, original_error=detail)
+                    status, detail = "FAIL", "abc pdr and smtbmc yices after output witness error"
+            elif status == "FAIL":
                 trace = next(wd.glob("fsm/engine_*/trace*.vcd"), None)
                 if trace:
                     result["cex"] = {k.split(".")[-1]: v for k, v in vcd.parse(trace).items() if k.count(".") == 1}

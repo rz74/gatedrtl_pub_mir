@@ -119,3 +119,27 @@ python -m experiments.exp7g verify "$D/draws.jsonl" --dest "$D/verified" --jobs 
 python -m experiments.exp7g analyze "$D/verified"
 python -m experiments.exp7g crosscheck "$D/verified" --jobs 3
 ```
+
+## Infrastructure amendment after the first attempt
+
+The first attempt stopped before update 19 of the first GRPO continuation and
+before any evaluation. ABC returned FAIL, but the witness converter lost the
+miter output signal `actual[0]`. The trainer logged the affected batch and
+stopped before using it. The generated detector had a final assignment that
+held its output even during reset. This is a different error from the variable
+bit selection conversion failure discussed in Exp 7b.
+
+For this exact conversion signature only, retain the original error and require
+two clean failures on the same elaborated design. Rerun ABC PDR with witness
+conversion disabled and run SMTBMC with Yices in prove mode. Require a base-case
+failure with a single trace containing an initial reset and an explicit binary
+mismatch after initialization. The only possible recovery is FAIL with reward
+zero. Missing evidence or any other training error still stops the run.
+The unbounded success path is unchanged.
+
+CPU replay of all 304 archived responses preserved every source hash and reward.
+Only one initial status changed, from ERROR to a confirmed FAIL. Keep that
+attempt separate. For a replacement, rerun all six fits from the same original
+three adapters with the frozen prompts, seeds, order, update counts and decision
+rules. Do not reuse any partial fit or combine attempts. Report the interruption
+alongside any later result.

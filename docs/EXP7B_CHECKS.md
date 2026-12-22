@@ -57,3 +57,11 @@ Check both traces for a binary output mismatch after initialization. The recover
 cannot award credit. It stops on any different error, missing witness or changed RTL hash.
 Timings in the recovered records refer to the original attempt. Analysis still uses the
 original frozen decision function.
+
+## Post hoc word enumeration
+
+After seeing the probe results, test every implementation passing the exact-pattern trace
+with `python -m experiments.exp7b_words results/raw/exp7b/recovered`. Enumerate the full
+set of words of the target length, reset before each word and keep valid high. Count traces
+with a zero on reset and every prefix, followed by a one on the last edge. Check the word
+with only the final bit toggled explicitly. This checks a finite subset of behavior.

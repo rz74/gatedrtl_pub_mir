@@ -4,7 +4,7 @@
 
 **How does the choice of verifier change what an RTL optimization model learns?**
 
-Ongoing research. Experiments 1–6 study optimization. [Experiment 7](results/exp7.md) studies sequence detection and [a paired prompt comparison](docs/EXP7B.md). Start with the [research report](docs/WRITEUP.md) and [reproduction commands](docs/EXPERIMENTS.md).
+Ongoing research. Experiments 1–6 study optimization. [Experiment 7](results/exp7.md) studies sequence detection and [a paired prompt comparison](results/exp7b.md). Start with the [research report](docs/WRITEUP.md) and [reproduction commands](docs/EXPERIMENTS.md).
 
 ## Results in brief
 
@@ -15,6 +15,10 @@ Ongoing research. Experiments 1–6 study optimization. [Experiment 7](results/e
 3. **Training a 4-14B model to be better at RTL optimization did not work at this budget.** Six training designs
    (GRPO with five reward variants, SFT warm start, expert iteration, distillation from a stronger model), five of
    them pre-registered; none beat its baseline. Thinking mode does help (Exp 4). Diagnosis in `docs/WRITEUP.md`, §3.
+
+4. **A detector skeleton helped more designs reach the solver.** The share reaching a
+   verdict rose from 16.8% to 59.1%. Both prompts produced zero proofs in 768 draws each.
+   [Experiment 7b](results/exp7b.md) examines the timing errors.
 
 ![Share of gate-accepted search candidates that are actually incorrect, by correctness gate](results/fig_exp1_false_pass.png)
 

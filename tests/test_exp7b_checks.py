@@ -34,3 +34,14 @@ def test_counterexample_replay():
     assert report["witness"] == "miss" and not report["exact"]
     with pytest.raises(ValueError, match="verdict changed"):
         verify((dict(row, status="PROVEN"), (problem, meta)))
+
+
+@pytest.mark.eda
+def test_selectivity():
+    from experiments.exp7b_words import selectivity
+    from gatedrtl.fsm import Detector
+
+    t = Detector("101", True)
+    assert selectivity(t, t.example()) == dict(width=3, words=8, exact_pulses=1, flipped_last=False)
+    prefix = t.example().replace("(((history << 1) | din) == 3'b101)", "(history == 3'b010)")
+    assert selectivity(t, prefix) == dict(width=3, words=8, exact_pulses=2, flipped_last=True)

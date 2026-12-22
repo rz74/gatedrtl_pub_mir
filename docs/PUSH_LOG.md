@@ -38,3 +38,12 @@ Selected headings from the research log. See the reports in `results/` for metho
 - **F34 — Exp 3h: stronger testbenches cut RL's false passes from ~50% to 3–7%, but what still gets through is one hack that no simulation tier can see; H3h not supported, H3 replication mixed, 2026-10-23.**
 - **F35 — Exp 5: expert iteration on Qwen3-14B made it slightly worse; H5a not supported, 2026-11-03.**
 - **F36 — Exp 6: fine-tuning on a stronger model's verified answers copies its format, not its skill; H6a not supported, 2026-11-03.**
+
+## FSM calibration and paired skeleton study
+
+- [Exp 7](../results/exp7.md) validated the reset-aware proof gate and stopped at calibration.
+  All 768 calibration attempts earned zero. Two CPU replays agreed after a missing-tool failure.
+- [Exp 7b](../results/exp7b.md) used 48 fresh patterns and paired seeds. The module skeleton
+  increased decisive formal outcomes from 129 to 454 out of 768 per arm. Both had zero proofs.
+  The [diagnostic and recovery notes](EXP7B_CHECKS.md) document two conversion failures,
+  the independent counterexamples and the post hoc word enumeration. Training remains untested.

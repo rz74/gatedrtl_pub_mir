@@ -39,6 +39,16 @@ def simulate(problem, rtl):
         tb += (f"rst={reset}; din={bit}; valid={valid}; #1 clk=1; #1 "
                '$write("%b", hit); clk=0; #1;\n')
     tb += "  end\nendmodule\n"
+    actual = simulate_netlist(task, rtl, tb)
+    if len(actual) != len(expected) or set(actual) - set("01xz"):
+        raise ValueError("invalid trace")
+    prefix = len(exact)
+    near = prefix + len(negatives)
+    return dict(exact=actual[:prefix] == expected[:prefix], neighbors=actual[:near] == expected[:near],
+                all_vectors=actual == expected, any_high="1" in actual, unknown=bool(set(actual) - set("01")))
+
+
+def simulate_netlist(task, rtl, tb):
     with tempfile.TemporaryDirectory() as tmp:
         wd = Path(tmp)
         code = _source(rtl)
@@ -55,13 +65,7 @@ def simulate(problem, rtl):
                 raise RuntimeError(f"{cmd[0]} failed on {problem.key}")
             if cmd[0] == "yosys" and _structure(json.loads((wd / "dut.json").read_text()), task.inputs):
                 raise ValueError("unexpected structure failure")
-    actual = result.stdout.strip()
-    if len(actual) != len(expected) or set(actual) - set("01xz"):
-        raise ValueError("invalid trace")
-    prefix = len(exact)
-    near = prefix + len(negatives)
-    return dict(exact=actual[:prefix] == expected[:prefix], neighbors=actual[:near] == expected[:near],
-                all_vectors=actual == expected, any_high="1" in actual, unknown=bool(set(actual) - set("01")))
+    return result.stdout.strip()
 
 
 def verify(job):

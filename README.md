@@ -24,6 +24,11 @@ Ongoing research. Experiments 1–6 study optimization. [Experiment 7](results/e
    [Supplying history storage and a fill counter](results/exp7d.md) reduced the share of designs
    that reached a formal verdict from 55.1% to 25.4%.
 
+5. **Supervised detector training transferred to new patterns at familiar lengths.**
+   After 96 demonstrations, Qwen3-1.7B proved 250/384 fresh attempts at 10–11 bits, up from
+   0/384. It proved 0/128 at 12–13 bits. Most successes reused the demonstrated template.
+   [Experiment 7e](results/exp7e.md) reports the one-seed pilot and its limits.
+
 ![Share of gate-accepted search candidates that are actually incorrect, by correctness gate](results/fig_exp1_false_pass.png)
 
 ![False passes and apparent vs true reward during GRPO training, weak vs formal gate](results/fig_exp3_grpo.png)

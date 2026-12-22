@@ -68,3 +68,11 @@ report includes both the frozen diagnostics and separate exploratory probes.
 The [state scaffold](../results/exp7d.md) reduced decisive verdicts from 423 to 195
 out of 768 per arm. No answer proved in either setting. Follow-up diagnostics found
 more syntax and initialization failures. See the [aggregate data](../results/exp7d.json).
+
+## Exp 7e — supervised baseline
+
+The [one-seed supervised study](../results/exp7e.md) produced 250/384 proofs on fresh
+patterns at the trained lengths versus 0/384 for the matched base. Of those 250 proofs,
+237 reproduced the demonstrated template for the new word. Length transfer was weak.
+All 1,408 responses replayed consistently. Independent simulation agreed on all 81
+distinct proven specification/source pairs. The effect of RL remains untested.

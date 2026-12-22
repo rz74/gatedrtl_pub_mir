@@ -15,7 +15,7 @@ from gatedrtl.tiers.formal_fsm import _source, _structure
 from gatedrtl.util import run
 
 
-def simulate(problem, rtl):
+def simulate(problem, rtl, *, last_bit=False):
     """Sample the synthesized logic after each rising edge. Unknown values fail strict checks."""
     task = problem.task
     bits = task.pattern
@@ -44,8 +44,13 @@ def simulate(problem, rtl):
         raise ValueError("invalid trace")
     prefix = len(exact)
     near = prefix + len(negatives)
-    return dict(exact=actual[:prefix] == expected[:prefix], neighbors=actual[:near] == expected[:near],
+    stats = dict(exact=actual[:prefix] == expected[:prefix], neighbors=actual[:near] == expected[:near],
                 all_vectors=actual == expected, any_high="1" in actual, unknown=bool(set(actual) - set("01")))
+
+    if last_bit:
+        # The last neighbor flips only the bit on the decision edge.
+        stats["last_bit"] = stats["exact"] and actual[near-prefix:near] == expected[near-prefix:near]
+    return stats
 
 
 def simulate_netlist(task, rtl, tb):
@@ -62,7 +67,7 @@ def simulate_netlist(task, rtl, tb):
                                                    "net.v", "tb.sv"], ["vvp", "sim"]):
             result = run(cmd, cwd=wd, timeout_s=10)
             if not result.ok:
-                raise RuntimeError(f"{cmd[0]} failed on {problem.key}")
+                raise RuntimeError(f"{cmd[0]} failed on {task.pattern}")
             if cmd[0] == "yosys" and _structure(json.loads((wd / "dut.json").read_text()), task.inputs):
                 raise ValueError("unexpected structure failure")
     return result.stdout.strip()
@@ -76,7 +81,7 @@ def verify(job):
     return probe(row, problem)
 
 
-def probe(row, problem):
+def probe(row, problem, *, last_bit=False):
     report = dict(arm=row["arm"], key=row["key"], draw=row["draw"], status=row["status"])
     if row["status"] == "FAIL":
         c = row["cex"]
@@ -84,7 +89,7 @@ def probe(row, problem):
                                  zip(c["started"], c["actual"], c["expected"], strict=True)
                                  if s == 1 and a in (0, 1) and e in (0, 1) and a != e)
     if row["status"] in DECIDED:
-        report.update(simulate(problem, extract_rtl(strip_thinking(row["text"]))))
+        report.update(simulate(problem, extract_rtl(strip_thinking(row["text"])), last_bit=last_bit))
     return report
 
 

@@ -76,7 +76,7 @@ def schedule():
                               draw=i, seed=0, sample_seed=seed, temperature=1.0, cap=MAX_TOKENS)
 
 
-def sample(path, jobs):
+def sample(path, jobs, *, schedule=schedule, prompt=prompt):
     from vllm import LLM, SamplingParams
 
     if path.exists():
@@ -124,7 +124,7 @@ def summary(rows):
     return stats
 
 
-def analyze(rows):
+def analyze(rows, *, schedule=schedule, arms=ARMS):
     by_word = Counter()
     reach = Counter()
     for r, (p, m) in zip(rows, schedule(), strict=True):
@@ -134,18 +134,18 @@ def analyze(rows):
                 or r["reward"] != int(r["status"] == "PROVEN") or r["finish"] not in {"length", "stop"}
                 or not 0 <= r["tokens"] <= MAX_TOKENS or not 0 < r["prompt_tokens"] <= 2048-MAX_TOKENS):
             raise ValueError("invalid result or infrastructure failure")
-        sign = 1 if r["arm"] == "skeleton" else -1
+        sign = 1 if r["arm"] == arms[1] else -1
         by_word[p.task.pattern] += sign * r["reward"]
         reach[p.task.pattern] += sign * (r["status"] in DECIDED)
     result = {}
-    for arm in ARMS:
+    for arm in arms:
         subset = [r for r in rows if r["arm"] == arm]
         cells = sorted({r["cell"] for r in subset})
         result[arm] = dict(overall=summary(subset), cells={
             c: summary([r for r in subset if r["cell"] == c]) for c in cells})
     p = sign_flip(list(by_word.values()))
     n = len(rows)//2
-    inconclusive = any(result[a]["overall"]["unresolved"] > .02 for a in ARMS)
+    inconclusive = any(result[a]["overall"]["unresolved"] > .02 for a in arms)
     result["paired"] = dict(patterns=len(by_word), proof_delta=sum(by_word.values())/n, p_one_sided=p,
                             reach_delta=sum(reach.values())/n,
                             decision="inconclusive" if inconclusive else

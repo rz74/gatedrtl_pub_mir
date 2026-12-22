@@ -47,3 +47,11 @@ Selected headings from the research log. See the reports in `results/` for metho
   increased decisive formal outcomes from 129 to 454 out of 768 per arm. Both had zero proofs.
   The [diagnostic and recovery notes](EXP7B_CHECKS.md) document two conversion failures,
   the independent counterexamples and the post hoc word enumeration. Training remains untested.
+
+## Exp 7c timing controls
+
+The [paired protocol](EXP7C.md) keeps the module skeleton fixed and adds a timing reminder
+to one arm. Before model sampling, all 96 independent implementations proved. All 96
+prefix-only faults pulsed for the exact pattern, also fired on the wrong last bit, and
+failed formal verification. Icarus and the Python oracle agreed across 19,183 reference
+edges including 540 hits. These counts describe planted controls only.

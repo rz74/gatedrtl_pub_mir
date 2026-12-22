@@ -545,3 +545,8 @@ before analysis. See [calibration](../results/exp7.md).
 
 See the [frozen design and exact test](EXP7B.md). This separate diagnostic measures whether
 the supplied shell increases proven correctness. It leaves the training hypothesis open.
+
+## Exp 7c — explicit timing in the skeleton prompt
+
+Frozen before sampling on 2026-12-22. The [protocol](EXP7C.md) specifies a paired test
+on fresh patterns, the final-bit diagnostic and the narrow two-witness recovery rule.

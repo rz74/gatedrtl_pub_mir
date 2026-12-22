@@ -72,36 +72,36 @@ def export(path):
         raise ValueError("training data drift")
 
 
-def training_check(folder):
+def training_check(folder, *, seed=1, cell=CELL, demo_sha=DEMO_SHA):
     args = json.loads((folder/"args.json").read_text())
-    expected = dict(seed=1, epochs=3, lr=1e-4, grad_accum=8, lora_r=16, max_len=2048,
+    expected = dict(seed=seed, epochs=3, lr=1e-4, grad_accum=8, lora_r=16, max_len=2048,
                     thinking=False, limit=0, cpu=False, adapter_only=True)
     if any(args.get(k) != v for k, v in expected.items()) or Path(args["model"]).name != REVISION:
         raise ValueError("wrong training configuration")
     summary = json.loads((folder/"summary.json").read_text())
-    if summary != dict(examples=96, used=96, steps=36, tasks=[CELL]):
+    if summary != dict(examples=96, used=96, steps=36, tasks=[cell]):
         raise ValueError("wrong training coverage")
     log = read(folder/"train_log.jsonl")
     if len(log) != 36 or any(r["step"] != i or r["epoch"] != i//12 or not math.isfinite(r["loss"])
                              for i, r in enumerate(log)):
         raise ValueError("invalid training log")
-    if hashlib.sha256((folder.parent/"demos.jsonl").read_bytes()).hexdigest() != DEMO_SHA:
+    if hashlib.sha256((folder.parent/"demos.jsonl").read_bytes()).hexdigest() != demo_sha:
         raise ValueError("changed training rows")
     return [sum(r["loss"] for r in log[i:i+12])/12 for i in range(0, 36, 12)]
 
 
-def train(folder):
+def train(folder, *, seed=1, export_data=export, validate=training_check):
     from gatedrtl.rl import train_sft
     from safetensors.torch import load_file
     import torch
 
     folder.mkdir(exist_ok=False)
     data = folder.parent/"demos.jsonl"
-    export(data)
+    export_data(data)
     train_sft.main(["--model", weights(), "--data", str(data), "--out", str(folder),
-                    "--seed", "1", "--epochs", "3", "--lr", "1e-4", "--grad-accum", "8",
+                    "--seed", str(seed), "--epochs", "3", "--lr", "1e-4", "--grad-accum", "8",
                     "--lora-r", "16", "--max-len", "2048", "--adapter-only"])
-    print("Mean loss per epoch", training_check(folder))
+    print("Mean loss per epoch", validate(folder))
     tensors = load_file(str(folder/"adapter/adapter_model.safetensors"))
     if not all(torch.isfinite(v).all() for v in tensors.values()) or not any(
             "lora_B" in k and torch.count_nonzero(v) for k, v in tensors.items()):
@@ -109,23 +109,29 @@ def train(folder):
 
 
 def sample(path, jobs):
+    folder = path.parent/"train"
+    training_check(folder)
+    sample_adapters(path, jobs, schedule(), {"sft": folder})
+
+
+def sample_adapters(path, jobs, requests, folders):
+    """One engine, one active adapter per block. IDs follow folder insertion order."""
     from vllm import LLM, SamplingParams
     from vllm.lora.request import LoRARequest
 
-    folder = path.parent/"train"
-    training_check(folder)
     if path.exists():
         raise FileExistsError(path)
-    plan = list(schedule())
+    plan = list(requests)
     model = LLM(model=weights(), dtype="bfloat16", max_model_len=2048, seed=0, enable_lora=True,
-                max_lora_rank=16, generation_config="vllm")
-    adapter = LoRARequest("sft", 1, str((folder/"adapter").resolve()))
+                max_lora_rank=16, max_cpu_loras=len(folders), generation_config="vllm")
+    adapters = {a: LoRARequest(a, i, str((folder/"adapter").resolve()))
+                for i, (a, folder) in enumerate(folders.items(), 1)}
     tok = model.get_tokenizer()
 
     def scored(pair):
         (p, meta), result = pair
         used = result.lora_request
-        if (used.lora_int_id if used else 0) != meta["adapter_id"] or (used and used.lora_name != "sft"):
+        if (used.lora_int_id if used else 0) != meta["adapter_id"] or (used and used.lora_name != meta["arm"]):
             raise ValueError("adapter routing mismatch")
         out = result.outputs[0]
         return dict(meta, tokens=len(out.token_ids), prompt_tokens=len(result.prompt_token_ids),
@@ -141,7 +147,7 @@ def sample(path, jobs):
                                                enable_thinking=False) for p, m in batch]
             params = [SamplingParams(temperature=m["temperature"], top_p=1.0, top_k=-1,
                                      seed=m["sample_seed"], max_tokens=m["cap"]) for p, m in batch]
-            outputs = model.generate(prompts, params, lora_request=adapter if arm == "sft" else None)
+            outputs = model.generate(prompts, params, lora_request=None if arm == "base" else adapters[arm])
             for row in pool.map(scored, zip(batch, outputs, strict=True)):
                 print(json.dumps(row), file=f, flush=True)
 
@@ -192,7 +198,7 @@ def report(rows, checks):
     return result
 
 
-def verify(path, dest, jobs):
+def verify(path, dest, jobs, *, schedule=schedule, report=report):
     plan = list(zip(read(path), schedule(), strict=True))
     dest.mkdir(exist_ok=False)
     with (dest/"draws.jsonl").open("x") as f, (dest/"checks.jsonl").open("x") as g, ProcessPoolExecutor(jobs) as pool:

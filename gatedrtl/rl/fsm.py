@@ -58,12 +58,12 @@ def reward_callback(items, out, jobs):
     return proof_reward
 
 
-def export_sft(items, path):
+def export_sft(items, path, *, manifest=None):
     with path.open("x") as f:
         for key, p in items.items():
             text = f"```sv\n{p.task.example()}```"
             row = {"messages": messages(p.task) + [{"role": "assistant", "content": text}],
-                   "meta": {"task": p.cell, "key": key, "manifest": fingerprint()}}
+                   "meta": {"task": p.cell, "key": key, "manifest": manifest or fingerprint()}}
             print(json.dumps(row), file=f)
 
 

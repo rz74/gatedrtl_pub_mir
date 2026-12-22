@@ -16,7 +16,7 @@ def check(job):
     task, rtl = job
     code = _source(rtl)
     n = len(task.pattern)
-    if task.enabled or n > 13 or not code:
+    if task.enabled or n > 14 or not code:
         raise ValueError("invalid input")
     tb = f"""module tb;
   reg clk=0, rst, din;
@@ -52,7 +52,7 @@ endmodule
     return len(expected), len(expected)*(n+2)
 
 
-def audit(folder, jobs):
+def audit(folder, jobs, *, schedule=schedule, report=report):
     rows = read(folder/"draws.jsonl")
     report(rows, read(folder/"checks.jsonl"))
     unique = {}

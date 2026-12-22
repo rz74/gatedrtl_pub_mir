@@ -34,3 +34,26 @@ ever high anywhere in this finite sequence. Simulation cannot establish an unbou
 or identify all causes of failure. These probes distinguish progress on simple transitions
 from changes in how much code reaches the solver. The populations reaching simulation can
 differ between arms.
+
+## Recovery for the observed conversion error
+
+The original scoring process and the full CPU replay both stop the decision if even one
+ERROR is present. The replay writes all per-response checks before raising. For an ABC
+input conversion error involving a variable bit selection, use the following procedure
+only after saving both original files.
+
+```bash
+python -m experiments.exp7b_recover results/raw/exp7b/draws.jsonl results/raw/exp7b/checks.jsonl results/raw/exp7b/recovered
+python -m experiments.exp7b analyze results/raw/exp7b/recovered/draws.jsonl
+```
+
+This is an infrastructure repair introduced during sampling. The affected RTL contains
+a Yosys `$shiftx` cell. During normal AIG generation, expanding this cell after undefined
+values have been handled can introduce new undefined bits. The exporter then aborts.
+First require a concrete failure from the original bounded flow at depth 24. Reproduce
+the original conversion error on the same RTL, then map `$shiftx` earlier so the existing
+undefined-bit handling sees the expanded logic. Require an ABC PDR failure as well.
+Check both traces for a binary output mismatch after initialization. The recovery script
+cannot award credit. It stops on any different error, missing witness or changed RTL hash.
+Timings in the recovered records refer to the original attempt. Analysis still uses the
+original frozen decision function.

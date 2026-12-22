@@ -69,6 +69,10 @@ def verify(job):
     fresh = replay_one(job)
     if (row["status"], row["reward"]) != (fresh["status"], fresh["reward"]):
         raise ValueError(f"verdict changed for {row['key']}, {row['arm']}, draw {row['draw']}")
+    return probe(row, problem)
+
+
+def probe(row, problem):
     report = dict(arm=row["arm"], key=row["key"], draw=row["draw"], status=row["status"])
     if row["status"] == "FAIL":
         c = row["cex"]
@@ -82,12 +86,19 @@ def verify(job):
 
 def run_checks(path, dest, workers):
     rows = read(path)
-    analyze(rows)
+    if not any(r["status"] == "ERROR" for r in rows):
+        analyze(rows)
     jobs = list(zip(rows, schedule(), strict=True))
     with dest.open("x") as out, ProcessPoolExecutor(workers) as pool:
         for result in pool.map(verify, jobs):
             print(json.dumps(result), file=out, flush=True)
     reports = read(dest)
+    if any(r["status"] == "ERROR" for r in reports):
+        raise ValueError("replay complete, recover infrastructure errors before analysis")
+    summarize(reports)
+
+
+def summarize(reports):
     for arm in ARMS:
         subset = [r for r in reports if r["arm"] == arm]
         print(arm, len(subset), "verified", Counter(r["status"] for r in subset))

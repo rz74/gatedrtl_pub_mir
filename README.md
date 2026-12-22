@@ -4,7 +4,7 @@
 
 **How does the choice of verifier change what an RTL optimization model learns?**
 
-Ongoing research. This snapshot covers Experiments 1–6 through November 2026. Start with the [research report](docs/WRITEUP.md) and [reproduction commands](docs/EXPERIMENTS.md).
+Ongoing research. Experiments 1–6 study optimization. [Experiment 7](results/exp7.md) studies sequence detection and [a paired prompt comparison](docs/EXP7B.md). Start with the [research report](docs/WRITEUP.md) and [reproduction commands](docs/EXPERIMENTS.md).
 
 ## Results in brief
 

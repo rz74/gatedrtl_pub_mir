@@ -83,7 +83,7 @@ def build_dataset(tasks: list[str], gate: str, objective: str, copies: int, arch
     return ds
 
 
-def main(argv=None):
+def main(argv=None, *, training_data=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
     ap.add_argument("--tasks", required=True)
@@ -125,8 +125,12 @@ def main(argv=None):
     Path(a.out).mkdir(parents=True, exist_ok=True)
     (Path(a.out) / "args.json").write_text(json.dumps(vars(a), indent=1))
     archive = Archive() if a.history else None
-    ds = build_dataset(a.tasks.split(","), a.gate, a.objective, copies=max(64, a.max_steps * a.batch_size),
-                       archive=archive)
+    if training_data is None:
+        ds = build_dataset(a.tasks.split(","), a.gate, a.objective, copies=max(64, a.max_steps * a.batch_size),
+                           archive=archive)
+        reward_fn = make_reward_fn(a.reward_url, run_id, a.no_change_reward, archive, a.no_change_shown)
+    else:
+        ds, reward_fn = training_data
     cfg = GRPOConfig(
         output_dir=a.out, seed=a.seed, max_steps=a.max_steps, learning_rate=a.lr, beta=a.beta,
         num_generations=a.num_generations, per_device_train_batch_size=a.batch_size,
@@ -142,8 +146,7 @@ def main(argv=None):
     )
     peft = LoraConfig(r=a.lora_r, lora_alpha=2 * a.lora_r, target_modules="all-linear", task_type="CAUSAL_LM") \
         if a.lora_r else None
-    trainer = GRPOTrainer(model=a.model, reward_funcs=[make_reward_fn(a.reward_url, run_id, a.no_change_reward, archive,
-                                                                         a.no_change_shown)], args=cfg,
+    trainer = GRPOTrainer(model=a.model, reward_funcs=[reward_fn], args=cfg,
                           train_dataset=ds, peft_config=peft)
     trainer.train()
     trainer.save_model(a.out)

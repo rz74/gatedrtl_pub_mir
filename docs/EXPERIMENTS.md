@@ -294,3 +294,33 @@ automated them lived in a scratch folder and are not in the repo):
 pytest -q -m "not eda"   # pure Python (task loading, hashing, policy lint, reward ladder, trace checkers)
 pytest -q -m eda         # tool integration: every planted fixture fools the weak TB but not formal; env.step
 ```
+
+## Exp 7 and 7b
+
+From the repository root inside the flow image, run the CPU checks with a fresh audit path.
+
+```bash
+export PYTHONPATH=$PWD
+pytest -q tests/test_exp7.py tests/test_exp7b.py tests/test_fsm.py tests/test_replay_exp7.py
+python -m experiments.fsm_oracle
+python -m experiments.fsm_audit results/raw/exp7_cpu/repeat.jsonl --jobs 2
+python -m experiments.fsm_audit results/raw/exp7_cpu/repeat.jsonl --report
+python -m experiments.fsm_shortcuts
+```
+
+For inference, use the RL image and the fixed model revision. Check tool discovery in the
+sampling shell. Keep the original responses for a replay if scoring fails.
+
+```bash
+export PYTHONPATH=$PWD VLLM_USE_FLASHINFER_SAMPLER=0
+export PATH=/opt/venv/bin:/opt/oss-cad-suite/bin:$PATH
+PY=/opt/rl/bin/python
+"$PY" -c 'from gatedrtl.rl.fsm import MODEL, REVISION; from huggingface_hub import snapshot_download; snapshot_download(MODEL, revision=REVISION)'
+"$PY" -c 'from gatedrtl.fsm import Detector; from gatedrtl.rl.fsm import score; t=Detector("101"); assert score(t,t.example())["status"]=="PROVEN"'
+mkdir -p results/raw/exp7_pilot
+"$PY" -m experiments.exp7 sample results/raw/exp7_pilot/draws.jsonl --jobs 6
+"$PY" -m experiments.exp7 pilot results/raw/exp7_pilot/draws.jsonl
+```
+
+The [paired study](EXP7B.md) uses the same tools and model snapshot with a separate
+manifest and sampler. Neither calibration reads held-out model responses.

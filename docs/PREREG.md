@@ -528,3 +528,20 @@ held-out problems.
   H5c paired per (problem, seed); H5a stated as conditional on the trained models with an all-seeds robustness
   criterion; `sft3f` moved from tested (H5b) to descriptive because its data covers 7 of 30 problems and has no
   reasoning trace.
+
+## Exp 7 — detector calibration
+
+The design was frozen before sampling in the development repository. This mirror records
+the protocol after calibration. The ordered manifest digest is
+`6e3c952dde15f67937adc1c1a96dba210f47f90dd630e349b8fa2b720d110eb2`.
+Use Qwen3-1.7B revision `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`, seed 0, eight draws per
+calibration prompt and proof-only credit. Cross pattern length (8–9 or 10–11) with sampling
+on every edge or only valid edges. Require 15–60% success, at least 12 of 24 mixed groups
+and at most 2% unknown or timed out. Prefer more mixed groups, then proximity to 37.5%,
+then lexical cell ID. Stop if no cell qualifies. Infrastructure errors require recovery
+before analysis. See [calibration](../results/exp7.md).
+
+## Exp 7b — paired module skeleton comparison
+
+See the [frozen design and exact test](EXP7B.md). This separate diagnostic measures whether
+the supplied shell increases proven correctness. It leaves the training hypothesis open.

@@ -56,10 +56,10 @@ def oracle(task, seq):
             yield int(history.endswith(task.pattern))
 
 
-def check(problem, wd):
+def check(problem, wd, *, stimuli=vectors, expected_outputs=oracle):
     t = problem.task
-    seq = list(vectors(t, int(problem.key, 16)))
-    expected = list(oracle(t, seq))
+    seq = list(stimuli(t, int(problem.key, 16)))
+    expected = list(expected_outputs(t, seq))
     if set(expected) != {0, 1}:
         raise ValueError(f"no coverage {problem.key}")
     pins = ", ".join(t.inputs + ["hit"])

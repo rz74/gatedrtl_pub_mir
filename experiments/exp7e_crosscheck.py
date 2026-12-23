@@ -12,7 +12,7 @@ from gatedrtl.tiers.formal_fsm import _source
 from gatedrtl.util import run
 
 
-def check(job):
+def check(job, *, expected_stream=None):
     task, rtl = job
     code = _source(rtl)
     n = len(task.pattern)
@@ -54,6 +54,9 @@ endmodule
     expected = []
     for value in range(2**(n+1)):
         word = format(value, f"0{n+1}b")
+        if expected_stream is not None:
+            expected.append(expected_stream(task, word, n - value % (n+1)))
+            continue
         bits = "0"*n + str(int(word[:-1] == task.pattern)) + str(int(word[1:] == task.pattern))
         if task.enabled:
             pos = n + 1 - value % (n + 1)
@@ -64,7 +67,7 @@ endmodule
     return len(expected), len(expected)*(n+2+2*task.enabled)
 
 
-def audit(folder, jobs, *, schedule=schedule, report=report):
+def audit(folder, jobs, *, schedule=schedule, report=report, checker=check):
     rows = read(folder/"draws.jsonl")
     report(rows, read(folder/"checks.jsonl"))
     unique = {}
@@ -75,7 +78,7 @@ def audit(folder, jobs, *, schedule=schedule, report=report):
                 raise ValueError("source changed")
             unique[p.key, r["rtl_hash"]] = p.task, rtl
     with ProcessPoolExecutor(jobs) as pool:
-        outcomes = list(pool.map(check, unique.values()))
+        outcomes = list(pool.map(checker, unique.values()))
     print("Distinct successes by length", Counter(len(t.pattern) for t, _ in unique.values()))
     print(len(unique), "designs,", sum(count for count, _ in outcomes), "streams,",
           sum(edges for _, edges in outcomes), "edges")

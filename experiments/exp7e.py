@@ -114,7 +114,7 @@ def sample(path, jobs):
     sample_adapters(path, jobs, schedule(), {"sft": folder})
 
 
-def sample_adapters(path, jobs, requests, folders):
+def sample_adapters(path, jobs, requests, folders, *, prompt_parts=None):
     """One engine, one active adapter per block. IDs follow folder insertion order."""
     from vllm import LLM, SamplingParams
     from vllm.lora.request import LoRARequest
@@ -129,13 +129,14 @@ def sample_adapters(path, jobs, requests, folders):
     tok = model.get_tokenizer()
 
     def scored(pair):
-        (p, meta), result = pair
+        (p, meta), prefix, result = pair
         used = result.lora_request
         if (used.lora_int_id if used else 0) != meta["adapter_id"] or (used and used.lora_name != meta["arm"]):
             raise ValueError("adapter routing mismatch")
         out = result.outputs[0]
+        text = prefix + out.text
         return dict(meta, tokens=len(out.token_ids), prompt_tokens=len(result.prompt_token_ids),
-                    finish=out.finish_reason, text=out.text, **score(p.task, out.text))
+                    finish=out.finish_reason, text=text, **score(p.task, text))
 
     with path.open("x") as f, ThreadPoolExecutor(jobs) as pool:
         for j in range(0, len(plan), 32):
@@ -143,12 +144,16 @@ def sample_adapters(path, jobs, requests, folders):
             arm = batch[0][1]["arm"]
             if any(m["arm"] != arm for p, m in batch):
                 raise ValueError("mixed adapter block")
-            prompts = [tok.apply_chat_template(messages(p.task), tokenize=False, add_generation_prompt=True,
-                                               enable_thinking=False) for p, m in batch]
+            parts = [prompt_parts(p, m) if prompt_parts else (messages(p.task), "") for p, m in batch]
+            prompts = []
+            for chat, prefix in parts:
+                prompt = tok.apply_chat_template(chat, tokenize=False, add_generation_prompt=True,
+                                                 enable_thinking=False)
+                prompts.append(prompt + prefix if prefix else prompt)
             params = [SamplingParams(temperature=m["temperature"], top_p=1.0, top_k=-1,
                                      seed=m["sample_seed"], max_tokens=m["cap"]) for p, m in batch]
             outputs = model.generate(prompts, params, lora_request=None if arm == "base" else adapters[arm])
-            for row in pool.map(scored, zip(batch, outputs, strict=True)):
+            for row in pool.map(scored, zip(batch, (prefix for _, prefix in parts), outputs, strict=True)):
                 print(json.dumps(row), file=f, flush=True)
 
 

@@ -109,6 +109,8 @@ def extend_trace(row, problem):
 
 def probe(row, problem, *, last_bit=False):
     report = dict(arm=row["arm"], key=row["key"], draw=row["draw"], status=row["status"])
+    if "condition" in row:
+        report["condition"] = row["condition"]
     if row["status"] == "FAIL":
         c = row["cex"]
         mismatch = first_mismatch(c)

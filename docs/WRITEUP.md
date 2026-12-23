@@ -8,6 +8,8 @@ finding IDs (F12, F34, ...) point to `docs/PUSH_LOG.md`. Pre-registered designs 
 > formal correctness reward helps a supervised model generate overlapping
 > sequence detectors. The [learning study](../results/exp7l.md) and
 > [notation test](../results/exp7m.md) report transfer to new pattern lengths.
+> The [sampling-rule test](../results/exp7n.md) found that the same models
+> rarely adapted to a valid input that can pause sampling.
 
 ## Summary
 

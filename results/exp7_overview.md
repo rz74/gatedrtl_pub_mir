@@ -65,12 +65,24 @@ in English and with an uppercase binary base letter.
 The evidence supports a specific skill. The model reused a detector
 construction when given a usable length. Among 1,092 proven GRPO
 responses to English inputs, 1,041 matched the supervised construction
-after allowing for whitespace and fill-counter width. The results leave
-open whether it can change the transition rule, infer length reliably
-from bare digits or solve another FSM family. These experiments measured
-correctness. The earlier RTL optimization results still stand.
+after allowing for whitespace and fill-counter width.
+Inferring length from bare digits remains difficult.
 
-A useful next comparison would keep the length explicit and change
-which edges count. With a valid input, the detector must preserve history
-on an invalid edge and suppress the output pulse. A model that merely
-resizes the familiar solution would fail this test.
+## Can the model change which edges count?
+
+[Exp 7n](exp7n.md) paired every-edge detection with a valid input
+that requires holding history and clearing the output during a stall.
+The target length stayed explicit. With the same fitted GRPO adapters
+and sampling seeds, 1,089 of 1,152 every-edge attempts proved correct,
+compared with just 12 of 1,152 gated attempts. The supervised adapters
+also struggled with the changed rule.
+
+Across all nine adapters, 1,399 gated responses were formally equivalent
+to ignoring valid entirely. Another 457 implemented the gated update but
+held the previous hit through stalls. This exploratory diagnosis accounts
+for 59.5% of gated counterexamples. A small set of verified demonstrations
+that contrast the two rules could test whether the missing behavior is
+learnable without losing every-edge performance.
+
+These experiments measured correctness. The earlier RTL optimization
+results still stand.

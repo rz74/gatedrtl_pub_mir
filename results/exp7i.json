@@ -1,0 +1,1886 @@
+{
+  "by_method": {
+    "frozen": {
+      "extrapolation": {
+        "comparisons": {
+          "length_minus_plain": {
+            "by_seed": {
+              "2": 0.17708333333333334,
+              "3": 0.2760416666666667,
+              "4": 0.234375
+            },
+            "improved": 13,
+            "proof_delta": 0.22916666666666666,
+            "tied": 0,
+            "worse": 11
+          },
+          "prefix_minus_length": {
+            "by_seed": {
+              "2": 0.5,
+              "3": 0.4583333333333333,
+              "4": 0.46875
+            },
+            "improved": 23,
+            "proof_delta": 0.4756944444444444,
+            "tied": 0,
+            "worse": 1
+          },
+          "prefix_minus_plain": {
+            "by_seed": {
+              "2": 0.6770833333333334,
+              "3": 0.734375,
+              "4": 0.703125
+            },
+            "improved": 24,
+            "proof_delta": 0.7048611111111112,
+            "tied": 0,
+            "worse": 0
+          }
+        },
+        "conditions": {
+          "length": {
+            "history_width": {
+              "different": 88,
+              "same": 439,
+              "unmatched": 49
+            },
+            "overall": {
+              "cutoffs": 0,
+              "distinct_proven": 30,
+              "mixed": 0.5694444444444444,
+              "n": 576,
+              "per_million_tokens": 2353.09861825157,
+              "prompt_tokens": 126720,
+              "proven_given_decided": 0.5235732009925558,
+              "rate": 0.3663194444444444,
+              "reached": 403,
+              "solved": 0.5833333333333334,
+              "status": {
+                "FAIL": 192,
+                "PROVEN": 211,
+                "REJECTED": 173
+              },
+              "tokens": 89669,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "different": 14,
+              "same": 194,
+              "unmatched": 3
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 0,
+                "distinct_proven": 26,
+                "mixed": 0.5833333333333334,
+                "n": 192,
+                "per_million_tokens": 2212.092773830272,
+                "prompt_tokens": 42240,
+                "proven_given_decided": 0.5076923076923077,
+                "rate": 0.34375,
+                "reached": 130,
+                "solved": 0.5833333333333334,
+                "status": {
+                  "FAIL": 64,
+                  "PROVEN": 66,
+                  "REJECTED": 62
+                },
+                "tokens": 29836,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 0,
+                "distinct_proven": 29,
+                "mixed": 0.5416666666666666,
+                "n": 192,
+                "per_million_tokens": 2567.3073674965376,
+                "prompt_tokens": 42240,
+                "proven_given_decided": 0.5428571428571428,
+                "rate": 0.3958333333333333,
+                "reached": 140,
+                "solved": 0.5833333333333334,
+                "status": {
+                  "FAIL": 64,
+                  "PROVEN": 76,
+                  "REJECTED": 52
+                },
+                "tokens": 29603,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 0,
+                "distinct_proven": 25,
+                "mixed": 0.5833333333333334,
+                "n": 192,
+                "per_million_tokens": 2282.500826993053,
+                "prompt_tokens": 42240,
+                "proven_given_decided": 0.518796992481203,
+                "rate": 0.359375,
+                "reached": 133,
+                "solved": 0.5833333333333334,
+                "status": {
+                  "FAIL": 64,
+                  "PROVEN": 69,
+                  "REJECTED": 59
+                },
+                "tokens": 30230,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          },
+          "plain": {
+            "history_width": {
+              "different": 457,
+              "no_code": 5,
+              "same": 91,
+              "unmatched": 23
+            },
+            "overall": {
+              "cutoffs": 5,
+              "distinct_proven": 25,
+              "mixed": 0.6944444444444444,
+              "n": 576,
+              "per_million_tokens": 854.1279245772607,
+              "prompt_tokens": 120960,
+              "proven_given_decided": 0.22701149425287356,
+              "rate": 0.1371527777777778,
+              "reached": 348,
+              "solved": 0.6944444444444444,
+              "status": {
+                "FAIL": 269,
+                "NO_CODE": 5,
+                "PROVEN": 79,
+                "REJECTED": 223
+              },
+              "tokens": 92492,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "same": 79
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 1,
+                "distinct_proven": 22,
+                "mixed": 0.8333333333333334,
+                "n": 192,
+                "per_million_tokens": 1033.458209533652,
+                "prompt_tokens": 40320,
+                "proven_given_decided": 0.24060150375939848,
+                "rate": 0.16666666666666666,
+                "reached": 133,
+                "solved": 0.8333333333333334,
+                "status": {
+                  "FAIL": 101,
+                  "NO_CODE": 1,
+                  "PROVEN": 32,
+                  "REJECTED": 58
+                },
+                "tokens": 30964,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 2,
+                "distinct_proven": 18,
+                "mixed": 0.625,
+                "n": 192,
+                "per_million_tokens": 745.8088783682999,
+                "prompt_tokens": 40320,
+                "proven_given_decided": 0.21904761904761905,
+                "rate": 0.11979166666666667,
+                "reached": 105,
+                "solved": 0.625,
+                "status": {
+                  "FAIL": 82,
+                  "NO_CODE": 2,
+                  "PROVEN": 23,
+                  "REJECTED": 85
+                },
+                "tokens": 30839,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 2,
+                "distinct_proven": 18,
+                "mixed": 0.625,
+                "n": 192,
+                "per_million_tokens": 782.039167128287,
+                "prompt_tokens": 40320,
+                "proven_given_decided": 0.21818181818181817,
+                "rate": 0.125,
+                "reached": 110,
+                "solved": 0.625,
+                "status": {
+                  "FAIL": 86,
+                  "NO_CODE": 2,
+                  "PROVEN": 24,
+                  "REJECTED": 80
+                },
+                "tokens": 30689,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          },
+          "prefix": {
+            "history_width": {
+              "same": 576
+            },
+            "overall": {
+              "cutoffs": 0,
+              "distinct_proven": 49,
+              "mixed": 0.6666666666666666,
+              "n": 576,
+              "per_million_tokens": 6764.201336104099,
+              "prompt_tokens": 136512,
+              "proven_given_decided": 0.8723021582733813,
+              "rate": 0.8420138888888888,
+              "reached": 556,
+              "solved": 1.0,
+              "status": {
+                "FAIL": 71,
+                "PROVEN": 485,
+                "REJECTED": 20
+              },
+              "tokens": 71701,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "same": 485
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 0,
+                "distinct_proven": 44,
+                "mixed": 0.625,
+                "n": 192,
+                "per_million_tokens": 6779.9447560056915,
+                "prompt_tokens": 45504,
+                "proven_given_decided": 0.8756756756756757,
+                "rate": 0.84375,
+                "reached": 185,
+                "solved": 1.0,
+                "status": {
+                  "FAIL": 23,
+                  "PROVEN": 162,
+                  "REJECTED": 7
+                },
+                "tokens": 23894,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 0,
+                "distinct_proven": 43,
+                "mixed": 0.7083333333333334,
+                "n": 192,
+                "per_million_tokens": 6872.276231981227,
+                "prompt_tokens": 45504,
+                "proven_given_decided": 0.8817204301075269,
+                "rate": 0.8541666666666666,
+                "reached": 186,
+                "solved": 1.0,
+                "status": {
+                  "FAIL": 22,
+                  "PROVEN": 164,
+                  "REJECTED": 6
+                },
+                "tokens": 23864,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 0,
+                "distinct_proven": 43,
+                "mixed": 0.6666666666666666,
+                "n": 192,
+                "per_million_tokens": 6640.771833103621,
+                "prompt_tokens": 45504,
+                "proven_given_decided": 0.8594594594594595,
+                "rate": 0.828125,
+                "reached": 185,
+                "solved": 1.0,
+                "status": {
+                  "FAIL": 26,
+                  "PROVEN": 159,
+                  "REJECTED": 7
+                },
+                "tokens": 23943,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          }
+        }
+      },
+      "interpolation": {
+        "comparisons": {
+          "length_minus_plain": {
+            "by_seed": {
+              "2": -0.06770833333333333,
+              "3": -0.015625,
+              "4": -0.046875
+            },
+            "improved": 6,
+            "proof_delta": -0.043402777777777776,
+            "tied": 7,
+            "worse": 11
+          },
+          "prefix_minus_length": {
+            "by_seed": {
+              "2": 0.765625,
+              "3": 0.7552083333333334,
+              "4": 0.75
+            },
+            "improved": 22,
+            "proof_delta": 0.7569444444444444,
+            "tied": 2,
+            "worse": 0
+          },
+          "prefix_minus_plain": {
+            "by_seed": {
+              "2": 0.6979166666666666,
+              "3": 0.7395833333333334,
+              "4": 0.703125
+            },
+            "improved": 22,
+            "proof_delta": 0.7135416666666666,
+            "tied": 2,
+            "worse": 0
+          }
+        },
+        "conditions": {
+          "length": {
+            "history_width": {
+              "different": 473,
+              "no_code": 7,
+              "same": 70,
+              "unmatched": 26
+            },
+            "overall": {
+              "cutoffs": 7,
+              "distinct_proven": 11,
+              "mixed": 0.20833333333333334,
+              "n": 576,
+              "per_million_tokens": 214.97285967646584,
+              "prompt_tokens": 125568,
+              "proven_given_decided": 0.10152284263959391,
+              "rate": 0.034722222222222224,
+              "reached": 197,
+              "solved": 0.20833333333333334,
+              "status": {
+                "FAIL": 177,
+                "NO_CODE": 7,
+                "PROVEN": 20,
+                "REJECTED": 372
+              },
+              "tokens": 93035,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "different": 6,
+              "same": 14
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 2,
+                "distinct_proven": 3,
+                "mixed": 0.125,
+                "n": 192,
+                "per_million_tokens": 95.09922018639448,
+                "prompt_tokens": 41856,
+                "proven_given_decided": 0.045454545454545456,
+                "rate": 0.015625,
+                "reached": 66,
+                "solved": 0.125,
+                "status": {
+                  "FAIL": 63,
+                  "NO_CODE": 2,
+                  "PROVEN": 3,
+                  "REJECTED": 124
+                },
+                "tokens": 31546,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 3,
+                "distinct_proven": 10,
+                "mixed": 0.2916666666666667,
+                "n": 192,
+                "per_million_tokens": 354.8272636366569,
+                "prompt_tokens": 41856,
+                "proven_given_decided": 0.15942028985507245,
+                "rate": 0.057291666666666664,
+                "reached": 69,
+                "solved": 0.2916666666666667,
+                "status": {
+                  "FAIL": 58,
+                  "NO_CODE": 3,
+                  "PROVEN": 11,
+                  "REJECTED": 120
+                },
+                "tokens": 31001,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 2,
+                "distinct_proven": 6,
+                "mixed": 0.20833333333333334,
+                "n": 192,
+                "per_million_tokens": 196.79874048806087,
+                "prompt_tokens": 41856,
+                "proven_given_decided": 0.0967741935483871,
+                "rate": 0.03125,
+                "reached": 62,
+                "solved": 0.20833333333333334,
+                "status": {
+                  "FAIL": 56,
+                  "NO_CODE": 2,
+                  "PROVEN": 6,
+                  "REJECTED": 128
+                },
+                "tokens": 30488,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          },
+          "plain": {
+            "history_width": {
+              "different": 495,
+              "no_code": 1,
+              "same": 55,
+              "unmatched": 25
+            },
+            "overall": {
+              "cutoffs": 1,
+              "distinct_proven": 13,
+              "mixed": 0.4722222222222222,
+              "n": 576,
+              "per_million_tokens": 507.1965555718359,
+              "prompt_tokens": 119808,
+              "proven_given_decided": 0.0967741935483871,
+              "rate": 0.078125,
+              "reached": 465,
+              "solved": 0.4722222222222222,
+              "status": {
+                "FAIL": 420,
+                "NO_CODE": 1,
+                "PROVEN": 45,
+                "REJECTED": 110
+              },
+              "tokens": 88723,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "same": 45
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 0,
+                "distinct_proven": 11,
+                "mixed": 0.4583333333333333,
+                "n": 192,
+                "per_million_tokens": 543.7183538926836,
+                "prompt_tokens": 39936,
+                "proven_given_decided": 0.10191082802547771,
+                "rate": 0.08333333333333333,
+                "reached": 157,
+                "solved": 0.4583333333333333,
+                "status": {
+                  "FAIL": 141,
+                  "PROVEN": 16,
+                  "REJECTED": 35
+                },
+                "tokens": 29427,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 0,
+                "distinct_proven": 11,
+                "mixed": 0.4583333333333333,
+                "n": 192,
+                "per_million_tokens": 471.6663297621454,
+                "prompt_tokens": 39936,
+                "proven_given_decided": 0.09090909090909091,
+                "rate": 0.07291666666666667,
+                "reached": 154,
+                "solved": 0.4583333333333333,
+                "status": {
+                  "FAIL": 140,
+                  "PROVEN": 14,
+                  "REJECTED": 38
+                },
+                "tokens": 29682,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 1,
+                "distinct_proven": 12,
+                "mixed": 0.5,
+                "n": 192,
+                "per_million_tokens": 506.51718781657326,
+                "prompt_tokens": 39936,
+                "proven_given_decided": 0.09740259740259741,
+                "rate": 0.078125,
+                "reached": 154,
+                "solved": 0.5,
+                "status": {
+                  "FAIL": 139,
+                  "NO_CODE": 1,
+                  "PROVEN": 15,
+                  "REJECTED": 37
+                },
+                "tokens": 29614,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          },
+          "prefix": {
+            "history_width": {
+              "same": 576
+            },
+            "overall": {
+              "cutoffs": 0,
+              "distinct_proven": 40,
+              "mixed": 0.6944444444444444,
+              "n": 576,
+              "per_million_tokens": 6430.777475355738,
+              "prompt_tokens": 135360,
+              "proven_given_decided": 0.8201438848920863,
+              "rate": 0.7916666666666666,
+              "reached": 556,
+              "solved": 0.9166666666666666,
+              "status": {
+                "FAIL": 100,
+                "PROVEN": 456,
+                "REJECTED": 20
+              },
+              "tokens": 70909,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "same": 456
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 0,
+                "distinct_proven": 36,
+                "mixed": 0.6666666666666666,
+                "n": 192,
+                "per_million_tokens": 6354.855109303508,
+                "prompt_tokens": 45120,
+                "proven_given_decided": 0.8108108108108109,
+                "rate": 0.78125,
+                "reached": 185,
+                "solved": 0.9166666666666666,
+                "status": {
+                  "FAIL": 35,
+                  "PROVEN": 150,
+                  "REJECTED": 7
+                },
+                "tokens": 23604,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 0,
+                "distinct_proven": 38,
+                "mixed": 0.7083333333333334,
+                "n": 192,
+                "per_million_tokens": 6585.612968591692,
+                "prompt_tokens": 45120,
+                "proven_given_decided": 0.8432432432432433,
+                "rate": 0.8125,
+                "reached": 185,
+                "solved": 0.9166666666666666,
+                "status": {
+                  "FAIL": 29,
+                  "PROVEN": 156,
+                  "REJECTED": 7
+                },
+                "tokens": 23688,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 0,
+                "distinct_proven": 35,
+                "mixed": 0.7083333333333334,
+                "n": 192,
+                "per_million_tokens": 6351.357073294661,
+                "prompt_tokens": 45120,
+                "proven_given_decided": 0.8064516129032258,
+                "rate": 0.78125,
+                "reached": 186,
+                "solved": 0.9166666666666666,
+                "status": {
+                  "FAIL": 36,
+                  "PROVEN": 150,
+                  "REJECTED": 6
+                },
+                "tokens": 23617,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          }
+        }
+      }
+    },
+    "grpo": {
+      "extrapolation": {
+        "comparisons": {
+          "length_minus_plain": {
+            "by_seed": {
+              "2": 0.3229166666666667,
+              "3": 0.3489583333333333,
+              "4": 0.3697916666666667
+            },
+            "decision": "supported",
+            "improved": 15,
+            "p_one_sided": 0.00038933753967285156,
+            "proof_delta": 0.3472222222222222,
+            "tied": 2,
+            "worse": 7
+          },
+          "prefix_minus_length": {
+            "by_seed": {
+              "2": 0.4375,
+              "3": 0.4583333333333333,
+              "4": 0.453125
+            },
+            "decision": "supported",
+            "improved": 19,
+            "p_one_sided": 8.106231689453125e-06,
+            "proof_delta": 0.4496527777777778,
+            "tied": 3,
+            "worse": 2
+          },
+          "prefix_minus_plain": {
+            "by_seed": {
+              "2": 0.7604166666666666,
+              "3": 0.8072916666666666,
+              "4": 0.8229166666666666
+            },
+            "decision": "supported",
+            "improved": 24,
+            "p_one_sided": 5.960464477539063e-08,
+            "proof_delta": 0.796875,
+            "tied": 0,
+            "worse": 0
+          }
+        },
+        "conditions": {
+          "length": {
+            "history_width": {
+              "different": 109,
+              "same": 448,
+              "unmatched": 19
+            },
+            "overall": {
+              "cutoffs": 0,
+              "distinct_proven": 105,
+              "mixed": 0.5416666666666666,
+              "n": 576,
+              "per_million_tokens": 3031.7374447750426,
+              "prompt_tokens": 126720,
+              "proven_given_decided": 0.627039627039627,
+              "rate": 0.4670138888888889,
+              "reached": 429,
+              "solved": 0.6388888888888888,
+              "status": {
+                "FAIL": 160,
+                "PROVEN": 269,
+                "REJECTED": 147
+              },
+              "tokens": 88728,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "different": 19,
+              "same": 249,
+              "unmatched": 1
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 0,
+                "distinct_proven": 54,
+                "mixed": 0.5416666666666666,
+                "n": 192,
+                "per_million_tokens": 3051.7785086975687,
+                "prompt_tokens": 42240,
+                "proven_given_decided": 0.625,
+                "rate": 0.46875,
+                "reached": 144,
+                "solved": 0.6666666666666666,
+                "status": {
+                  "FAIL": 54,
+                  "PROVEN": 90,
+                  "REJECTED": 48
+                },
+                "tokens": 29491,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 0,
+                "distinct_proven": 33,
+                "mixed": 0.5,
+                "n": 192,
+                "per_million_tokens": 3026.2844707402496,
+                "prompt_tokens": 42240,
+                "proven_given_decided": 0.5855263157894737,
+                "rate": 0.4635416666666667,
+                "reached": 152,
+                "solved": 0.5833333333333334,
+                "status": {
+                  "FAIL": 63,
+                  "PROVEN": 89,
+                  "REJECTED": 40
+                },
+                "tokens": 29409,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 0,
+                "distinct_proven": 53,
+                "mixed": 0.5833333333333334,
+                "n": 192,
+                "per_million_tokens": 3017.299181976666,
+                "prompt_tokens": 42240,
+                "proven_given_decided": 0.6766917293233082,
+                "rate": 0.46875,
+                "reached": 133,
+                "solved": 0.6666666666666666,
+                "status": {
+                  "FAIL": 43,
+                  "PROVEN": 90,
+                  "REJECTED": 59
+                },
+                "tokens": 29828,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          },
+          "plain": {
+            "history_width": {
+              "different": 489,
+              "no_code": 2,
+              "same": 77,
+              "unmatched": 8
+            },
+            "overall": {
+              "cutoffs": 2,
+              "distinct_proven": 47,
+              "mixed": 0.5694444444444444,
+              "n": 576,
+              "per_million_tokens": 770.6569571336029,
+              "prompt_tokens": 120960,
+              "proven_given_decided": 0.2123076923076923,
+              "rate": 0.11979166666666667,
+              "reached": 325,
+              "solved": 0.5694444444444444,
+              "status": {
+                "FAIL": 256,
+                "NO_CODE": 2,
+                "PROVEN": 69,
+                "REJECTED": 249
+              },
+              "tokens": 89534,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "same": 69
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 1,
+                "distinct_proven": 21,
+                "mixed": 0.6666666666666666,
+                "n": 192,
+                "per_million_tokens": 938.0548762102583,
+                "prompt_tokens": 40320,
+                "proven_given_decided": 0.25,
+                "rate": 0.14583333333333334,
+                "reached": 112,
+                "solved": 0.6666666666666666,
+                "status": {
+                  "FAIL": 84,
+                  "NO_CODE": 1,
+                  "PROVEN": 28,
+                  "REJECTED": 79
+                },
+                "tokens": 29849,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 0,
+                "distinct_proven": 18,
+                "mixed": 0.6666666666666666,
+                "n": 192,
+                "per_million_tokens": 757.862826828344,
+                "prompt_tokens": 40320,
+                "proven_given_decided": 0.18803418803418803,
+                "rate": 0.11458333333333333,
+                "reached": 117,
+                "solved": 0.6666666666666666,
+                "status": {
+                  "FAIL": 95,
+                  "PROVEN": 22,
+                  "REJECTED": 75
+                },
+                "tokens": 29029,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 1,
+                "distinct_proven": 15,
+                "mixed": 0.375,
+                "n": 192,
+                "per_million_tokens": 619.7807933194155,
+                "prompt_tokens": 40320,
+                "proven_given_decided": 0.19791666666666666,
+                "rate": 0.09895833333333333,
+                "reached": 96,
+                "solved": 0.375,
+                "status": {
+                  "FAIL": 77,
+                  "NO_CODE": 1,
+                  "PROVEN": 19,
+                  "REJECTED": 95
+                },
+                "tokens": 30656,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          },
+          "prefix": {
+            "history_width": {
+              "same": 576
+            },
+            "overall": {
+              "cutoffs": 0,
+              "distinct_proven": 181,
+              "mixed": 0.4861111111111111,
+              "n": 576,
+              "per_million_tokens": 7362.887144231708,
+              "prompt_tokens": 136512,
+              "proven_given_decided": 0.9411764705882353,
+              "rate": 0.9166666666666666,
+              "reached": 561,
+              "solved": 1.0,
+              "status": {
+                "FAIL": 33,
+                "PROVEN": 528,
+                "REJECTED": 15
+              },
+              "tokens": 71711,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "same": 528
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 0,
+                "distinct_proven": 78,
+                "mixed": 0.5833333333333334,
+                "n": 192,
+                "per_million_tokens": 7275.768346226218,
+                "prompt_tokens": 45504,
+                "proven_given_decided": 0.9405405405405406,
+                "rate": 0.90625,
+                "reached": 185,
+                "solved": 1.0,
+                "status": {
+                  "FAIL": 11,
+                  "PROVEN": 174,
+                  "REJECTED": 7
+                },
+                "tokens": 23915,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 0,
+                "distinct_proven": 61,
+                "mixed": 0.4583333333333333,
+                "n": 192,
+                "per_million_tokens": 7410.50868746075,
+                "prompt_tokens": 45504,
+                "proven_given_decided": 0.9315789473684211,
+                "rate": 0.921875,
+                "reached": 190,
+                "solved": 1.0,
+                "status": {
+                  "FAIL": 13,
+                  "PROVEN": 177,
+                  "REJECTED": 2
+                },
+                "tokens": 23885,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 0,
+                "distinct_proven": 100,
+                "mixed": 0.4166666666666667,
+                "n": 192,
+                "per_million_tokens": 7402.45075488269,
+                "prompt_tokens": 45504,
+                "proven_given_decided": 0.9516129032258065,
+                "rate": 0.921875,
+                "reached": 186,
+                "solved": 1.0,
+                "status": {
+                  "FAIL": 9,
+                  "PROVEN": 177,
+                  "REJECTED": 6
+                },
+                "tokens": 23911,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          }
+        }
+      },
+      "interpolation": {
+        "comparisons": {
+          "length_minus_plain": {
+            "by_seed": {
+              "2": -0.125,
+              "3": 0.026041666666666668,
+              "4": -0.026041666666666668
+            },
+            "decision": "not supported",
+            "improved": 7,
+            "p_one_sided": 0.9614877700805664,
+            "proof_delta": -0.041666666666666664,
+            "tied": 4,
+            "worse": 13
+          },
+          "prefix_minus_length": {
+            "by_seed": {
+              "2": 0.8541666666666666,
+              "3": 0.78125,
+              "4": 0.8177083333333334
+            },
+            "decision": "supported",
+            "improved": 24,
+            "p_one_sided": 5.960464477539063e-08,
+            "proof_delta": 0.8177083333333334,
+            "tied": 0,
+            "worse": 0
+          },
+          "prefix_minus_plain": {
+            "by_seed": {
+              "2": 0.7291666666666666,
+              "3": 0.8072916666666666,
+              "4": 0.7916666666666666
+            },
+            "decision": "supported",
+            "improved": 24,
+            "p_one_sided": 5.960464477539063e-08,
+            "proof_delta": 0.7760416666666666,
+            "tied": 0,
+            "worse": 0
+          }
+        },
+        "conditions": {
+          "length": {
+            "history_width": {
+              "different": 482,
+              "no_code": 2,
+              "same": 82,
+              "unmatched": 10
+            },
+            "overall": {
+              "cutoffs": 2,
+              "distinct_proven": 27,
+              "mixed": 0.3055555555555556,
+              "n": 576,
+              "per_million_tokens": 361.1575098189698,
+              "prompt_tokens": 125568,
+              "proven_given_decided": 0.12598425196850394,
+              "rate": 0.05555555555555555,
+              "reached": 254,
+              "solved": 0.3055555555555556,
+              "status": {
+                "FAIL": 222,
+                "NO_CODE": 2,
+                "PROVEN": 32,
+                "REJECTED": 320
+              },
+              "tokens": 88604,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "different": 8,
+              "same": 24
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 1,
+                "distinct_proven": 9,
+                "mixed": 0.25,
+                "n": 192,
+                "per_million_tokens": 298.70560902754727,
+                "prompt_tokens": 41856,
+                "proven_given_decided": 0.13043478260869565,
+                "rate": 0.046875,
+                "reached": 69,
+                "solved": 0.25,
+                "status": {
+                  "FAIL": 60,
+                  "NO_CODE": 1,
+                  "PROVEN": 9,
+                  "REJECTED": 122
+                },
+                "tokens": 30130,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 1,
+                "distinct_proven": 14,
+                "mixed": 0.375,
+                "n": 192,
+                "per_million_tokens": 506.0216577269507,
+                "prompt_tokens": 41856,
+                "proven_given_decided": 0.15625,
+                "rate": 0.078125,
+                "reached": 96,
+                "solved": 0.375,
+                "status": {
+                  "FAIL": 81,
+                  "NO_CODE": 1,
+                  "PROVEN": 15,
+                  "REJECTED": 95
+                },
+                "tokens": 29643,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 0,
+                "distinct_proven": 8,
+                "mixed": 0.2916666666666667,
+                "n": 192,
+                "per_million_tokens": 277.47910235510386,
+                "prompt_tokens": 41856,
+                "proven_given_decided": 0.0898876404494382,
+                "rate": 0.041666666666666664,
+                "reached": 89,
+                "solved": 0.2916666666666667,
+                "status": {
+                  "FAIL": 81,
+                  "PROVEN": 8,
+                  "REJECTED": 103
+                },
+                "tokens": 28831,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          },
+          "plain": {
+            "history_width": {
+              "different": 506,
+              "no_code": 1,
+              "same": 63,
+              "unmatched": 6
+            },
+            "overall": {
+              "cutoffs": 1,
+              "distinct_proven": 34,
+              "mixed": 0.4166666666666667,
+              "n": 576,
+              "per_million_tokens": 642.2091996467849,
+              "prompt_tokens": 119808,
+              "proven_given_decided": 0.12307692307692308,
+              "rate": 0.09722222222222222,
+              "reached": 455,
+              "solved": 0.4166666666666667,
+              "status": {
+                "FAIL": 399,
+                "NO_CODE": 1,
+                "PROVEN": 56,
+                "REJECTED": 120
+              },
+              "tokens": 87199,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "same": 56
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 0,
+                "distinct_proven": 22,
+                "mixed": 0.7083333333333334,
+                "n": 192,
+                "per_million_tokens": 1147.26741760534,
+                "prompt_tokens": 39936,
+                "proven_given_decided": 0.22448979591836735,
+                "rate": 0.171875,
+                "reached": 147,
+                "solved": 0.7083333333333334,
+                "status": {
+                  "FAIL": 114,
+                  "PROVEN": 33,
+                  "REJECTED": 45
+                },
+                "tokens": 28764,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 1,
+                "distinct_proven": 6,
+                "mixed": 0.25,
+                "n": 192,
+                "per_million_tokens": 339.91638057037966,
+                "prompt_tokens": 39936,
+                "proven_given_decided": 0.06451612903225806,
+                "rate": 0.052083333333333336,
+                "reached": 155,
+                "solved": 0.25,
+                "status": {
+                  "FAIL": 145,
+                  "NO_CODE": 1,
+                  "PROVEN": 10,
+                  "REJECTED": 36
+                },
+                "tokens": 29419,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 0,
+                "distinct_proven": 10,
+                "mixed": 0.2916666666666667,
+                "n": 192,
+                "per_million_tokens": 448.02867383512546,
+                "prompt_tokens": 39936,
+                "proven_given_decided": 0.08496732026143791,
+                "rate": 0.06770833333333333,
+                "reached": 153,
+                "solved": 0.2916666666666667,
+                "status": {
+                  "FAIL": 140,
+                  "PROVEN": 13,
+                  "REJECTED": 39
+                },
+                "tokens": 29016,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 1
+          },
+          "prefix": {
+            "history_width": {
+              "no_code": 1,
+              "same": 575
+            },
+            "overall": {
+              "cutoffs": 1,
+              "distinct_proven": 158,
+              "mixed": 0.4166666666666667,
+              "n": 576,
+              "per_million_tokens": 7016.3202678197795,
+              "prompt_tokens": 135360,
+              "proven_given_decided": 0.8982142857142857,
+              "rate": 0.8732638888888888,
+              "reached": 560,
+              "solved": 0.9583333333333334,
+              "status": {
+                "FAIL": 57,
+                "NO_CODE": 1,
+                "PROVEN": 503,
+                "REJECTED": 15
+              },
+              "tokens": 71690,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "same": 503
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 0,
+                "distinct_proven": 69,
+                "mixed": 0.4166666666666667,
+                "n": 192,
+                "per_million_tokens": 7285.744367235207,
+                "prompt_tokens": 45120,
+                "proven_given_decided": 0.9251336898395722,
+                "rate": 0.9010416666666666,
+                "reached": 187,
+                "solved": 1.0,
+                "status": {
+                  "FAIL": 14,
+                  "PROVEN": 173,
+                  "REJECTED": 5
+                },
+                "tokens": 23745,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 0,
+                "distinct_proven": 47,
+                "mixed": 0.3333333333333333,
+                "n": 192,
+                "per_million_tokens": 6999.236446933061,
+                "prompt_tokens": 45120,
+                "proven_given_decided": 0.8823529411764706,
+                "rate": 0.859375,
+                "reached": 187,
+                "solved": 0.9166666666666666,
+                "status": {
+                  "FAIL": 22,
+                  "PROVEN": 165,
+                  "REJECTED": 5
+                },
+                "tokens": 23574,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 1,
+                "distinct_proven": 86,
+                "mixed": 0.5,
+                "n": 192,
+                "per_million_tokens": 6770.341799679947,
+                "prompt_tokens": 45120,
+                "proven_given_decided": 0.8870967741935484,
+                "rate": 0.859375,
+                "reached": 186,
+                "solved": 0.9583333333333334,
+                "status": {
+                  "FAIL": 21,
+                  "NO_CODE": 1,
+                  "PROVEN": 165,
+                  "REJECTED": 5
+                },
+                "tokens": 24371,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 1
+          }
+        }
+      }
+    },
+    "sft": {
+      "extrapolation": {
+        "comparisons": {
+          "length_minus_plain": {
+            "by_seed": {
+              "2": 0.25,
+              "3": 0.3802083333333333,
+              "4": 0.3854166666666667
+            },
+            "improved": 15,
+            "proof_delta": 0.3385416666666667,
+            "tied": 3,
+            "worse": 6
+          },
+          "prefix_minus_length": {
+            "by_seed": {
+              "2": 0.6510416666666666,
+              "3": 0.4479166666666667,
+              "4": 0.5104166666666666
+            },
+            "improved": 24,
+            "proof_delta": 0.5364583333333334,
+            "tied": 0,
+            "worse": 0
+          },
+          "prefix_minus_plain": {
+            "by_seed": {
+              "2": 0.9010416666666666,
+              "3": 0.828125,
+              "4": 0.8958333333333334
+            },
+            "improved": 24,
+            "proof_delta": 0.875,
+            "tied": 0,
+            "worse": 0
+          }
+        },
+        "conditions": {
+          "length": {
+            "history_width": {
+              "different": 183,
+              "same": 376,
+              "unmatched": 17
+            },
+            "overall": {
+              "cutoffs": 0,
+              "distinct_proven": 36,
+              "mixed": 0.4861111111111111,
+              "n": 576,
+              "per_million_tokens": 2731.680666530083,
+              "prompt_tokens": 126720,
+              "proven_given_decided": 0.5647058823529412,
+              "rate": 0.4166666666666667,
+              "reached": 425,
+              "solved": 0.6111111111111112,
+              "status": {
+                "FAIL": 185,
+                "PROVEN": 240,
+                "REJECTED": 151
+              },
+              "tokens": 87858,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "different": 33,
+              "same": 207
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 0,
+                "distinct_proven": 27,
+                "mixed": 0.5416666666666666,
+                "n": 192,
+                "per_million_tokens": 1942.2768937199714,
+                "prompt_tokens": 42240,
+                "proven_given_decided": 0.44881889763779526,
+                "rate": 0.296875,
+                "reached": 127,
+                "solved": 0.5416666666666666,
+                "status": {
+                  "FAIL": 70,
+                  "PROVEN": 57,
+                  "REJECTED": 65
+                },
+                "tokens": 29347,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 0,
+                "distinct_proven": 25,
+                "mixed": 0.4583333333333333,
+                "n": 192,
+                "per_million_tokens": 3318.962567576815,
+                "prompt_tokens": 42240,
+                "proven_given_decided": 0.6217948717948718,
+                "rate": 0.5052083333333334,
+                "reached": 156,
+                "solved": 0.7083333333333334,
+                "status": {
+                  "FAIL": 59,
+                  "PROVEN": 97,
+                  "REJECTED": 36
+                },
+                "tokens": 29226,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 0,
+                "distinct_proven": 21,
+                "mixed": 0.4583333333333333,
+                "n": 192,
+                "per_million_tokens": 2936.656991633942,
+                "prompt_tokens": 42240,
+                "proven_given_decided": 0.6056338028169014,
+                "rate": 0.4479166666666667,
+                "reached": 142,
+                "solved": 0.5833333333333334,
+                "status": {
+                  "FAIL": 56,
+                  "PROVEN": 86,
+                  "REJECTED": 50
+                },
+                "tokens": 29285,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          },
+          "plain": {
+            "history_width": {
+              "different": 526,
+              "same": 47,
+              "unmatched": 3
+            },
+            "overall": {
+              "cutoffs": 0,
+              "distinct_proven": 18,
+              "mixed": 0.4583333333333333,
+              "n": 576,
+              "per_million_tokens": 515.9662902023734,
+              "prompt_tokens": 120960,
+              "proven_given_decided": 0.14376996805111822,
+              "rate": 0.078125,
+              "reached": 313,
+              "solved": 0.4583333333333333,
+              "status": {
+                "FAIL": 268,
+                "PROVEN": 45,
+                "REJECTED": 263
+              },
+              "tokens": 87215,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "same": 45
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 0,
+                "distinct_proven": 8,
+                "mixed": 0.3333333333333333,
+                "n": 192,
+                "per_million_tokens": 309.4697751186301,
+                "prompt_tokens": 40320,
+                "proven_given_decided": 0.09278350515463918,
+                "rate": 0.046875,
+                "reached": 97,
+                "solved": 0.3333333333333333,
+                "status": {
+                  "FAIL": 88,
+                  "PROVEN": 9,
+                  "REJECTED": 95
+                },
+                "tokens": 29082,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 0,
+                "distinct_proven": 16,
+                "mixed": 0.6666666666666666,
+                "n": 192,
+                "per_million_tokens": 826.360913128809,
+                "prompt_tokens": 40320,
+                "proven_given_decided": 0.20512820512820512,
+                "rate": 0.125,
+                "reached": 117,
+                "solved": 0.6666666666666666,
+                "status": {
+                  "FAIL": 93,
+                  "PROVEN": 24,
+                  "REJECTED": 75
+                },
+                "tokens": 29043,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 0,
+                "distinct_proven": 9,
+                "mixed": 0.375,
+                "n": 192,
+                "per_million_tokens": 412.5128910278446,
+                "prompt_tokens": 40320,
+                "proven_given_decided": 0.12121212121212122,
+                "rate": 0.0625,
+                "reached": 99,
+                "solved": 0.375,
+                "status": {
+                  "FAIL": 87,
+                  "PROVEN": 12,
+                  "REJECTED": 93
+                },
+                "tokens": 29090,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          },
+          "prefix": {
+            "history_width": {
+              "same": 576
+            },
+            "overall": {
+              "cutoffs": 0,
+              "distinct_proven": 39,
+              "mixed": 0.3055555555555556,
+              "n": 576,
+              "per_million_tokens": 7655.836006135825,
+              "prompt_tokens": 136512,
+              "proven_given_decided": 0.9648506151142355,
+              "rate": 0.953125,
+              "reached": 569,
+              "solved": 1.0,
+              "status": {
+                "FAIL": 20,
+                "PROVEN": 549,
+                "REJECTED": 7
+              },
+              "tokens": 71710,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "same": 549
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 0,
+                "distinct_proven": 38,
+                "mixed": 0.2916666666666667,
+                "n": 192,
+                "per_million_tokens": 7609.013754755633,
+                "prompt_tokens": 45504,
+                "proven_given_decided": 0.9578947368421052,
+                "rate": 0.9479166666666666,
+                "reached": 190,
+                "solved": 1.0,
+                "status": {
+                  "FAIL": 8,
+                  "PROVEN": 182,
+                  "REJECTED": 2
+                },
+                "tokens": 23919,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 0,
+                "distinct_proven": 36,
+                "mixed": 0.3333333333333333,
+                "n": 192,
+                "per_million_tokens": 7660.429486374482,
+                "prompt_tokens": 45504,
+                "proven_given_decided": 0.9631578947368421,
+                "rate": 0.953125,
+                "reached": 190,
+                "solved": 1.0,
+                "status": {
+                  "FAIL": 7,
+                  "PROVEN": 183,
+                  "REJECTED": 2
+                },
+                "tokens": 23889,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 0,
+                "distinct_proven": 36,
+                "mixed": 0.2916666666666667,
+                "n": 192,
+                "per_million_tokens": 7698.100577357543,
+                "prompt_tokens": 45504,
+                "proven_given_decided": 0.9735449735449735,
+                "rate": 0.9583333333333334,
+                "reached": 189,
+                "solved": 1.0,
+                "status": {
+                  "FAIL": 5,
+                  "PROVEN": 184,
+                  "REJECTED": 3
+                },
+                "tokens": 23902,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          }
+        }
+      },
+      "interpolation": {
+        "comparisons": {
+          "length_minus_plain": {
+            "by_seed": {
+              "2": -0.036458333333333336,
+              "3": -0.020833333333333332,
+              "4": -0.020833333333333332
+            },
+            "improved": 2,
+            "proof_delta": -0.026041666666666668,
+            "tied": 10,
+            "worse": 12
+          },
+          "prefix_minus_length": {
+            "by_seed": {
+              "2": 0.875,
+              "3": 0.8802083333333334,
+              "4": 0.8854166666666666
+            },
+            "improved": 23,
+            "proof_delta": 0.8802083333333334,
+            "tied": 1,
+            "worse": 0
+          },
+          "prefix_minus_plain": {
+            "by_seed": {
+              "2": 0.8385416666666666,
+              "3": 0.859375,
+              "4": 0.8645833333333334
+            },
+            "improved": 23,
+            "proof_delta": 0.8541666666666666,
+            "tied": 1,
+            "worse": 0
+          }
+        },
+        "conditions": {
+          "length": {
+            "history_width": {
+              "different": 503,
+              "same": 67,
+              "unmatched": 6
+            },
+            "overall": {
+              "cutoffs": 0,
+              "distinct_proven": 5,
+              "mixed": 0.1388888888888889,
+              "n": 576,
+              "per_million_tokens": 126.84794391014553,
+              "prompt_tokens": 125568,
+              "proven_given_decided": 0.10377358490566038,
+              "rate": 0.019097222222222224,
+              "reached": 106,
+              "solved": 0.1388888888888889,
+              "status": {
+                "FAIL": 95,
+                "PROVEN": 11,
+                "REJECTED": 470
+              },
+              "tokens": 86718,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "same": 11
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 0,
+                "distinct_proven": 4,
+                "mixed": 0.16666666666666666,
+                "n": 192,
+                "per_million_tokens": 138.39872673171408,
+                "prompt_tokens": 41856,
+                "proven_given_decided": 0.08888888888888889,
+                "rate": 0.020833333333333332,
+                "reached": 45,
+                "solved": 0.16666666666666666,
+                "status": {
+                  "FAIL": 41,
+                  "PROVEN": 4,
+                  "REJECTED": 147
+                },
+                "tokens": 28902,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 0,
+                "distinct_proven": 3,
+                "mixed": 0.125,
+                "n": 192,
+                "per_million_tokens": 138.4705923079586,
+                "prompt_tokens": 41856,
+                "proven_given_decided": 0.14285714285714285,
+                "rate": 0.020833333333333332,
+                "reached": 28,
+                "solved": 0.125,
+                "status": {
+                  "FAIL": 24,
+                  "PROVEN": 4,
+                  "REJECTED": 164
+                },
+                "tokens": 28887,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 0,
+                "distinct_proven": 3,
+                "mixed": 0.125,
+                "n": 192,
+                "per_million_tokens": 103.70216737529815,
+                "prompt_tokens": 41856,
+                "proven_given_decided": 0.09090909090909091,
+                "rate": 0.015625,
+                "reached": 33,
+                "solved": 0.125,
+                "status": {
+                  "FAIL": 30,
+                  "PROVEN": 3,
+                  "REJECTED": 159
+                },
+                "tokens": 28929,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          },
+          "plain": {
+            "history_width": {
+              "different": 543,
+              "same": 30,
+              "unmatched": 3
+            },
+            "overall": {
+              "cutoffs": 0,
+              "distinct_proven": 13,
+              "mixed": 0.3472222222222222,
+              "n": 576,
+              "per_million_tokens": 301.01302460202606,
+              "prompt_tokens": 119808,
+              "proven_given_decided": 0.05019305019305019,
+              "rate": 0.04513888888888889,
+              "reached": 518,
+              "solved": 0.3472222222222222,
+              "status": {
+                "FAIL": 492,
+                "PROVEN": 26,
+                "REJECTED": 58
+              },
+              "tokens": 86375,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "same": 26
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 0,
+                "distinct_proven": 10,
+                "mixed": 0.4166666666666667,
+                "n": 192,
+                "per_million_tokens": 382.09038174302685,
+                "prompt_tokens": 39936,
+                "proven_given_decided": 0.06395348837209303,
+                "rate": 0.057291666666666664,
+                "reached": 172,
+                "solved": 0.4166666666666667,
+                "status": {
+                  "FAIL": 161,
+                  "PROVEN": 11,
+                  "REJECTED": 20
+                },
+                "tokens": 28789,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 0,
+                "distinct_proven": 8,
+                "mixed": 0.3333333333333333,
+                "n": 192,
+                "per_million_tokens": 277.8163633838033,
+                "prompt_tokens": 39936,
+                "proven_given_decided": 0.04395604395604396,
+                "rate": 0.041666666666666664,
+                "reached": 182,
+                "solved": 0.3333333333333333,
+                "status": {
+                  "FAIL": 174,
+                  "PROVEN": 8,
+                  "REJECTED": 10
+                },
+                "tokens": 28796,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 0,
+                "distinct_proven": 7,
+                "mixed": 0.2916666666666667,
+                "n": 192,
+                "per_million_tokens": 243.13997915943037,
+                "prompt_tokens": 39936,
+                "proven_given_decided": 0.042682926829268296,
+                "rate": 0.036458333333333336,
+                "reached": 164,
+                "solved": 0.2916666666666667,
+                "status": {
+                  "FAIL": 157,
+                  "PROVEN": 7,
+                  "REJECTED": 28
+                },
+                "tokens": 28790,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          },
+          "prefix": {
+            "history_width": {
+              "same": 576
+            },
+            "overall": {
+              "cutoffs": 0,
+              "distinct_proven": 31,
+              "mixed": 0.16666666666666666,
+              "n": 576,
+              "per_million_tokens": 7312.252964426877,
+              "prompt_tokens": 135360,
+              "proven_given_decided": 0.9040139616055847,
+              "rate": 0.8993055555555556,
+              "reached": 573,
+              "solved": 0.9305555555555556,
+              "status": {
+                "FAIL": 55,
+                "PROVEN": 518,
+                "REJECTED": 3
+              },
+              "tokens": 70840,
+              "unresolved": 0.0
+            },
+            "proven_history_width": {
+              "same": 518
+            },
+            "seeds": {
+              "2": {
+                "cutoffs": 0,
+                "distinct_proven": 27,
+                "mixed": 0.16666666666666666,
+                "n": 192,
+                "per_million_tokens": 7284.740163483122,
+                "prompt_tokens": 45120,
+                "proven_given_decided": 0.900523560209424,
+                "rate": 0.8958333333333334,
+                "reached": 191,
+                "solved": 0.9166666666666666,
+                "status": {
+                  "FAIL": 19,
+                  "PROVEN": 172,
+                  "REJECTED": 1
+                },
+                "tokens": 23611,
+                "unresolved": 0.0
+              },
+              "3": {
+                "cutoffs": 0,
+                "distinct_proven": 29,
+                "mixed": 0.125,
+                "n": 192,
+                "per_million_tokens": 7325.231824533175,
+                "prompt_tokens": 45120,
+                "proven_given_decided": 0.9057591623036649,
+                "rate": 0.9010416666666666,
+                "reached": 191,
+                "solved": 0.9166666666666666,
+                "status": {
+                  "FAIL": 18,
+                  "PROVEN": 173,
+                  "REJECTED": 1
+                },
+                "tokens": 23617,
+                "unresolved": 0.0
+              },
+              "4": {
+                "cutoffs": 0,
+                "distinct_proven": 28,
+                "mixed": 0.20833333333333334,
+                "n": 192,
+                "per_million_tokens": 7326.782991699136,
+                "prompt_tokens": 45120,
+                "proven_given_decided": 0.9057591623036649,
+                "rate": 0.9010416666666666,
+                "reached": 191,
+                "solved": 0.9583333333333334,
+                "status": {
+                  "FAIL": 18,
+                  "PROVEN": 173,
+                  "REJECTED": 1
+                },
+                "tokens": 23612,
+                "unresolved": 0.0
+              }
+            },
+            "witness_recoveries": 0
+          }
+        }
+      }
+    }
+  },
+  "manifest": "5941bbbfc15196d8b05d8d99c68dcdb7bf32ff5bd1e6fa084a601291a729d741",
+  "primary": {
+    "length_minus_plain": "not supported",
+    "prefix_minus_length": "supported",
+    "prefix_minus_plain": "supported"
+  }
+}

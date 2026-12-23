@@ -30,9 +30,9 @@ def digits(pattern, rtl):
     return "other"
 
 
-def summarize(rows):
+def summarize(rows, study=exp7i):
     result = {}
-    for r, (p, _) in zip(rows, exp7i.schedule(), strict=True):
+    for r, (p, _) in zip(rows, study.schedule(), strict=True):
         method, _ = exp7i.ARMS[r["arm"]]
         word = p.task.pattern
         cell = result.setdefault(method, {}).setdefault(len(word), {}).setdefault(r["condition"], {})
@@ -55,13 +55,19 @@ def summarize(rows):
     return result
 
 
-def aggregate(verified):
+def aggregate(verified, study=exp7i):
     rows = exp7i.read(verified/"draws.jsonl")
-    exp7i.report(rows, exp7i.read(verified/"checks.jsonl"))
-    return summarize(rows)
+    study.report(rows, exp7i.read(verified/"checks.jsonl"))
+    return summarize(rows, study)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("verified", type=Path)
-    print(json.dumps(aggregate(parser.parse_args().verified), indent=2, sort_keys=True))
+    parser.add_argument("--study", choices=("exp7i", "exp7j"), default="exp7i")
+    args = parser.parse_args()
+    if args.study == "exp7j":
+        from experiments import exp7j as study
+    else:
+        study = exp7i
+    print(json.dumps(aggregate(args.verified, study), indent=2, sort_keys=True))

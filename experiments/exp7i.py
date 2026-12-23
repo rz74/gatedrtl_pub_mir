@@ -4,7 +4,9 @@ import json
 import shutil
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
-from functools import lru_cache
+from dataclasses import dataclass
+from functools import lru_cache, partial
+from typing import Callable
 from pathlib import Path
 
 from experiments import exp7b, exp7e, exp7e_audit, exp7e_crosscheck, exp7f, exp7g, exp7h, exp7h_prefix
@@ -80,63 +82,78 @@ def prompt_parts(p, meta):
     return chat, prefix
 
 
-@lru_cache
-def fingerprint():
-    return digest(["exp7i", REVISION, CHECKPOINTS, list(ARMS), GROUP, MAX_TOKENS,
-                   [(p.record(), [prompt_parts(p, {"condition": c}) for c in CONDITIONS]) for p in problems()]])
-
-
-def schedule():
-    draws = [(p, i) for p in problems() for i in range(GROUP)]
-    arms = list(ARMS)
-    for j in range(0, len(draws), 32):
-        block = j//32
-        shift = block % len(arms)
-        for arm in arms[shift:]+arms[:shift]:
-            offset = (block + arms.index(arm)) % len(CONDITIONS)
-            for condition in CONDITIONS[offset:]+CONDITIONS[:offset]:
-                for p, i in draws[j:j+32]:
-                    yield p, dict(manifest=fingerprint(), key=p.key, split=p.split, cell=p.cell,
-                                  arm=arm, adapter_id=arms.index(arm)+1, revision=REVISION, condition=condition,
-                                  seed=ARMS[arm][1], draw=i, temperature=1., cap=MAX_TOKENS,
-                                  sample_seed=int(digest(["exp7i", p.key, i])[:8], 16) % 2**31)
-
-
-def sample(path, root, jobs):
-    exp7e.sample_adapters(path, jobs, schedule(), folders(root), prompt_parts=prompt_parts)
-
-
 def prompt_size(p, condition):
     # Pinned tokenizer with thinking off. A supplied assistant prefix counts as input.
     return {12: 208, 14: 210}[len(p.task.pattern)] + {"plain": 0, "length": 10, "prefix": 27}[condition]
 
 
-def audit(jobs):
+@dataclass(frozen=True)
+class Design:
+    tag: str
+    conditions: tuple
+    pairs: tuple
+    problems: Callable
+    prompt_parts: Callable
+    prompt_size: Callable
+
+
+ORIGINAL = Design("exp7i", CONDITIONS, PAIRS, problems, prompt_parts, prompt_size)
+
+
+@lru_cache
+def fingerprint(design=ORIGINAL):
+    return digest([design.tag, REVISION, CHECKPOINTS, list(ARMS), GROUP, MAX_TOKENS,
+                   [(p.record(), [design.prompt_parts(p, {"condition": c}) for c in design.conditions])
+                    for p in design.problems()]])
+
+
+def schedule(design=ORIGINAL):
+    draws = [(p, i) for p in design.problems() for i in range(GROUP)]
+    arms = list(ARMS)
+    for j in range(0, len(draws), 32):
+        block = j//32
+        shift = block % len(arms)
+        for arm in arms[shift:]+arms[:shift]:
+            offset = (block + arms.index(arm)) % len(design.conditions)
+            for condition in design.conditions[offset:]+design.conditions[:offset]:
+                for p, i in draws[j:j+32]:
+                    yield p, dict(manifest=fingerprint(design), key=p.key, split=p.split, cell=p.cell,
+                                  arm=arm, adapter_id=arms.index(arm)+1, revision=REVISION, condition=condition,
+                                  seed=ARMS[arm][1], draw=i, temperature=1., cap=MAX_TOKENS,
+                                  sample_seed=int(digest([design.tag, p.key, i])[:8], 16) % 2**31)
+
+
+def sample(path, root, jobs, design=ORIGINAL):
+    exp7e.sample_adapters(path, jobs, schedule(design), folders(root), prompt_parts=design.prompt_parts)
+
+
+def audit(jobs, design=ORIGINAL):
     controls = []
-    for p in problems():
+    for p in design.problems():
         answer = f"```sv\n{p.task.example()}```"
-        _, prefix = prompt_parts(p, dict(condition="prefix"))
-        if not answer.startswith(prefix):
-            raise ValueError("prefill diverges from the demonstrated declaration")
+        for c in design.conditions:
+            _, prefix = design.prompt_parts(p, dict(condition=c))
+            if not answer.startswith(prefix):
+                raise ValueError("prefill diverges from the demonstrated declaration")
         controls.append((p, answer))
     with ProcessPoolExecutor(jobs) as pool:
         stats = list(pool.map(exp7e_audit.audit, controls))
-    print(fingerprint(), len(stats), "proven controls,", sum(n for n, _ in stats), "edges,",
+    print(fingerprint(design), len(stats), "proven controls,", sum(n for n, _ in stats), "edges,",
           sum(h for _, h in stats), "hits")
 
 
-def validate(r, check, p, meta):
+def validate(r, check, p, meta, design=ORIGINAL):
     if any(r.get(k) != v for k, v in meta.items()):
         raise ValueError("unexpected draw or metadata")
     if any(r[k] != check[k] for k in ("key", "arm", "condition", "draw", "status")):
         raise ValueError("misaligned replay")
     if (r["status"] not in exp7b.DECIDED | {"REJECTED", "NO_CODE", "UNKNOWN", "TIMEOUT"}
             or r["reward"] != int(r["status"] == "PROVEN") or r["finish"] not in {"length", "stop"}
-            or not 0 <= r["tokens"] <= MAX_TOKENS or r["prompt_tokens"] != prompt_size(p, meta["condition"])):
+            or not 0 <= r["tokens"] <= MAX_TOKENS or r["prompt_tokens"] != design.prompt_size(p, meta["condition"])):
         raise ValueError("invalid result or infrastructure failure")
     if r["reward"] and not (check["all_vectors"] and check["context"] and all(check["context"].values())):
         raise ValueError("simulation disagrees with proof")
-    _, prefix = prompt_parts(p, meta)
+    _, prefix = design.prompt_parts(p, meta)
     if not r["text"].startswith(prefix):
         raise ValueError("missing supplied declaration")
     if r["status"] == "NO_CODE":
@@ -156,7 +173,7 @@ def summarize(part):
                 witness_recoveries=sum("original_error" in r for r in rows))
 
 
-def contrast(group, summaries, control, treatment, *, test):
+def contrast(group, summaries, control, treatment, *, test, comparisons):
     totals, seeds = Counter(), Counter()
     unresolved = False
     for c, sign in ((control, -1), (treatment, 1)):
@@ -171,35 +188,38 @@ def contrast(group, summaries, control, treatment, *, test):
                   worse=sum(v < 0 for v in totals.values()))
     if test:
         p = exp7b.sign_flip(list(totals.values()))
-        passed = delta >= .05 and min(seeds.values()) >= 0 and p < .05/len(PAIRS)
+        passed = delta >= .05 and min(seeds.values()) >= 0 and p < .05/comparisons
         result.update(p_one_sided=p, decision="inconclusive" if unresolved else
                       "supported" if passed else "not supported")
     return result
 
 
-def report(rows, checks):
+def report(rows, checks, design=ORIGINAL):
     groups = defaultdict(lambda: defaultdict(list))
-    for r, check, (p, meta) in zip(rows, checks, schedule(), strict=True):
-        label = validate(r, check, p, meta)
+    for r, check, (p, meta) in zip(rows, checks, schedule(design), strict=True):
+        label = validate(r, check, p, meta, design)
         method, _ = ARMS[r["arm"]]
         groups[method, p.split][r["condition"]].append((r, label))
     by_method = {method: {} for method in METHODS}
     for (method, split), group in groups.items():
-        summaries = {c: summarize(group[c]) for c in CONDITIONS}
+        summaries = {c: summarize(group[c]) for c in design.conditions}
         by_method[method][split] = dict(
             conditions=summaries,
-            comparisons={f"{b}_minus_{a}": contrast(group, summaries, a, b, test=method == "grpo")
-                         for a, b in PAIRS})
+            comparisons={f"{b}_minus_{a}": contrast(group, summaries, a, b, test=method == "grpo",
+                                                      comparisons=len(design.pairs))
+                         for a, b in design.pairs})
     primary = {}
-    for a, b in PAIRS:
+    for a, b in design.pairs:
         name = f"{b}_minus_{a}"
         decisions = {d["comparisons"][name]["decision"] for d in by_method["grpo"].values()}
         primary[name] = ("inconclusive" if "inconclusive" in decisions else
                          "supported" if decisions == {"supported"} else "not supported")
-    return dict(manifest=fingerprint(), primary=primary, by_method=by_method)
+    return dict(manifest=fingerprint(design), primary=primary, by_method=by_method)
 
 
-def main():
+def main(design=ORIGINAL):
+    requests = partial(schedule, design)
+    analyze = partial(report, design=design)
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["stage", "audit", "sample", "verify", "analyze", "crosscheck"])
     ap.add_argument("path", type=Path, nargs="?")
@@ -216,19 +236,19 @@ def main():
             ap.error("need --starts and --fits")
         stage(a.path, a.starts, a.fits)
     elif a.mode == "audit":
-        audit(a.jobs)
+        audit(a.jobs, design)
     elif a.mode == "sample":
         if not a.adapters:
             ap.error("need --adapters")
-        sample(a.path, a.adapters, a.jobs)
+        sample(a.path, a.adapters, a.jobs, design)
     elif a.mode == "verify":
         if not a.dest:
             ap.error("need --dest")
-        print(exp7e.verify(a.path, a.dest, a.jobs, schedule=schedule, report=report)["primary"])
+        print(exp7e.verify(a.path, a.dest, a.jobs, schedule=requests, report=analyze)["primary"])
     elif a.mode == "crosscheck":
-        exp7e_crosscheck.audit(a.path, a.jobs, schedule=schedule, report=report)
+        exp7e_crosscheck.audit(a.path, a.jobs, schedule=requests, report=analyze)
     else:
-        data = report(read(a.path/"draws.jsonl"), read(a.path/"checks.jsonl"))
+        data = analyze(read(a.path/"draws.jsonl"), read(a.path/"checks.jsonl"))
         print(json.dumps(data, indent=2, sort_keys=True))
 
 

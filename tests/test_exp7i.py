@@ -128,7 +128,7 @@ def test_all_requests_with_mock_engine_and_replay(monkeypatch, tmp_path):
     monkeypatch.setitem(sys.modules, "vllm", SimpleNamespace(LLM=Engine, SamplingParams=SimpleNamespace))
     monkeypatch.setitem(sys.modules, "vllm.lora.request", SimpleNamespace(LoRARequest=request))
     monkeypatch.setattr(exp7e, "weights", lambda: "mock")
-    monkeypatch.setattr(study, "folders", lambda root: {a: root/a for a in study.ARMS})
+    monkeypatch.setattr(study, "folders", lambda root, hashes: {a: root/a for a in study.ARMS})
     path = tmp_path/"draws.jsonl"
     study.sample(path, tmp_path, 2)
     assert next(expected, None) is None

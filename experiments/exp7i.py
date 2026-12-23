@@ -38,16 +38,16 @@ CHECKPOINTS = {
 }
 
 
-def folders(root):
+def folders(root, checkpoints=CHECKPOINTS):
     """Accept only the nine frozen weight/config pairs, in the routing order used in Exp 7h."""
     paths = {arm: root/arm for arm in ARMS}
     for arm, folder in paths.items():
-        if tuple(exp7g.sha(folder/"adapter"/f) for f in FILES) != CHECKPOINTS[arm]:
+        if tuple(exp7g.sha(folder/"adapter"/f) for f in FILES) != checkpoints[arm]:
             raise ValueError(f"changed checkpoint {arm}")
     return paths
 
 
-def stage(root, starts, fits):
+def stage(root, starts, fits, checkpoints=CHECKPOINTS):
     root.mkdir(exist_ok=False)
     for arm, (method, seed) in ARMS.items():
         source = exp7g.start(starts, seed) if method == "frozen" else fits/arm/"adapter"
@@ -55,7 +55,7 @@ def stage(root, starts, fits):
         dest.mkdir(parents=True)
         for name in FILES:
             shutil.copyfile(source/name, dest/name)
-    folders(root)
+    folders(root, checkpoints)
 
 
 @lru_cache
@@ -95,6 +95,7 @@ class Design:
     problems: Callable
     prompt_parts: Callable
     prompt_size: Callable
+    checkpoints: tuple = tuple(CHECKPOINTS.items())
 
 
 ORIGINAL = Design("exp7i", CONDITIONS, PAIRS, problems, prompt_parts, prompt_size)
@@ -102,7 +103,7 @@ ORIGINAL = Design("exp7i", CONDITIONS, PAIRS, problems, prompt_parts, prompt_siz
 
 @lru_cache
 def fingerprint(design=ORIGINAL):
-    return digest([design.tag, REVISION, CHECKPOINTS, list(ARMS), GROUP, MAX_TOKENS,
+    return digest([design.tag, REVISION, dict(design.checkpoints), list(ARMS), GROUP, MAX_TOKENS,
                    [(p.record(), [design.prompt_parts(p, {"condition": c}) for c in design.conditions])
                     for p in design.problems()]])
 
@@ -124,7 +125,8 @@ def schedule(design=ORIGINAL):
 
 
 def sample(path, root, jobs, design=ORIGINAL):
-    exp7e.sample_adapters(path, jobs, schedule(design), folders(root), prompt_parts=design.prompt_parts)
+    paths = folders(root, dict(design.checkpoints))
+    exp7e.sample_adapters(path, jobs, schedule(design), paths, prompt_parts=design.prompt_parts)
 
 
 def audit(jobs, design=ORIGINAL):
@@ -217,9 +219,9 @@ def report(rows, checks, design=ORIGINAL):
     return dict(manifest=fingerprint(design), primary=primary, by_method=by_method)
 
 
-def main(design=ORIGINAL):
+def main(design=ORIGINAL, *, analysis=report):
     requests = partial(schedule, design)
-    analyze = partial(report, design=design)
+    analyze = partial(analysis, design=design)
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["stage", "audit", "sample", "verify", "analyze", "crosscheck"])
     ap.add_argument("path", type=Path, nargs="?")
@@ -234,7 +236,7 @@ def main(design=ORIGINAL):
     if a.mode == "stage":
         if not a.starts or not a.fits:
             ap.error("need --starts and --fits")
-        stage(a.path, a.starts, a.fits)
+        stage(a.path, a.starts, a.fits, dict(design.checkpoints))
     elif a.mode == "audit":
         audit(a.jobs, design)
     elif a.mode == "sample":

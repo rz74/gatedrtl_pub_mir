@@ -9,7 +9,9 @@ finding IDs (F12, F34, ...) point to `docs/PUSH_LOG.md`. Pre-registered designs 
 > sequence detectors. The [learning study](../results/exp7l.md) and
 > [notation test](../results/exp7m.md) report transfer to new pattern lengths.
 > The [sampling-rule test](../results/exp7n.md) found that the same models
-> rarely adapted to a valid input that can pause sampling.
+> rarely adapted to a valid input that can pause sampling. In the
+> [paired supervision study](../results/exp7o.md), showing both rules raised
+> gated correctness to 93.4% while preserving high every-edge accuracy.
 
 ## Summary
 

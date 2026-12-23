@@ -80,9 +80,28 @@ also struggled with the changed rule.
 Across all nine adapters, 1,399 gated responses were formally equivalent
 to ignoring valid entirely. Another 457 implemented the gated update but
 held the previous hit through stalls. This exploratory diagnosis accounts
-for 59.5% of gated counterexamples. A small set of verified demonstrations
-that contrast the two rules could test whether the missing behavior is
-learnable without losing every-edge performance.
+for 59.5% of gated counterexamples.
+
+## Can verified examples teach both rules?
+
+[Exp 7o](exp7o.md) continued from the three Exp 7l supervised adapters.
+Each fit used 48 familiar training words. Giving one every-edge and one
+valid-gated solution per word taught the models to handle gated requests
+at untrained lengths. Repeating the every-edge solution twice produced
+almost no gated proofs.
+
+| Training | Gated proofs | Every-edge proofs |
+|---|---:|---:|
+| Frozen | 11/1,152 | 1,117/1,152 |
+| Repeat | 1/1,152 | 1,152/1,152 |
+| Paired | 1,076/1,152 | 1,116/1,152 |
+
+The paired models met the retention criteria against frozen SFT at
+both lengths. The added port identifies the required construction.
+Of 1,076 gated proofs, 1,035 matched the demonstrated construction
+exactly after resizing and substituting the target, ignoring whitespace.
+A stronger test would hold the interface fixed and change what a stall
+does to the state or output.
 
 These experiments measured correctness. The earlier RTL optimization
 results still stand.

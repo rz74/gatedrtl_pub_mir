@@ -1,0 +1,55 @@
+{
+  "plain": {
+    "12": {
+      "frozen": {
+        "exact": 540,
+        "other": 11
+      },
+      "paired": {
+        "exact": 553,
+        "other": 11
+      },
+      "repeat": {
+        "exact": 576
+      }
+    },
+    "14": {
+      "frozen": {
+        "exact": 547,
+        "other": 19
+      },
+      "paired": {
+        "counter_width_only": 1,
+        "exact": 524,
+        "other": 27
+      },
+      "repeat": {
+        "exact": 576
+      }
+    }
+  },
+  "valid": {
+    "12": {
+      "frozen": {
+        "other": 8
+      },
+      "paired": {
+        "exact": 531,
+        "other": 18
+      },
+      "repeat": {
+        "other": 1
+      }
+    },
+    "14": {
+      "frozen": {
+        "other": 3
+      },
+      "paired": {
+        "exact": 504,
+        "other": 23
+      },
+      "repeat": {}
+    }
+  }
+}

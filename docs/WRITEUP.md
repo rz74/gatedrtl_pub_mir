@@ -12,6 +12,9 @@ finding IDs (F12, F34, ...) point to `docs/PUSH_LOG.md`. Pre-registered designs 
 > rarely adapted to a valid input that can pause sampling. In the
 > [paired supervision study](../results/exp7o.md), showing both rules raised
 > gated correctness to 93.4% while preserving high every-edge accuracy.
+> With [the same ports for all four rules](../results/exp7p.md), the paired
+> models retained the hit on request in 91.1% of attempts with
+> history held. No attempt correctly discarded history on a stall.
 
 ## Summary
 

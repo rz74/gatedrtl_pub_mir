@@ -13,10 +13,12 @@ from experiments import exp7b, exp7b_checks, exp7e, exp7e_crosscheck, exp7f, exp
 from experiments import exp7i, exp7j, exp7k, exp7l, exp7m, exp7n, exp7o, fsm_oracle
 from experiments.exp7o import GROUP, SEEDS, read
 from experiments.replay_exp7 import replay_one
+from gatedrtl.candidate import Candidate
 from gatedrtl.fsm import Detector, Problem, digest, messages, orbit
 from gatedrtl.llm.prompt import extract_rtl, strip_thinking
 from gatedrtl.rl.fsm import MAX_TOKENS, REVISION, score
 from gatedrtl.tiers import formal_fsm as gate
+from gatedrtl.util import run
 
 METHODS = ("frozen", "paired")
 ARMS = {f"{m}_{s}": (m, s) for s in SEEDS for m in METHODS}
@@ -237,11 +239,36 @@ def folders(root):
 DESIGN = exp7i.Design("exp7p", RULES, (), problems, prompt_parts, prompt_size, tuple(CHECKPOINTS.items()))
 
 
+def infinite_loop(code):
+    with tempfile.TemporaryDirectory() as tmp:
+        wd = Path(tmp)
+        (wd/"dut.sv").write_text(code)
+        result = run(["verilator", "--lint-only", "--top-module", "detector", "-Wno-fatal",
+                      "-Werror-INFINITELOOP", "dut.sv"], cwd=wd, timeout_s=10)
+    return (result.returncode == 1 and not result.timed_out and
+            any(line.startswith("%Error-INFINITELOOP:") and "condition always true" in line
+                for line in result.stdout.splitlines()))
+
+
+def diagnosed_loop(row, check):
+    """Post hoc diagnosis of draw 7565. Preserve the recorded ERROR and zero reward."""
+    if ((row["key"], row["arm"], row["draw"]) != ("3d44710dcb60328c", "paired_4", 5)
+            or row.get("rtl_hash") != "7eb0e809620ba10997963bd6de3c3f6dddccf986eb6f6dd26f0de770dba0c01a"
+            or row.get("detail") != "" or row["reward"] or check["behavior"] != "unclassified"):
+        return False
+    rtl = extract_rtl(strip_thinking(row["text"]))
+    if not rtl or Candidate.from_text(rtl).rtl_hash != row["rtl_hash"]:
+        return False
+    code = gate._source(rtl)
+    # This one-bit index cycles between 0 and 1. It can never reach 14.
+    return bool(code and "for (logic i = 0; i < 14; i++)" in code and infinite_loop(code))
+
+
 def report(rows, checks):
     groups = defaultdict(lambda: defaultdict(list))
     outcomes = defaultdict(lambda: defaultdict(dict))
     for r, c, (p, meta) in zip(rows, checks, schedule(), strict=True):
-        width = exp7i.validate(r, c, p, meta, DESIGN)
+        width = exp7i.validate(r, c, p, meta, DESIGN, diagnose_error=diagnosed_loop)
         behavior = c["behavior"]
         rule = p.task.rule
         if (behavior not in (*RULES, "unclassified") or (rule == behavior) != bool(r["reward"])

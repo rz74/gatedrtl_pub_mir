@@ -100,8 +100,22 @@ The paired models met the retention criteria against frozen SFT at
 both lengths. The added port identifies the required construction.
 Of 1,076 gated proofs, 1,035 matched the demonstrated construction
 exactly after resizing and substituting the target, ignoring whitespace.
-A stronger test would hold the interface fixed and change what a stall
-does to the state or output.
+
+## Does the instruction work when the ports stay the same?
+
+[Exp 7p](exp7p.md) changed just the sentence describing a stall. The
+paired models proved 1,000/1,152 familiar hold/clear requests. Changing
+the instruction to keep the hit while preserving history elicited the
+new behavior in 1,050/1,152 attempts, up from zero under the familiar
+prompt. The change passed at both lengths and on every target.
+
+The paired models proved **0/2,304** requests to discard history. In
+2,076 misses, a second formal proof showed they followed the requested
+output rule while holding history. The frozen starts occasionally
+discarded history correctly (224/2,304). With no mixed reward groups
+for this skill after pairing, the next question is whether supervised
+contrasts can teach the state change and generalize to a withheld
+combination of state and output instructions.
 
 These experiments measured correctness. The earlier RTL optimization
 results still stand.

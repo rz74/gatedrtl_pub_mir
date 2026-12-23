@@ -144,12 +144,15 @@ def audit(jobs, design=ORIGINAL):
           sum(h for _, h in stats), "hits")
 
 
-def validate(r, check, p, meta, design=ORIGINAL):
+def validate(r, check, p, meta, design=ORIGINAL, *, diagnose_error=None):
     if any(r.get(k) != v for k, v in meta.items()):
         raise ValueError("unexpected draw or metadata")
     if any(r[k] != check[k] for k in ("key", "arm", "condition", "draw", "status")):
         raise ValueError("misaligned replay")
-    if (r["status"] not in exp7b.DECIDED | {"REJECTED", "NO_CODE", "UNKNOWN", "TIMEOUT"}
+    known = r["status"] in exp7b.DECIDED | {"REJECTED", "NO_CODE", "UNKNOWN", "TIMEOUT"}
+    if r["status"] == "ERROR" and diagnose_error is not None:
+        known = diagnose_error(r, check)
+    if (not known
             or r["reward"] != int(r["status"] == "PROVEN") or r["finish"] not in {"length", "stop"}
             or not 0 <= r["tokens"] <= MAX_TOKENS or r["prompt_tokens"] != design.prompt_size(p, meta["condition"])):
         raise ValueError("invalid result or infrastructure failure")

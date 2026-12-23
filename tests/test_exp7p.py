@@ -89,3 +89,20 @@ def test_rule_sensitivity_uses_target_behavior_under_control_input():
     rows[0]["behavior"] = "unclassified" if rows[0]["reward"] else s.DEFAULT
     with pytest.raises(ValueError):
         s.report(rows, rows)
+
+
+@pytest.mark.eda
+def test_nonterminating_loop_diagnosis():
+    code = """module detector(input logic clk, input logic din, output logic [13:0] history);
+      always_ff @(posedge clk)
+        for (logic i = 0; i < 14; i++) history[i] <= din;
+    endmodule"""
+    assert s.infinite_loop(code)
+    assert not s.infinite_loop(code.replace("logic i", "int i"))
+
+
+def test_replay_stops_on_unexplained_error():
+    p, m = next(s.schedule())
+    r = dict(m, status="ERROR", reward=0, behavior="unclassified", detail="")
+    with pytest.raises(ValueError, match="infrastructure failure"):
+        s.exp7i.validate(r, r, p, m, s.DESIGN, diagnose_error=s.diagnosed_loop)

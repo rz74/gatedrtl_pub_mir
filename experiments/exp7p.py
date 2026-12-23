@@ -73,11 +73,11 @@ class StallDetector(Detector):
 
 
 @lru_cache
-def patterns():
+def patterns(extra=()):
     used = set(exp7f.previous())
     for group in (exp7f.demos("diverse").values(), exp7f.problems(), *exp7g.tasks(), *exp7h.tasks(),
                   exp7i.problems(), exp7j.problems(), exp7k.problems(), *exp7l.tasks(),
-                  exp7m.problems(), exp7n.patterns(), exp7o.patterns()):
+                  exp7m.problems(), exp7n.patterns(), exp7o.patterns(), extra):
         used.update(orbit(p.task.pattern) for p in group)
     return tuple(Problem(split, f"plain_{n}", t) for split, n in exp7h.HELD.items()
                  for t in exp7f.fresh(n, 6, 6, used))
@@ -109,9 +109,9 @@ def fingerprint():
                    [p.record() for p in problems()]])
 
 
-def schedule():
-    arms = list(ARMS)
-    draws = [(p, d) for p in patterns() for d in range(GROUP)]
+def schedule(*, tag="exp7p", targets=patterns, adapters=ARMS, manifest=fingerprint):
+    arms = list(adapters)
+    draws = [(p, d) for p in targets() for d in range(GROUP)]
     # Three complete rotations per adapter and length. Two patterns per block.
     for j in range(0, len(draws), 16):
         block = j//16
@@ -121,10 +121,10 @@ def schedule():
             for rule in RULES[start:]+RULES[:start]:
                 for base, d in draws[j:j+16]:
                     p = variant(base, rule)
-                    yield p, dict(manifest=fingerprint(), key=p.key, split=p.split, cell=p.cell, arm=arm,
+                    yield p, dict(manifest=manifest(), key=p.key, split=p.split, cell=p.cell, arm=arm,
                                   adapter_id=arms.index(arm)+1, revision=REVISION, condition=rule,
-                                  seed=ARMS[arm][1], draw=d, temperature=1., cap=MAX_TOKENS,
-                                  sample_seed=int(digest(["exp7p", base.key, d])[:8], 16) % 2**31)
+                                  seed=adapters[arm][1], draw=d, temperature=1., cap=MAX_TOKENS,
+                                  sample_seed=int(digest([tag, base.key, d])[:8], 16) % 2**31)
 
 
 def oracle(task, seq):
@@ -264,11 +264,11 @@ def diagnosed_loop(row, check):
     return bool(code and "for (logic i = 0; i < 14; i++)" in code and infinite_loop(code))
 
 
-def report(rows, checks):
+def group_results(rows, checks, requests, design, arms, diagnose_error):
     groups = defaultdict(lambda: defaultdict(list))
     outcomes = defaultdict(lambda: defaultdict(dict))
-    for r, c, (p, meta) in zip(rows, checks, schedule(), strict=True):
-        width = exp7i.validate(r, c, p, meta, DESIGN, diagnose_error=diagnosed_loop)
+    for r, c, (p, meta) in zip(rows, checks, requests, strict=True):
+        width = exp7i.validate(r, c, p, meta, design, diagnose_error=diagnose_error)
         behavior = c["behavior"]
         rule = p.task.rule
         if (behavior not in (*RULES, "unclassified") or (rule == behavior) != bool(r["reward"])
@@ -276,10 +276,15 @@ def report(rows, checks):
                 or (behavior not in (rule, "unclassified") and
                     (r["status"] != "FAIL" or c.get("alternative_status") != "PROVEN"))):
             raise ValueError("invalid behavior classification")
-        method, seed = ARMS[r["arm"]]
+        method, seed = arms[r["arm"]]
         key = method, p.split
         groups[key][rule].append((r, width))
         outcomes[key][p.task.pattern, seed, r["draw"]][rule] = behavior
+    return groups, outcomes
+
+
+def report(rows, checks):
+    groups, outcomes = group_results(rows, checks, schedule(), DESIGN, ARMS, diagnosed_loop)
     by_method = {m: {} for m in METHODS}
     for (method, split), group in groups.items():
         pairs = outcomes[method, split]

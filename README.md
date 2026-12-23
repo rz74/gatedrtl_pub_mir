@@ -4,7 +4,9 @@
 
 **How does the choice of verifier change what an RTL optimization model learns?**
 
-Ongoing research. Experiments 1–6 study optimization. [Experiment 7](results/exp7.md) studies sequence detection and [a paired prompt comparison](results/exp7b.md). Start with the [research report](docs/WRITEUP.md) and [reproduction commands](docs/EXPERIMENTS.md).
+Experiments 1–6 study optimization. [Experiment 7](results/exp7_overview.md)
+studies learning to generate overlapping sequence detectors. See the
+[optimization report](docs/WRITEUP.md) and [reproduction commands](docs/EXPERIMENTS.md).
 
 ## Results in brief
 
@@ -28,6 +30,13 @@ Ongoing research. Experiments 1–6 study optimization. [Experiment 7](results/e
    After 96 demonstrations, Qwen3-1.7B proved 250/384 fresh attempts at 10–11 bits, up from
    0/384. It proved 0/128 at 12–13 bits. Most successes reused the demonstrated template.
    [Experiment 7e](results/exp7e.md) reports the one-seed pilot and its limits.
+
+6. **Proof reward improved detector generation at new lengths after supervised training.**
+   With a sized binary literal, the proof rate rose from roughly 33% to 94–95% at
+   12 and 14 bits. Continued supervised training reached about 97%.
+   [Experiment 7l](results/exp7l.md) compares the two methods.
+   [Experiment 7m](results/exp7m.md) shows that the gain survived a change to
+   explicit length in English. Bare digits remained difficult.
 
 ![Share of gate-accepted search candidates that are actually incorrect, by correctness gate](results/fig_exp1_false_pass.png)
 

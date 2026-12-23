@@ -3,6 +3,12 @@
 *Draft, 2026-11-03. Every number below is produced by a script in `experiments/` from logged trajectories. The
 finding IDs (F12, F34, ...) point to `docs/PUSH_LOG.md`. Pre-registered designs are in `docs/PREREG.md`.*
 
+> **Research update, December 2026.** This report covers the optimization studies in
+> Experiments 1–6. [Experiment 7](../results/exp7_overview.md) asks whether a
+> formal correctness reward helps a supervised model generate overlapping
+> sequence detectors. The [learning study](../results/exp7l.md) and
+> [notation test](../results/exp7m.md) report transfer to new pattern lengths.
+
 ## Summary
 
 GatedRTL is an open RL environment for RTL optimization in which the **correctness verifier is a setting you can

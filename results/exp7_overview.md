@@ -1,0 +1,76 @@
+# What did a formal reward teach the detector model?
+
+**A proof reward helped a small, supervised model apply a familiar RTL
+construction to new patterns and lengths when the input gave the target
+as a sized binary literal.** Continued supervised training did at least
+as well numerically. We have no evidence here that proof reward alone
+can teach this skill from the base model.
+
+The task is to raise a registered output when the bit sampled on this
+edge completes an overlapping sequence, with synchronous reset. An early
+match after reset, a missed overlapping match or a pulse one clock late
+is a failure. We count a response as correct only if a sequential formal
+check proves equivalence for all input sequences after reset. Rates use
+all draws, including invalid answers and duplicates.
+
+## How we arrived at the learning experiment
+
+| Question | Observation | Evidence |
+|---|---|---|
+| Could the base model get started? | Qwen3-1.7B earned zero proofs in 768 calibration draws. Every sample group had zero reward variation. | Initial calibration |
+| Could a partial solution help? | A skeleton made more answers checkable. It produced no proofs, even with a timing reminder or explicit state and a fill counter. | [Skeleton](exp7b.md), [timing](exp7c.md), [state](exp7d.md) |
+| Was the construction learnable from examples? | Supervised fine-tuning (SFT) on 96 solutions reached 65.1% on fresh 10–11-bit patterns. Three independent repeats averaged 72.0%. Transfer to other lengths remained uneven. | [Pilot](exp7e.md), [replication](exp7f.md) |
+| Could correctness feedback improve the supervised model? | On the trained 13-bit length, proof-reward GRPO raised the rate from 21.2% to 93.6%. Performance fell on neighboring lengths. Mixing lengths still missed the transfer target. | [Single length](exp7g.md), [mixed lengths](exp7h.md) |
+| Where was generation breaking down? | Supplying the packed register range after the header raised GRPO from 6.3% to 87.0% at 12 bits and from 13.4% to 91.5% at 14. Length hints in the question gave inconsistent results. | [Declaration](exp7i.md), [range](exp7j.md), [input format](exp7k.md) |
+
+These studies used separate evaluation patterns. Each report defines
+its own paired comparisons. The progression across studies is descriptive.
+
+## Can the model generate the entire answer at a new length?
+
+[Exp 7l](exp7l.md) used three SFT starts trained on 7, 10, 11 and 13 bits.
+Each start was frozen or continued on 10, 11 and 13 bits. In GRPO the
+only feedback during continuation was a binary proof reward. In continued
+SFT each prompt came with a verified demonstration. Both used the same
+prompts and number of updates. GRPO sampled eight solutions per prompt,
+so the compute requirements differ.
+
+Training and evaluation prompts gave the target as a sized binary
+literal. A 12-bit evaluation example is `12'b001010011011`.
+The model supplied every line of RTL. We measured 576 responses per cell
+on 24 fresh patterns, three starts and eight draws.
+
+| Input and evaluation length | Frozen SFT | Continued SFT | Proof-reward GRPO |
+|---|---:|---:|---:|
+| Sized literal, 12 | 33.0% | 96.9% | 95.1% |
+| Sized literal, 14 | 32.8% | 97.0% | 94.3% |
+| Bare digits, 12 | 9.4% | 2.3% | 2.4% |
+| Bare digits, 14 | 13.0% | 1.0% | 3.1% |
+
+Both continuations improved on every pattern with literal input. GRPO
+did not meet the criterion for superiority to SFT. The bare-digit check
+used the very same weights and targets. Removing the explicit width and
+literal syntax together erased the gain.
+
+## Does the model need a literal to copy?
+
+[Exp 7m](exp7m.md) kept the length and digits together on 48 fresh
+patterns. It reused all nine adapters without additional training.
+With `the 12-bit pattern 001010011011` in place of a literal, the model
+had to produce the syntax itself. GRPO reached 94.8% at both 12 and 14
+bits. Even the frozen model reached 61.5% and 61.1% with this wording.
+Both continuation methods beat their own frozen controls at both lengths
+in English and with an uppercase binary base letter.
+
+The evidence supports a specific skill. The model reused a detector
+construction when given a usable length. Among 1,092 proven GRPO
+responses to English inputs, 1,041 matched the supervised construction
+after allowing for whitespace and fill-counter width. The results leave
+open whether it can change the transition rule, infer length reliably
+from bare digits or solve another FSM family. These experiments measured
+correctness. The earlier RTL optimization results still stand.
+
+A useful next comparison would keep the length explicit and change
+which edges count. With a valid input, the detector must preserve history
+on an invalid edge and suppress the output pulse. A model that merely
+resizes the familiar solution would fail this test.

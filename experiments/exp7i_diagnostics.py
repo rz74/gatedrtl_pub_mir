@@ -33,7 +33,7 @@ def digits(pattern, rtl):
 def summarize(rows, study=exp7i):
     result = {}
     for r, (p, _) in zip(rows, study.schedule(), strict=True):
-        method, _ = exp7i.ARMS[r["arm"]]
+        method, _ = study.ARMS[r["arm"]]
         word = p.task.pattern
         cell = result.setdefault(method, {}).setdefault(len(word), {}).setdefault(r["condition"], {})
         stats = cell.setdefault(word[0], dict(totals=Counter(), digits=Counter(), history=Counter()))
@@ -64,9 +64,11 @@ def aggregate(verified, study=exp7i):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("verified", type=Path)
-    parser.add_argument("--study", choices=("exp7i", "exp7j", "exp7k"), default="exp7i")
+    parser.add_argument("--study", choices=("exp7i", "exp7j", "exp7k", "exp7l"), default="exp7i")
     args = parser.parse_args()
-    if args.study == "exp7k":
+    if args.study == "exp7l":
+        from experiments import exp7l as study
+    elif args.study == "exp7k":
         from experiments import exp7k as study
     elif args.study == "exp7j":
         from experiments import exp7j as study

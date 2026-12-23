@@ -23,3 +23,12 @@ def test_width_and_template_counts_do_not_grant_credit(monkeypatch):
     assert stats["digits"] == {"exact": 3, "no_code": 1}
     assert stats["history"] == {"12": 3, "no_code": 1}
     assert stats["totals"] == dict(draws=4, proven=2, exact_template_proofs=1, flexible_counter_proofs=2)
+
+
+def test_study_specific_adapter_mapping(monkeypatch):
+    from experiments import exp7l
+    p = exp7l.tasks()[1][0]
+    monkeypatch.setattr(exp7l, "schedule", lambda: iter([(p, {})]))
+    row = dict(arm="plain_sft_2", condition="literal", text=p.task.example(), status="PROVEN", reward=1)
+    stats = audit.summarize([row], exp7l)["plain_sft"][12]["literal"][p.task.pattern[0]]
+    assert stats["totals"]["proven"] == 1

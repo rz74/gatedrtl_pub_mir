@@ -108,12 +108,16 @@ def check_one(job):
 
 
 def report(rows, checks):
+    return paired_report(rows, checks, schedule, DESIGN, ARMS, METHODS, PAIRS, fingerprint())
+
+
+def paired_report(rows, checks, requests, design, arms, methods, pairs_to_test, manifest):
     cells = defaultdict(lambda: defaultdict(list))
     probes = defaultdict(Counter)
     paired = defaultdict(lambda: defaultdict(dict))
-    for r, check, (p, meta) in zip(rows, checks, schedule(), strict=True):
-        label = exp7i.validate(r, check, p, meta, DESIGN)
-        method, seed = ARMS[r["arm"]]
+    for r, check, (p, meta) in zip(rows, checks, requests(), strict=True):
+        label = exp7i.validate(r, check, p, meta, design)
+        method, seed = arms[r["arm"]]
         cells[meta["condition"], p.split][method].append((r, label))
         paired[method, p.split][p.task.pattern, seed, r["draw"]][meta["condition"]] = r["reward"]
         if p.task.enabled and r["status"] in exp7b.DECIDED:
@@ -128,11 +132,11 @@ def report(rows, checks):
                 counts.update({"continuous_and_"+k: v for k, v in t.items() if k != "continuous"})
     by_input = {c: {} for c in CONDITIONS}
     for (c, split), group in cells.items():
-        summaries = {m: exp7i.summarize(group[m]) for m in METHODS}
+        summaries = {m: exp7i.summarize(group[m]) for m in methods}
         contrasts = {f"{b}_minus_{a}": exp7i.contrast(group, summaries, a, b,
-                     test=c == "valid", comparisons=len(PAIRS)) for a, b in PAIRS}
+                     test=c == "valid", comparisons=len(pairs_to_test)) for a, b in pairs_to_test}
         if c == "valid":
-            for m in METHODS:
+            for m in methods:
                 pairs = paired[m, split]
                 if len(pairs) != 24*len(SEEDS)*GROUP:
                     raise ValueError("incomplete pairs")
@@ -141,19 +145,19 @@ def report(rows, checks):
                 summaries[m].update(paired=outcomes, transitions=probes[m, split])
         by_input[c][split] = dict(methods=summaries, comparisons=contrasts)
     primary = {}
-    for a, b in PAIRS:
+    for a, b in pairs_to_test:
         name = f"{b}_minus_{a}"
         decisions = {by_input["valid"][split]["comparisons"][name]["decision"] for split in exp7h.HELD}
         primary[name] = ("inconclusive" if "inconclusive" in decisions else
                          "supported" if decisions == {"supported"} else "not supported")
     reliable = {}
-    for m in METHODS:
+    for m in methods:
         stats = [by_input["valid"][s]["methods"][m] for s in exp7h.HELD]
         seeds = [v for t in stats for v in t["seeds"].values()]
         reliable[m] = ("inconclusive" if any(v["unresolved"] > .02 for v in seeds) else
                        "met" if min(t["overall"]["rate"] for t in stats) >= .5 and
                        min(v["solved"] for v in seeds) >= .5 else "missed")
-    return dict(manifest=fingerprint(), primary=primary, reliability=reliable, by_input=by_input)
+    return dict(manifest=manifest, primary=primary, reliability=reliable, by_input=by_input)
 
 
 def main():

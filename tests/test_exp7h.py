@@ -86,3 +86,15 @@ def test_width_probe_checks_complete_source_and_requested_digits():
         assert width(t, code) == str(n)
         assert width(t, base) == "wrong_digits"
         assert width(t, code.replace("filled + 1", "filled + 2")) == "other"
+
+
+def test_exploratory_prefix_ignores_the_rest_of_the_design():
+    from experiments.exp7h_prefix import classify
+    from gatedrtl.fsm import Detector
+    t = Detector("001010011011")
+    rtl = t.example()
+    assert classify(t, rtl.split("history;")[0] + "history;") == "same"
+    assert classify(t, rtl.replace(t.pattern, "0")) == "same"
+    assert classify(t, rtl.replace("[11:0]", "[10:0]")) == "different"
+    assert classify(t, rtl.replace("history", "state")) == "unmatched"
+    assert classify(t, "// comment\n" + rtl) == "unmatched"

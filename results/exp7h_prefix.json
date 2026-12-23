@@ -1,0 +1,214 @@
+{
+  "frozen": {
+    "10": {
+      "different": {
+        "attempts": 92,
+        "proven": 2
+      },
+      "same": {
+        "attempts": 278,
+        "proven": 232
+      },
+      "unmatched": {
+        "attempts": 14,
+        "proven": 2
+      }
+    },
+    "11": {
+      "different": {
+        "attempts": 116,
+        "proven": 1
+      },
+      "same": {
+        "attempts": 245,
+        "proven": 209
+      },
+      "unmatched": {
+        "attempts": 23,
+        "proven": 0
+      }
+    },
+    "12": {
+      "different": {
+        "attempts": 512,
+        "proven": 0
+      },
+      "same": {
+        "attempts": 44,
+        "proven": 39
+      },
+      "unmatched": {
+        "attempts": 20,
+        "proven": 3
+      }
+    },
+    "13": {
+      "different": {
+        "attempts": 279,
+        "proven": 0
+      },
+      "same": {
+        "attempts": 91,
+        "proven": 70
+      },
+      "unmatched": {
+        "attempts": 14,
+        "proven": 0
+      }
+    },
+    "14": {
+      "different": {
+        "attempts": 456,
+        "proven": 0
+      },
+      "same": {
+        "attempts": 102,
+        "proven": 82
+      },
+      "unmatched": {
+        "attempts": 18,
+        "proven": 1
+      }
+    }
+  },
+  "grpo": {
+    "10": {
+      "different": {
+        "attempts": 68,
+        "proven": 3
+      },
+      "same": {
+        "attempts": 313,
+        "proven": 295
+      },
+      "unmatched": {
+        "attempts": 3,
+        "proven": 3
+      }
+    },
+    "11": {
+      "different": {
+        "attempts": 99,
+        "proven": 0
+      },
+      "same": {
+        "attempts": 278,
+        "proven": 264
+      },
+      "unmatched": {
+        "attempts": 7,
+        "proven": 1
+      }
+    },
+    "12": {
+      "different": {
+        "attempts": 511,
+        "proven": 1
+      },
+      "same": {
+        "attempts": 52,
+        "proven": 48
+      },
+      "unmatched": {
+        "attempts": 13,
+        "proven": 3
+      }
+    },
+    "13": {
+      "different": {
+        "attempts": 190,
+        "proven": 0
+      },
+      "same": {
+        "attempts": 191,
+        "proven": 168
+      },
+      "unmatched": {
+        "attempts": 3,
+        "proven": 0
+      }
+    },
+    "14": {
+      "different": {
+        "attempts": 492,
+        "proven": 0
+      },
+      "same": {
+        "attempts": 73,
+        "proven": 63
+      },
+      "unmatched": {
+        "attempts": 11,
+        "proven": 0
+      }
+    }
+  },
+  "sft": {
+    "10": {
+      "different": {
+        "attempts": 83,
+        "proven": 0
+      },
+      "same": {
+        "attempts": 298,
+        "proven": 291
+      },
+      "unmatched": {
+        "attempts": 3,
+        "proven": 3
+      }
+    },
+    "11": {
+      "different": {
+        "attempts": 114,
+        "proven": 0
+      },
+      "same": {
+        "attempts": 269,
+        "proven": 261
+      },
+      "unmatched": {
+        "attempts": 1,
+        "proven": 0
+      }
+    },
+    "12": {
+      "different": {
+        "attempts": 541,
+        "proven": 0
+      },
+      "same": {
+        "attempts": 32,
+        "proven": 32
+      },
+      "unmatched": {
+        "attempts": 3,
+        "proven": 3
+      }
+    },
+    "13": {
+      "different": {
+        "attempts": 102,
+        "proven": 0
+      },
+      "same": {
+        "attempts": 282,
+        "proven": 265
+      }
+    },
+    "14": {
+      "different": {
+        "attempts": 519,
+        "proven": 0
+      },
+      "same": {
+        "attempts": 48,
+        "proven": 46
+      },
+      "unmatched": {
+        "attempts": 9,
+        "proven": 0
+      }
+    }
+  }
+}

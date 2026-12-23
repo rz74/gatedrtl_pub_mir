@@ -1,0 +1,1228 @@
+{
+  "frozen": {
+    "12": {
+      "after": {
+        "0": {
+          "digits": {
+            "dropped_first": 12,
+            "exact": 12,
+            "flipped_first": 9,
+            "no_code": 2,
+            "other": 134,
+            "prepended_one": 35,
+            "unmatched": 180
+          },
+          "history": {
+            "10": 46,
+            "11": 180,
+            "12": 72,
+            "13": 19,
+            "14": 2,
+            "20": 1,
+            "3": 3,
+            "4": 3,
+            "5": 2,
+            "7": 32,
+            "8": 10,
+            "no_code": 2,
+            "unmatched": 12
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 2,
+            "flexible_counter_proofs": 2,
+            "proven": 2
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 173,
+            "no_code": 1,
+            "other": 74,
+            "unmatched": 136
+          },
+          "history": {
+            "10": 59,
+            "11": 227,
+            "12": 39,
+            "13": 21,
+            "4": 2,
+            "7": 13,
+            "8": 7,
+            "no_code": 1,
+            "unmatched": 15
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 17,
+            "flexible_counter_proofs": 17,
+            "proven": 30
+          }
+        }
+      },
+      "before": {
+        "0": {
+          "digits": {
+            "exact": 281,
+            "no_code": 5,
+            "other": 73,
+            "prepended_one": 1,
+            "unmatched": 24
+          },
+          "history": {
+            "10": 104,
+            "11": 224,
+            "12": 12,
+            "13": 12,
+            "14": 5,
+            "21": 3,
+            "9": 3,
+            "no_code": 5,
+            "unmatched": 16
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 7,
+            "flexible_counter_proofs": 9,
+            "proven": 14
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 27,
+            "no_code": 7,
+            "other": 12,
+            "unmatched": 338
+          },
+          "history": {
+            "10": 42,
+            "11": 258,
+            "12": 37,
+            "13": 16,
+            "14": 1,
+            "no_code": 7,
+            "unmatched": 23
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 3,
+            "flexible_counter_proofs": 3,
+            "proven": 5
+          }
+        }
+      },
+      "literal": {
+        "0": {
+          "digits": {
+            "exact": 346,
+            "no_code": 1,
+            "other": 27,
+            "unmatched": 10
+          },
+          "history": {
+            "11": 31,
+            "12": 192,
+            "13": 92,
+            "14": 19,
+            "15": 3,
+            "16": 3,
+            "18": 3,
+            "20": 5,
+            "21": 1,
+            "22": 1,
+            "24": 3,
+            "no_code": 1,
+            "unmatched": 30
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 109,
+            "flexible_counter_proofs": 118,
+            "proven": 126
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 372,
+            "no_code": 1,
+            "other": 4,
+            "unmatched": 7
+          },
+          "history": {
+            "11": 11,
+            "12": 124,
+            "13": 160,
+            "14": 45,
+            "15": 21,
+            "16": 4,
+            "19": 4,
+            "20": 6,
+            "no_code": 1,
+            "unmatched": 8
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 90,
+            "flexible_counter_proofs": 94,
+            "proven": 107
+          }
+        }
+      },
+      "plain": {
+        "0": {
+          "digits": {
+            "dropped_first": 1,
+            "exact": 293,
+            "no_code": 3,
+            "other": 75,
+            "unmatched": 12
+          },
+          "history": {
+            "10": 25,
+            "11": 232,
+            "12": 44,
+            "13": 29,
+            "14": 21,
+            "15": 9,
+            "16": 2,
+            "19": 1,
+            "no_code": 3,
+            "unmatched": 18
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 34,
+            "flexible_counter_proofs": 36,
+            "proven": 39
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 232,
+            "no_code": 1,
+            "other": 137,
+            "unmatched": 14
+          },
+          "history": {
+            "10": 1,
+            "11": 271,
+            "12": 18,
+            "13": 53,
+            "14": 19,
+            "15": 3,
+            "no_code": 1,
+            "unmatched": 18
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 15,
+            "flexible_counter_proofs": 15,
+            "proven": 15
+          }
+        }
+      }
+    },
+    "14": {
+      "after": {
+        "0": {
+          "digits": {
+            "dropped_first": 36,
+            "exact": 3,
+            "flipped_first": 52,
+            "no_code": 2,
+            "other": 158,
+            "prepended_one": 119,
+            "unmatched": 14
+          },
+          "history": {
+            "11": 16,
+            "12": 3,
+            "13": 20,
+            "14": 326,
+            "4": 3,
+            "7": 1,
+            "no_code": 2,
+            "unmatched": 13
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 0,
+            "flexible_counter_proofs": 0,
+            "proven": 27
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 355,
+            "no_code": 1,
+            "other": 7,
+            "unmatched": 21
+          },
+          "history": {
+            "11": 22,
+            "12": 15,
+            "13": 14,
+            "14": 294,
+            "15": 7,
+            "no_code": 1,
+            "unmatched": 31
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 185,
+            "flexible_counter_proofs": 196,
+            "proven": 213
+          }
+        }
+      },
+      "before": {
+        "0": {
+          "digits": {
+            "exact": 361,
+            "no_code": 3,
+            "other": 9,
+            "unmatched": 11
+          },
+          "history": {
+            "11": 43,
+            "12": 6,
+            "13": 36,
+            "14": 246,
+            "15": 24,
+            "16": 4,
+            "21": 3,
+            "4": 3,
+            "no_code": 3,
+            "unmatched": 16
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 144,
+            "flexible_counter_proofs": 149,
+            "proven": 151
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 306,
+            "no_code": 3,
+            "other": 44,
+            "unmatched": 31
+          },
+          "history": {
+            "11": 56,
+            "12": 24,
+            "13": 46,
+            "14": 180,
+            "15": 31,
+            "16": 9,
+            "20": 2,
+            "no_code": 3,
+            "unmatched": 33
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 94,
+            "flexible_counter_proofs": 97,
+            "proven": 105
+          }
+        }
+      },
+      "literal": {
+        "0": {
+          "digits": {
+            "exact": 371,
+            "other": 1,
+            "unmatched": 12
+          },
+          "history": {
+            "14": 206,
+            "15": 127,
+            "16": 11,
+            "17": 3,
+            "23": 3,
+            "unmatched": 34
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 116,
+            "flexible_counter_proofs": 125,
+            "proven": 135
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 377,
+            "other": 1,
+            "unmatched": 6
+          },
+          "history": {
+            "13": 3,
+            "14": 169,
+            "15": 161,
+            "16": 19,
+            "17": 6,
+            "22": 1,
+            "24": 2,
+            "unmatched": 23
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 116,
+            "flexible_counter_proofs": 120,
+            "proven": 125
+          }
+        }
+      },
+      "plain": {
+        "0": {
+          "digits": {
+            "exact": 348,
+            "no_code": 3,
+            "other": 24,
+            "unmatched": 9
+          },
+          "history": {
+            "11": 83,
+            "12": 23,
+            "13": 96,
+            "14": 69,
+            "15": 58,
+            "16": 16,
+            "17": 3,
+            "18": 3,
+            "19": 3,
+            "21": 1,
+            "23": 2,
+            "no_code": 3,
+            "unmatched": 24
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 46,
+            "flexible_counter_proofs": 49,
+            "proven": 50
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 366,
+            "no_code": 1,
+            "other": 9,
+            "unmatched": 8
+          },
+          "history": {
+            "11": 62,
+            "12": 24,
+            "13": 95,
+            "14": 93,
+            "15": 41,
+            "16": 19,
+            "17": 23,
+            "18": 1,
+            "19": 14,
+            "20": 3,
+            "no_code": 1,
+            "unmatched": 8
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 67,
+            "flexible_counter_proofs": 71,
+            "proven": 72
+          }
+        }
+      }
+    }
+  },
+  "grpo": {
+    "12": {
+      "after": {
+        "0": {
+          "digits": {
+            "dropped_first": 20,
+            "exact": 17,
+            "flipped_first": 38,
+            "other": 182,
+            "prepended_one": 39,
+            "unmatched": 88
+          },
+          "history": {
+            "10": 50,
+            "11": 234,
+            "12": 67,
+            "13": 10,
+            "14": 1,
+            "7": 12,
+            "8": 3,
+            "unmatched": 7
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 1,
+            "flexible_counter_proofs": 1,
+            "proven": 7
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 206,
+            "other": 56,
+            "unmatched": 122
+          },
+          "history": {
+            "10": 31,
+            "11": 289,
+            "12": 42,
+            "13": 15,
+            "7": 1,
+            "unmatched": 6
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 14,
+            "flexible_counter_proofs": 27,
+            "proven": 34
+          }
+        }
+      },
+      "before": {
+        "0": {
+          "digits": {
+            "exact": 311,
+            "no_code": 1,
+            "other": 65,
+            "unmatched": 7
+          },
+          "history": {
+            "10": 68,
+            "11": 275,
+            "12": 17,
+            "13": 7,
+            "14": 5,
+            "20": 1,
+            "9": 2,
+            "no_code": 1,
+            "unmatched": 8
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 9,
+            "flexible_counter_proofs": 13,
+            "proven": 17
+          }
+        },
+        "1": {
+          "digits": {
+            "dropped_first": 1,
+            "exact": 39,
+            "no_code": 2,
+            "other": 25,
+            "unmatched": 317
+          },
+          "history": {
+            "10": 15,
+            "11": 299,
+            "12": 44,
+            "13": 19,
+            "16": 1,
+            "no_code": 2,
+            "unmatched": 4
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 2,
+            "flexible_counter_proofs": 7,
+            "proven": 9
+          }
+        }
+      },
+      "literal": {
+        "0": {
+          "digits": {
+            "exact": 374,
+            "other": 3,
+            "unmatched": 7
+          },
+          "history": {
+            "11": 4,
+            "12": 232,
+            "13": 92,
+            "14": 27,
+            "15": 3,
+            "16": 3,
+            "18": 3,
+            "19": 1,
+            "20": 3,
+            "21": 2,
+            "22": 2,
+            "23": 1,
+            "24": 2,
+            "unmatched": 9
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 72,
+            "flexible_counter_proofs": 187,
+            "proven": 197
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 376,
+            "unmatched": 8
+          },
+          "history": {
+            "12": 116,
+            "13": 185,
+            "14": 49,
+            "15": 19,
+            "16": 7,
+            "19": 1,
+            "20": 6,
+            "22": 1
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 37,
+            "flexible_counter_proofs": 103,
+            "proven": 108
+          }
+        }
+      },
+      "plain": {
+        "0": {
+          "digits": {
+            "exact": 319,
+            "other": 63,
+            "unmatched": 2
+          },
+          "history": {
+            "10": 17,
+            "11": 271,
+            "12": 35,
+            "13": 49,
+            "14": 4,
+            "15": 6,
+            "9": 1,
+            "unmatched": 1
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 18,
+            "flexible_counter_proofs": 32,
+            "proven": 35
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 266,
+            "other": 110,
+            "unmatched": 8
+          },
+          "history": {
+            "11": 286,
+            "12": 29,
+            "13": 54,
+            "14": 3,
+            "unmatched": 12
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 7,
+            "flexible_counter_proofs": 22,
+            "proven": 22
+          }
+        }
+      }
+    },
+    "14": {
+      "after": {
+        "0": {
+          "digits": {
+            "dropped_first": 31,
+            "exact": 6,
+            "flipped_first": 48,
+            "other": 191,
+            "prepended_one": 102,
+            "unmatched": 6
+          },
+          "history": {
+            "11": 19,
+            "12": 6,
+            "13": 26,
+            "14": 326,
+            "16": 1,
+            "4": 1,
+            "unmatched": 5
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 1,
+            "flexible_counter_proofs": 1,
+            "proven": 32
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 376,
+            "no_code": 1,
+            "other": 1,
+            "unmatched": 6
+          },
+          "history": {
+            "11": 14,
+            "12": 9,
+            "13": 44,
+            "14": 303,
+            "15": 6,
+            "no_code": 1,
+            "unmatched": 7
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 202,
+            "flexible_counter_proofs": 266,
+            "proven": 291
+          }
+        }
+      },
+      "before": {
+        "0": {
+          "digits": {
+            "exact": 375,
+            "other": 5,
+            "unmatched": 4
+          },
+          "history": {
+            "11": 42,
+            "12": 6,
+            "13": 54,
+            "14": 243,
+            "15": 28,
+            "16": 7,
+            "unmatched": 4
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 157,
+            "flexible_counter_proofs": 204,
+            "proven": 207
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 342,
+            "other": 30,
+            "unmatched": 12
+          },
+          "history": {
+            "11": 27,
+            "12": 14,
+            "13": 67,
+            "14": 222,
+            "15": 40,
+            "16": 4,
+            "20": 1,
+            "unmatched": 9
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 127,
+            "flexible_counter_proofs": 169,
+            "proven": 180
+          }
+        }
+      },
+      "literal": {
+        "0": {
+          "digits": {
+            "exact": 377,
+            "no_code": 1,
+            "unmatched": 6
+          },
+          "history": {
+            "14": 156,
+            "15": 200,
+            "16": 11,
+            "17": 8,
+            "20": 1,
+            "23": 1,
+            "no_code": 1,
+            "unmatched": 6
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 49,
+            "flexible_counter_proofs": 79,
+            "proven": 83
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 378,
+            "unmatched": 6
+          },
+          "history": {
+            "13": 3,
+            "14": 89,
+            "15": 237,
+            "16": 31,
+            "17": 11,
+            "19": 2,
+            "unmatched": 11
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 32,
+            "flexible_counter_proofs": 47,
+            "proven": 49
+          }
+        }
+      },
+      "plain": {
+        "0": {
+          "digits": {
+            "exact": 361,
+            "other": 17,
+            "unmatched": 6
+          },
+          "history": {
+            "11": 71,
+            "12": 22,
+            "13": 187,
+            "14": 50,
+            "15": 35,
+            "16": 4,
+            "17": 2,
+            "19": 1,
+            "20": 1,
+            "21": 1,
+            "unmatched": 10
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 19,
+            "flexible_counter_proofs": 40,
+            "proven": 41
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 370,
+            "other": 9,
+            "unmatched": 5
+          },
+          "history": {
+            "11": 23,
+            "12": 11,
+            "13": 198,
+            "14": 103,
+            "15": 21,
+            "16": 14,
+            "17": 3,
+            "19": 5,
+            "20": 2,
+            "unmatched": 4
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 37,
+            "flexible_counter_proofs": 95,
+            "proven": 96
+          }
+        }
+      }
+    }
+  },
+  "sft": {
+    "12": {
+      "after": {
+        "0": {
+          "digits": {
+            "dropped_first": 7,
+            "exact": 2,
+            "flipped_first": 6,
+            "other": 80,
+            "prepended_one": 11,
+            "unmatched": 278
+          },
+          "history": {
+            "10": 42,
+            "11": 213,
+            "12": 63,
+            "13": 37,
+            "14": 2,
+            "20": 1,
+            "3": 1,
+            "4": 11,
+            "5": 3,
+            "7": 8,
+            "unmatched": 3
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 1,
+            "flexible_counter_proofs": 1,
+            "proven": 1
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 87,
+            "other": 29,
+            "unmatched": 268
+          },
+          "history": {
+            "10": 26,
+            "11": 254,
+            "12": 49,
+            "13": 37,
+            "4": 6,
+            "7": 7,
+            "8": 2,
+            "unmatched": 3
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 18,
+            "flexible_counter_proofs": 18,
+            "proven": 19
+          }
+        }
+      },
+      "before": {
+        "0": {
+          "digits": {
+            "exact": 266,
+            "no_code": 2,
+            "other": 100,
+            "unmatched": 16
+          },
+          "history": {
+            "10": 71,
+            "11": 263,
+            "12": 16,
+            "13": 22,
+            "14": 4,
+            "20": 2,
+            "no_code": 2,
+            "unmatched": 4
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 15,
+            "flexible_counter_proofs": 15,
+            "proven": 19
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 39,
+            "no_code": 3,
+            "other": 27,
+            "unmatched": 315
+          },
+          "history": {
+            "10": 17,
+            "11": 284,
+            "12": 46,
+            "13": 30,
+            "no_code": 3,
+            "unmatched": 4
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 9,
+            "flexible_counter_proofs": 9,
+            "proven": 9
+          }
+        }
+      },
+      "literal": {
+        "0": {
+          "digits": {
+            "exact": 357,
+            "other": 25,
+            "unmatched": 2
+          },
+          "history": {
+            "11": 12,
+            "12": 174,
+            "13": 165,
+            "14": 21,
+            "15": 3,
+            "16": 2,
+            "19": 2,
+            "21": 2,
+            "unmatched": 3
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 153,
+            "flexible_counter_proofs": 158,
+            "proven": 159
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 377,
+            "other": 4,
+            "unmatched": 3
+          },
+          "history": {
+            "11": 5,
+            "12": 68,
+            "13": 259,
+            "14": 35,
+            "15": 10,
+            "16": 4,
+            "19": 2,
+            "22": 1
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 65,
+            "flexible_counter_proofs": 65,
+            "proven": 69
+          }
+        }
+      },
+      "plain": {
+        "0": {
+          "digits": {
+            "exact": 331,
+            "other": 52,
+            "unmatched": 1
+          },
+          "history": {
+            "10": 7,
+            "11": 164,
+            "12": 36,
+            "13": 169,
+            "14": 8
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 32,
+            "flexible_counter_proofs": 33,
+            "proven": 33
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 295,
+            "other": 85,
+            "unmatched": 4
+          },
+          "history": {
+            "11": 156,
+            "12": 27,
+            "13": 187,
+            "14": 9,
+            "unmatched": 5
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 25,
+            "flexible_counter_proofs": 25,
+            "proven": 25
+          }
+        }
+      }
+    },
+    "14": {
+      "after": {
+        "0": {
+          "digits": {
+            "dropped_first": 44,
+            "exact": 2,
+            "flipped_first": 52,
+            "no_code": 1,
+            "other": 175,
+            "prepended_one": 100,
+            "unmatched": 10
+          },
+          "history": {
+            "11": 23,
+            "12": 9,
+            "13": 69,
+            "14": 272,
+            "16": 1,
+            "4": 5,
+            "5": 1,
+            "no_code": 1,
+            "unmatched": 3
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 0,
+            "flexible_counter_proofs": 0,
+            "proven": 41
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 372,
+            "other": 9,
+            "unmatched": 3
+          },
+          "history": {
+            "11": 16,
+            "12": 21,
+            "13": 99,
+            "14": 245,
+            "unmatched": 3
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 233,
+            "flexible_counter_proofs": 234,
+            "proven": 287
+          }
+        }
+      },
+      "before": {
+        "0": {
+          "digits": {
+            "exact": 374,
+            "other": 6,
+            "unmatched": 4
+          },
+          "history": {
+            "11": 58,
+            "12": 14,
+            "13": 118,
+            "14": 181,
+            "15": 6,
+            "16": 3,
+            "17": 1,
+            "unmatched": 3
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 174,
+            "flexible_counter_proofs": 174,
+            "proven": 176
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 297,
+            "other": 60,
+            "unmatched": 27
+          },
+          "history": {
+            "11": 51,
+            "12": 23,
+            "13": 145,
+            "14": 141,
+            "15": 15,
+            "16": 4,
+            "20": 1,
+            "unmatched": 4
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 120,
+            "flexible_counter_proofs": 120,
+            "proven": 120
+          }
+        }
+      },
+      "literal": {
+        "0": {
+          "digits": {
+            "exact": 382,
+            "unmatched": 2
+          },
+          "history": {
+            "13": 9,
+            "14": 220,
+            "15": 142,
+            "16": 8,
+            "17": 3,
+            "23": 1,
+            "unmatched": 1
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 169,
+            "flexible_counter_proofs": 181,
+            "proven": 181
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 384
+          },
+          "history": {
+            "13": 7,
+            "14": 158,
+            "15": 190,
+            "16": 12,
+            "17": 6,
+            "23": 1,
+            "unmatched": 10
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 140,
+            "flexible_counter_proofs": 145,
+            "proven": 148
+          }
+        }
+      },
+      "plain": {
+        "0": {
+          "digits": {
+            "exact": 376,
+            "other": 6,
+            "unmatched": 2
+          },
+          "history": {
+            "11": 18,
+            "12": 15,
+            "13": 290,
+            "14": 35,
+            "15": 17,
+            "16": 2,
+            "19": 1,
+            "23": 1,
+            "unmatched": 5
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 30,
+            "flexible_counter_proofs": 30,
+            "proven": 31
+          }
+        },
+        "1": {
+          "digits": {
+            "exact": 372,
+            "other": 12
+          },
+          "history": {
+            "11": 4,
+            "12": 13,
+            "13": 278,
+            "14": 59,
+            "15": 13,
+            "16": 7,
+            "17": 3,
+            "19": 2,
+            "20": 1,
+            "unmatched": 4
+          },
+          "totals": {
+            "draws": 384,
+            "exact_template_proofs": 59,
+            "flexible_counter_proofs": 59,
+            "proven": 59
+          }
+        }
+      }
+    }
+  }
+}

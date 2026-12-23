@@ -1,0 +1,159 @@
+{
+  "frozen": {
+    "extrapolation": {
+      "all_four_exact": 0,
+      "exact_proofs": {},
+      "held_by_seed": {
+        "2": {
+          "hold_keep": 173,
+          "unclassified": 19
+        },
+        "3": {
+          "hold_clear": 2,
+          "hold_keep": 170,
+          "unclassified": 20
+        },
+        "4": {
+          "hold_clear": 10,
+          "hold_keep": 161,
+          "unclassified": 21
+        }
+      },
+      "held_proof_forms": {}
+    },
+    "interpolation": {
+      "all_four_exact": 0,
+      "exact_proofs": {},
+      "held_by_seed": {
+        "2": {
+          "hold_keep": 179,
+          "unclassified": 13
+        },
+        "3": {
+          "hold_keep": 179,
+          "unclassified": 13
+        },
+        "4": {
+          "hold_clear": 10,
+          "hold_keep": 166,
+          "unclassified": 16
+        }
+      },
+      "held_proof_forms": {}
+    }
+  },
+  "repeat": {
+    "extrapolation": {
+      "all_four_exact": 0,
+      "exact_proofs": {
+        "hold_clear": 536,
+        "hold_keep": 255
+      },
+      "held_by_seed": {
+        "2": {
+          "hold_clear": 180,
+          "unclassified": 12
+        },
+        "3": {
+          "hold_clear": 175,
+          "hold_keep": 4,
+          "unclassified": 13
+        },
+        "4": {
+          "hold_clear": 183,
+          "unclassified": 9
+        }
+      },
+      "held_proof_forms": {}
+    },
+    "interpolation": {
+      "all_four_exact": 0,
+      "exact_proofs": {
+        "hold_clear": 547,
+        "hold_keep": 245
+      },
+      "held_by_seed": {
+        "2": {
+          "hold_clear": 184,
+          "unclassified": 8
+        },
+        "3": {
+          "hold_clear": 184,
+          "hold_keep": 2,
+          "unclassified": 6
+        },
+        "4": {
+          "hold_clear": 182,
+          "hold_keep": 1,
+          "unclassified": 9
+        }
+      },
+      "held_proof_forms": {}
+    }
+  },
+  "three": {
+    "extrapolation": {
+      "all_four_exact": 85,
+      "exact_proofs": {
+        "flush_clear": 552,
+        "flush_keep": 107,
+        "hold_clear": 521,
+        "hold_keep": 527
+      },
+      "held_by_seed": {
+        "2": {
+          "flush_clear": 50,
+          "flush_keep": 122,
+          "hold_clear": 2,
+          "unclassified": 18
+        },
+        "3": {
+          "flush_clear": 19,
+          "flush_keep": 162,
+          "unclassified": 11
+        },
+        "4": {
+          "flush_clear": 121,
+          "flush_keep": 59,
+          "unclassified": 12
+        }
+      },
+      "held_proof_forms": {
+        "explicit": 107,
+        "implicit": 234,
+        "other": 2
+      }
+    },
+    "interpolation": {
+      "all_four_exact": 144,
+      "exact_proofs": {
+        "flush_clear": 542,
+        "flush_keep": 180,
+        "hold_clear": 538,
+        "hold_keep": 524
+      },
+      "held_by_seed": {
+        "2": {
+          "flush_clear": 27,
+          "flush_keep": 153,
+          "unclassified": 12
+        },
+        "3": {
+          "flush_clear": 14,
+          "flush_keep": 173,
+          "unclassified": 5
+        },
+        "4": {
+          "flush_clear": 130,
+          "flush_keep": 52,
+          "unclassified": 10
+        }
+      },
+      "held_proof_forms": {
+        "explicit": 180,
+        "implicit": 196,
+        "other": 2
+      }
+    }
+  }
+}

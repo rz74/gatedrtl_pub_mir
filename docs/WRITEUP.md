@@ -14,7 +14,10 @@ finding IDs (F12, F34, ...) point to `docs/PUSH_LOG.md`. Pre-registered designs 
 > gated correctness to 93.4% while preserving high every-edge accuracy.
 > With [the same ports for all four rules](../results/exp7p.md), the paired
 > models retained the hit on request in 91.1% of attempts with
-> history held. No attempt correctly discarded history on a stall.
+> history held. They never correctly discarded history on a stall.
+> After [training on three combinations](../results/exp7q.md), the same
+> model family proved 62.6% of requests for the withheld fourth combination.
+> The result varied substantially across fits and used fixed wording.
 
 ## Summary
 

@@ -112,10 +112,22 @@ prompt. The change passed at both lengths and on every target.
 The paired models proved **0/2,304** requests to discard history. In
 2,076 misses, a second formal proof showed they followed the requested
 output rule while holding history. The frozen starts occasionally
-discarded history correctly (224/2,304). With no mixed reward groups
-for this skill after pairing, the next question is whether supervised
-contrasts can teach the state change and generalize to a withheld
-combination of state and output instructions.
+discarded history correctly (224/2,304).
+
+## Can the model combine actions learned separately?
+
+[Exp 7q](exp7q.md) taught hold/clear, hold/keep and discard/clear with
+the same interface. We withheld discard/keep. The three-rule models
+proved **721/1,152** withheld responses. The frozen and repetition
+controls each proved zero. All four requests were correct for 332/576
+matched sets at 12 bits and 305/576 at 14 bits. Both lengths passed
+the preregistered criteria.
+
+The result depends on the fit. Across three seeds, withheld accuracy
+ranged from 28.9% to 87.2%. Of 721 successful answers, 717 used the
+expected combined template with an explicit or implicit output hold.
+The next test should vary instruction wording and order while keeping
+the four behaviors fixed.
 
 These experiments measured correctness. The earlier RTL optimization
 results still stand.

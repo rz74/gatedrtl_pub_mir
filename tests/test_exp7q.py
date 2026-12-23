@@ -88,3 +88,18 @@ def test_fit_requires_paired_start_and_exact_examples(tmp_path):
     (tmp_path/'args.json').write_text(json.dumps(args))
     with pytest.raises(ValueError):
         exp7o.training_check(tmp_path, "three", 2, plan=q.PLAN)
+
+
+def test_conversion_error_needs_both_witnesses_and_cannot_score():
+    row = dict(detail=q.exp7b_recover.ERROR, rtl_hash="example", reward=0)
+    witness = dict(started=[0, 1], actual=[0, 0], expected=[0, 1])
+    retry = dict(cex=witness, bmc_cex=witness, status="FAIL", rtl_hash="example", reward=0)
+    check = dict(behavior="unclassified", shiftx=retry)
+    assert q.diagnosed(row, check)
+    assert not q.diagnosed(row, dict(check, shiftx={}))
+    assert not q.diagnosed(dict(row, reward=1), check)
+    assert not q.diagnosed(dict(row, rtl_hash="other"), check)
+    assert not q.diagnosed(row, dict(check, behavior="flush_keep"))
+    for key in ("cex", "bmc_cex"):
+        altered = {**retry, key: dict(witness, started=[0, 0])}
+        assert not q.diagnosed(row, dict(check, shiftx=altered))

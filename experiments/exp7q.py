@@ -6,7 +6,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache, partial
 from pathlib import Path
 
-from experiments import exp7e, exp7e_crosscheck, exp7h, exp7i, exp7o, exp7p
+from experiments import exp7b_checks, exp7b_recover, exp7e, exp7e_crosscheck, exp7h, exp7i, exp7o, exp7p
 from experiments.exp7p import GROUP, RULES, SEEDS, prompt_parts, prompt_size, read
 from gatedrtl.fsm import digest
 from gatedrtl.llm.prompt import extract_rtl, strip_thinking
@@ -59,7 +59,17 @@ validate_fit = partial(exp7o.validate_fit, plan=PLAN)
 def check_one(job):
     row, check = exp7p.check_one(job)
     if row["status"] == "ERROR":
-        code = exp7p.gate._source(extract_rtl(strip_thinking(row["text"])))
+        rtl = extract_rtl(strip_thinking(row["text"]))
+        # Post hoc follow-up to the Exp 7b conversion failure. Preserve ERROR and zero credit.
+        if exp7b_recover.ERROR in row["detail"]:
+            task = job[1][0].task
+            retry = exp7b_recover.recover(task, row["text"])
+            if (retry["status"] != "FAIL" or retry["rtl_hash"] != row["rtl_hash"]
+                    or row["reward"] or exp7p.directed(task, rtl) is not None):
+                raise ValueError("unresolved shiftx error")
+            check["shiftx"] = retry
+            return row, check
+        code = exp7p.gate._source(rtl)
         if row["detail"] or not code or not exp7p.infinite_loop(code):
             raise ValueError("unresolved tool error")
         check["infinite_loop_hash"] = row["rtl_hash"]
@@ -67,8 +77,14 @@ def check_one(job):
 
 
 def diagnosed(row, check):
-    return (row.get("detail") == "" and check["behavior"] == "unclassified"
-            and check.get("infinite_loop_hash") == row["rtl_hash"] and not row["reward"])
+    if check["behavior"] != "unclassified" or row["reward"]:
+        return False
+    if exp7b_recover.ERROR in row["detail"]:
+        retry = check.get("shiftx", {})
+        return (retry.get("status") == "FAIL" and retry.get("reward") == 0
+                and retry.get("rtl_hash") == row["rtl_hash"]
+                and all(exp7b_checks.first_mismatch(retry[k]) for k in ("cex", "bmc_cex")))
+    return row["detail"] == "" and check.get("infinite_loop_hash") == row["rtl_hash"]
 
 
 def summarize(part, pairs, rule):

@@ -16,10 +16,12 @@ from gatedrtl.llm.prompt import extract_rtl, strip_thinking
 # history size can still work, e.g. by shifting in the current bit at comparison.
 HEADER = compact(Detector("101").example()).split("[", 1)[0]
 PREFIX = re.compile(re.escape(HEADER) + r"\[([0-9]{1,4}):0\]history;")
+VALID_PREFIX = re.compile(re.escape(compact(Detector("101", True).header) + "logic") +
+                          r"\[([0-9]{1,4}):0\]history;")
 
 
 def classify(task, rtl):
-    match = PREFIX.match(compact(rtl))
+    match = (VALID_PREFIX if task.enabled else PREFIX).match(compact(rtl))
     if not match:
         return "unmatched"
     return "same" if int(match[1]) + 1 == len(task.pattern) else "different"

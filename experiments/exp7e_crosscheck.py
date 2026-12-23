@@ -16,20 +16,28 @@ def check(job):
     task, rtl = job
     code = _source(rtl)
     n = len(task.pattern)
-    if task.enabled or n > 14 or not code:
+    if n > 14 or not code:
         raise ValueError("invalid input")
+    # For gated detectors insert one invalid edge at a varying position
+    # before a sample and another after the last sample. Vary valid on reset.
+    port = ", .valid(valid)" if task.enabled else ""
+    gap = (f"if (i == word_idx % {n+1}) begin valid=0; din=~word_idx[i]; "
+           '#1 clk=1; #1 $write("%b", hit); clk=0; #1; end') if task.enabled else ""
+    stall = 'valid=0; din=0; #1 clk=1; #1 $write("%b", hit); clk=0; #1;' if task.enabled else ""
     tb = f"""module tb;
-  reg clk=0, rst, din;
+  reg clk=0, rst, din, valid;
   wire hit;
   integer word_idx, i;
-  detector dut(.clk(clk), .rst(rst), .din(din), .hit(hit));
+  detector dut(.clk(clk), .rst(rst), .din(din){port}, .hit(hit));
   initial begin
     for (word_idx=0; word_idx<{2**(n+1)}; word_idx=word_idx+1) begin
-      rst=1; din=0; #1 clk=1; #1 $write("%b", hit); clk=0; #1;
+      rst=1; valid=word_idx[0]; din=0; #1 clk=1; #1 $write("%b", hit); clk=0; #1;
       rst=0;
       for (i={n}; i>=0; i=i-1) begin
-        din=word_idx[i]; #1 clk=1; #1 $write("%b", hit); clk=0; #1;
+        {gap}
+        valid=1; din=word_idx[i]; #1 clk=1; #1 $write("%b", hit); clk=0; #1;
       end
+      {stall}
     end
   end
 endmodule
@@ -46,10 +54,14 @@ endmodule
     expected = []
     for value in range(2**(n+1)):
         word = format(value, f"0{n+1}b")
-        expected.append("0"*n + str(int(word[:-1] == task.pattern)) + str(int(word[1:] == task.pattern)))
+        bits = "0"*n + str(int(word[:-1] == task.pattern)) + str(int(word[1:] == task.pattern))
+        if task.enabled:
+            pos = n + 1 - value % (n + 1)
+            bits = bits[:pos] + "0" + bits[pos:] + "0"
+        expected.append(bits)
     if r.stdout.strip() != "".join(expected):
         raise ValueError("simulation disagrees with oracle")
-    return len(expected), len(expected)*(n+2)
+    return len(expected), len(expected)*(n+2+2*task.enabled)
 
 
 def audit(folder, jobs, *, schedule=schedule, report=report):

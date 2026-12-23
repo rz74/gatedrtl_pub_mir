@@ -203,11 +203,11 @@ def report(rows, checks):
     return result
 
 
-def verify(path, dest, jobs, *, schedule=schedule, report=report):
+def verify(path, dest, jobs, *, schedule=schedule, report=report, checker=check_one):
     plan = list(zip(read(path), schedule(), strict=True))
     dest.mkdir(exist_ok=False)
     with (dest/"draws.jsonl").open("x") as f, (dest/"checks.jsonl").open("x") as g, ProcessPoolExecutor(jobs) as pool:
-        for row, check in pool.map(check_one, plan):
+        for row, check in pool.map(checker, plan):
             print(json.dumps(row), file=f, flush=True)
             print(json.dumps(check), file=g, flush=True)
     data = report(read(dest/"draws.jsonl"), read(dest/"checks.jsonl"))

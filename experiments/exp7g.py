@@ -7,7 +7,9 @@ import random
 import tempfile
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
-from functools import lru_cache
+from dataclasses import dataclass
+from functools import lru_cache, partial
+from typing import Callable
 from pathlib import Path
 
 from experiments import exp7b, exp7e, exp7e_audit, exp7e_crosscheck, exp7f
@@ -42,44 +44,55 @@ def tasks():
     return train, test
 
 
-def ordered(seed):
-    rows = list(tasks()[0])
+@dataclass(frozen=True)
+class Design:
+    tag: str
+    tasks: Callable
+    cell: str
+    demo_sha: str
+
+
+ORIGINAL = Design("exp7g", tasks, "plain_13", "d22c9cf47e3fdb8d25f5c922b90d7d6816c5d4b431f471280fa1bceac52df77e")
+
+
+def ordered(seed, design=ORIGINAL):
+    rows = list(design.tasks()[0])
     random.Random(seed).shuffle(rows)
     return rows
 
 
 @lru_cache
-def fingerprint():
+def fingerprint(design=ORIGINAL):
     return digest([REVISION, STARTS, list(ARMS), GROUP, MAX_TOKENS, STEPS,
-                   [p.record() for group in tasks() for p in group]])
+                   [p.record() for group in design.tasks() for p in group]])
 
 
-def schedule():
+def schedule(design=ORIGINAL):
     arms = list(ARMS)
-    draws = [(p, i) for p in tasks()[1] for i in range(GROUP)]
+    draws = [(p, i) for p in design.tasks()[1] for i in range(GROUP)]
     for j in range(0, len(draws), 32):
         offset = j//32 % len(arms)
         for arm in arms[offset:]+arms[:offset]:
             for p, i in draws[j:j+32]:
-                yield p, dict(manifest=fingerprint(), key=p.key, split=p.split, cell=p.cell, arm=arm,
+                yield p, dict(manifest=fingerprint(design), key=p.key, split=p.split, cell=p.cell, arm=arm,
                               adapter_id=arms.index(arm)+1, revision=REVISION, seed=ARMS[arm][1], draw=i,
-                              sample_seed=int(digest(["exp7g", p.key, i])[:8], 16) % 2**31,
+                              sample_seed=int(digest([design.tag, p.key, i])[:8], 16) % 2**31,
                               temperature=1.0, cap=MAX_TOKENS)
 
 
-def export(path):
-    export_sft({p.key: p for p in tasks()[0]}, path, manifest=fingerprint())
+def export(path, design=ORIGINAL):
+    export_sft({p.key: p for p in design.tasks()[0]}, path, manifest=fingerprint(design))
 
 
-def controls():
+def controls(design=ORIGINAL):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)/"demos.jsonl"
-        export(path)
-        for p, r in zip(tasks()[0], read(path), strict=True):
+        export(path, design)
+        for p, r in zip(design.tasks()[0], read(path), strict=True):
             if r["messages"][:-1] != messages(p.task) or r["meta"]["key"] != p.key:
                 raise ValueError("misaligned answer")
             yield p, r["messages"][-1]["content"]
-    for p in tasks()[1]:
+    for p in design.tasks()[1]:
         yield p, p.task.example()
 
 
@@ -94,9 +107,9 @@ def start(source, seed):
     return path
 
 
-def validate_scores(rows, seed):
+def validate_scores(rows, seed, design=ORIGINAL):
     """Exactly two prompt groups per step, in the same order as supervised training."""
-    order = ordered(seed)
+    order = ordered(seed, design)
     groups, status = [], Counter()
     if len(rows) != len(order)*GROUP:
         raise ValueError("incomplete rollouts")
@@ -113,7 +126,7 @@ def validate_scores(rows, seed):
                 proofs_per_group=Counter(groups))
 
 
-def training_check(folder, method, seed):
+def training_check(folder, method, seed, design=ORIGINAL):
     args = json.loads((folder/"args.json").read_text())
     expected = dict(seed=seed, lr=2e-5, thinking=False, cpu=False, lora_r=16)
     if method == "sft":
@@ -125,17 +138,17 @@ def training_check(folder, method, seed):
             or Path(args["initial_adapter"]).parents[1].name != f"diverse_{seed}"):
         raise ValueError("wrong training configuration")
     if method == "grpo":
-        return validate_scores(read(folder/"scores.jsonl"), seed)
+        return validate_scores(read(folder/"scores.jsonl"), seed, design)
     log = read(folder/"train_log.jsonl")
     summary = json.loads((folder/"summary.json").read_text())
-    if (summary != dict(examples=96, used=96, steps=STEPS, tasks=["plain_13"]) or len(log) != STEPS
+    if (summary != dict(examples=96, used=96, steps=STEPS, tasks=[design.cell]) or len(log) != STEPS
             or any(r["step"] != i or r["epoch"] != 0 or not math.isfinite(r["loss"]) for i, r in enumerate(log))
-            or sha(folder/"demos.jsonl") != "d22c9cf47e3fdb8d25f5c922b90d7d6816c5d4b431f471280fa1bceac52df77e"):
+            or sha(folder/"demos.jsonl") != design.demo_sha):
         raise ValueError("invalid supervised training run")
     return dict(mean_loss=sum(r["loss"] for r in log)/STEPS)
 
 
-def train(root, source, arm, jobs):
+def train(root, source, arm, jobs, design=ORIGINAL):
     method, seed = ARMS[arm]
     if method == "frozen":
         raise ValueError("frozen adapters are read only")
@@ -146,16 +159,16 @@ def train(root, source, arm, jobs):
             "--lr", "2e-5", "--out", str(folder)]
     if method == "sft":
         from gatedrtl.rl import train_sft
-        export(folder/"demos.jsonl")
+        export(folder/"demos.jsonl", design)
         train_sft.main(args+["--data", str(folder/"demos.jsonl"), "--epochs", "1", "--grad-accum", "2",
                              "--max-len", "2048", "--adapter-only"])
     else:
         from datasets import Dataset
         from gatedrtl.rl import train_grpo
-        items = {p.key: p for p in ordered(seed)}
+        items = {p.key: p for p in ordered(seed, design)}
         ds = Dataset.from_list([dict(problem_key=k, prompt=messages(p.task)) for k, p in items.items()])
         fn = reward_callback(items, folder/"scores.jsonl", jobs)
-        train_grpo.main(args+["--tasks", "plain_13", "--max-steps", str(STEPS), "--num-generations", str(GROUP),
+        train_grpo.main(args+["--tasks", design.cell, "--max-steps", str(STEPS), "--num-generations", str(GROUP),
                               "--batch-size", "2", "--grad-accum", "8", "--grad-ckpt",
                               "--max-completion-length", str(MAX_TOKENS)], training_data=(ds, fn))
     from safetensors.torch import load_file
@@ -167,8 +180,8 @@ def train(root, source, arm, jobs):
     before = load_file(str(initial/"adapter_model.safetensors"))
     if params.keys() != before.keys():
         raise ValueError("adapter architecture changed")
-    stats = training_check(folder, method, seed)
-    stats.update(manifest=fingerprint(), initial=STARTS[seed][0], final=sha(dest/"adapter_model.safetensors"),
+    stats = training_check(folder, method, seed, design)
+    stats.update(manifest=fingerprint(design), initial=STARTS[seed][0], final=sha(dest/"adapter_model.safetensors"),
                  config=sha(dest/"adapter_config.json"), changed=sum(not torch.equal(v, before[k])
                                                                     for k, v in params.items()))
     if stats["changed"] == 0 and (method == "sft" or stats["mixed"] > 0):
@@ -177,22 +190,22 @@ def train(root, source, arm, jobs):
     print(stats)
 
 
-def sample(path, source, jobs):
+def sample(path, source, jobs, design=ORIGINAL):
     folders = {}
     for arm, (method, seed) in ARMS.items():
         if method == "frozen":
             folders[arm] = start(source, seed)
             continue
         folder = path.parent/arm
-        training_check(folder, method, seed)
+        training_check(folder, method, seed, design)
         dest = folder/"adapter"
         log = json.loads((folder/"fit.json").read_text())
-        if (log["manifest"] != fingerprint() or log["initial"] != STARTS[seed][0]
+        if (log["manifest"] != fingerprint(design) or log["initial"] != STARTS[seed][0]
                 or log["final"] != sha(dest/"adapter_model.safetensors")
                 or log["config"] != sha(dest/"adapter_config.json")):
             raise ValueError("fit provenance changed")
         folders[arm] = dest
-    exp7e.sample_adapters(path, jobs, schedule(), {a: d.parent for a, d in folders.items()})
+    exp7e.sample_adapters(path, jobs, schedule(design), {a: d.parent for a, d in folders.items()})
 
 
 def contrast(rows, control, treatment, *, test=False):
@@ -221,8 +234,8 @@ def decision(rows, stats, control):
                 "supported" if supported else "not supported")
 
 
-def report(rows, checks):
-    plan = list(schedule())
+def report(rows, checks, design=ORIGINAL):
+    plan = list(schedule(design))
     for row, check, (_, meta) in zip(rows, checks, plan, strict=True):
         if any(row.get(k) != v for k, v in meta.items()):
             raise ValueError("unexpected draw or metadata")
@@ -231,8 +244,8 @@ def report(rows, checks):
         if row["reward"] and not (check["all_vectors"] and check["context"] and all(check["context"].values())):
             raise ValueError("simulation disagrees with proof")
     out = {}
-    targets = {p.key: exp7e.compact(p.task.example()) for p in tasks()[1]}
-    for split in SPLITS:
+    targets = {p.key: exp7e.compact(p.task.example()) for p in design.tasks()[1]}
+    for split in dict.fromkeys(p.split for p in design.tasks()[1]):
         part = [r for r in rows if r["split"] == split]
         planned = [(p, m) for p, m in plan if p.split == split]
         stats = {}
@@ -263,21 +276,22 @@ def replay_score(job):
         raise ValueError("training verdict changed")
 
 
-def replay_training(root, jobs):
+def replay_training(root, jobs, design=ORIGINAL):
     result = {}
     with ProcessPoolExecutor(jobs) as pool:
         for arm, (method, seed) in ARMS.items():
             if method == "frozen":
                 continue
-            result[arm] = training_check(root/arm, method, seed)
+            result[arm] = training_check(root/arm, method, seed, design)
             if method == "grpo":
                 rows = read(root/arm/"scores.jsonl")
-                prompts = [p for p in ordered(seed) for _ in range(GROUP)]
+                prompts = [p for p in ordered(seed, design) for _ in range(GROUP)]
                 list(pool.map(replay_score, zip(rows, prompts, strict=True)))
     return result
 
 
-if __name__ == "__main__":
+def main(design=ORIGINAL, analyze=report):
+    requests = partial(schedule, design)
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["audit", "train", "sample", "replay", "verify", "analyze", "crosscheck"])
     ap.add_argument("path", type=Path, nargs="?")
@@ -292,22 +306,26 @@ if __name__ == "__main__":
         ap.error("missing starting adapter directory")
     if args.mode == "audit":
         with ProcessPoolExecutor(args.jobs) as pool:
-            stats = list(pool.map(exp7e_audit.audit, controls()))
+            stats = list(pool.map(exp7e_audit.audit, controls(design)))
         print(len(stats), "proven controls,", sum(n for n, _ in stats), "edges,", sum(h for _, h in stats), "hits")
     elif args.mode == "train":
         if not args.arm:
             ap.error("train requires --arm")
-        train(args.path, args.source, args.arm, args.jobs)
+        train(args.path, args.source, args.arm, args.jobs, design)
     elif args.mode == "sample":
-        sample(args.path, args.source, args.jobs)
+        sample(args.path, args.source, args.jobs, design)
     elif args.mode == "replay":
-        print(json.dumps(replay_training(args.path, args.jobs), indent=2))
+        print(json.dumps(replay_training(args.path, args.jobs, design), indent=2))
     elif args.mode == "verify":
         if not args.dest:
             ap.error("verify requires --dest")
-        data = exp7e.verify(args.path, args.dest, args.jobs, schedule=schedule, report=report)
+        data = exp7e.verify(args.path, args.dest, args.jobs, schedule=requests, report=analyze)
         print(data["primary"]["first"], data["primary"]["second"])
     elif args.mode == "crosscheck":
-        exp7e_crosscheck.audit(args.path, args.jobs, schedule=schedule, report=report)
+        exp7e_crosscheck.audit(args.path, args.jobs, schedule=requests, report=analyze)
     else:
-        print(json.dumps(report(read(args.path/"draws.jsonl"), read(args.path/"checks.jsonl")), indent=2))
+        print(json.dumps(analyze(read(args.path/"draws.jsonl"), read(args.path/"checks.jsonl")), indent=2))
+
+
+if __name__ == "__main__":
+    main()

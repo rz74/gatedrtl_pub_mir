@@ -89,6 +89,43 @@ def first_mismatch(c):
     return None
 
 
+def _replay_prefix(wd, task, archived, mismatch):
+    """Find a failing suffix for the recorded input prefix. This check cannot award credit."""
+    # SBY records two VCD steps per clock. Leave the suffix and every output free.
+    constraints = ["  reg [5:0] step = 0;",
+                   "  always @(posedge clk) if (step < 32) step <= step + 1;"]
+    for pin in task.inputs:
+        if pin == "clk":
+            continue
+        bits = archived[pin][:64:2]
+        if len(bits) != 32 or any(type(b) is not int or b not in (0, 1) for b in bits):
+            raise ValueError("invalid archived input")
+        for i, bit in enumerate(bits):
+            constraints.append(f"  always @* if (step == {i}) assume({pin} == 1'b{bit});")
+    miter = gate.miter(task)
+    assert miter.count("endmodule") == 1
+    (wd/"prefix.sv").write_text(task.reference() + miter.replace("endmodule", "\n".join(constraints)+"\nendmodule"))
+    config = (wd/"fsm.sby").read_text()
+    if "mode prove\ndepth 20\n" not in config or "abc pdr\n" not in config:
+        raise ValueError("unexpected proof configuration")
+    depth = mismatch[0]//2 + 1
+    config = config.replace("mode prove\ndepth 20\n", f"mode bmc\ndepth {depth}\n")
+    (wd/"prefix.sby").write_text(config.replace("abc pdr", "smtbmc yices").replace("env.sv", "prefix.sv"))
+    result = run(["sby", "-f", "prefix.sby"], cwd=wd, timeout_s=20)
+    if result.timed_out or result.returncode != 2 or "DONE (FAIL, rc=2)" not in result.stdout:
+        raise ValueError("no failing continuation for archived inputs")
+    trace, = (wd/"prefix").glob("engine_*/trace*.vcd")
+    full = {k.split(".")[-1]: v for k, v in gate.vcd.parse(trace, max_steps=4096).items()
+            if k.count(".") == 1 and k != "miter.step"}
+    # PDR need not find the shortest counterexample. Require the same kind
+    # of failure by its bound, with every archived input and output intact.
+    found = first_mismatch(full)
+    if (not found or found[1] != mismatch[1] or not 64 <= found[0] <= mismatch[0]
+            or any(full[k][:64] != v[:64] for k, v in archived.items())):
+        raise ValueError("cannot confirm archived counterexample")
+    return full
+
+
 def extend_trace(row, problem):
     """Repeat the identical failed proof if the archived VCD prefix ended before the mismatch."""
     rtl = extract_rtl(strip_thinking(row["text"]))
@@ -101,9 +138,14 @@ def extend_trace(row, problem):
         trace, = (wd/"fsm").glob("engine_*/trace*.vcd")
         full = {k.split(".")[-1]: v for k, v in gate.vcd.parse(trace, max_steps=4096).items()
                 if k.count(".") == 1}
-    # The capped parser repeats the final step when it breaks at its limit.
-    if any(full[k][:64] != v[:64] for k, v in row["cex"].items()) or first_mismatch(full) is None:
-        raise ValueError("cannot confirm archived counterexample")
+        # The capped parser repeats the final step when it breaks at its limit.
+        changed = {k for k, v in row["cex"].items() if full[k][:64] != v[:64]}
+        mismatch = first_mismatch(full)
+        if mismatch is None or changed - {"din"}:
+            raise ValueError("cannot confirm archived counterexample")
+        if changed:
+            # ABC may choose different early data bits for the same late miss.
+            return _replay_prefix(wd, problem.task, row["cex"], mismatch)
     return full
 
 

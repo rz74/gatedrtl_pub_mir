@@ -67,3 +67,26 @@ def test_late_witness_is_recovered_without_changing_reward():
     assert row["reward"] == 0 and "extended_cex" not in row
     with pytest.raises(ValueError, match="changed RTL"):
         probe(dict(row, text=task.example()), problem)
+
+
+@pytest.mark.eda
+def test_wrapping_counter_replay_preserves_archived_inputs_and_outputs(tmp_path):
+    from experiments.exp7b_checks import _replay_prefix, first_mismatch
+    from gatedrtl.fsm import Detector
+    from gatedrtl.tiers import formal_fsm as gate
+
+    task = Detector("101011100011")
+    rtl = task.example().replace("[3:0] filled", "[4:0] filled").replace("if (filled < 12) ", "")
+    assert gate._check(task, rtl, tmp_path, None, 10) == ("FAIL", "abc pdr")
+    # Reset, 21 zeros, then the pattern. The last two bits are outside
+    # the saved prefix. The counter wraps just before the final bit.
+    data = "0"*22 + task.pattern[:-2]
+    prefix = dict(clk=[1, 0]*32, rst=[0]*64, reset=[1]*2 + [0]*62, started=[0]*2 + [1]*62,
+                  actual=[0]*64, expected=[0]*64, din=[int(b) for b in data for _ in range(2)])
+    full = _replay_prefix(tmp_path, task, prefix, (72, "miss"))
+    assert first_mismatch(full) == (68, "miss")
+    assert all(full[k][:64] == v for k, v in prefix.items())
+    with pytest.raises(ValueError, match="cannot confirm"):
+        _replay_prefix(tmp_path, task, dict(prefix, actual=[1]*64), (72, "miss"))
+    with pytest.raises(ValueError, match="no failing continuation"):
+        _replay_prefix(tmp_path, task, dict(prefix, din=[0]*64), (68, "miss"))

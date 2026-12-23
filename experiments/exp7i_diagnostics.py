@@ -64,9 +64,11 @@ def aggregate(verified, study=exp7i):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("verified", type=Path)
-    parser.add_argument("--study", choices=("exp7i", "exp7j"), default="exp7i")
+    parser.add_argument("--study", choices=("exp7i", "exp7j", "exp7k"), default="exp7i")
     args = parser.parse_args()
-    if args.study == "exp7j":
+    if args.study == "exp7k":
+        from experiments import exp7k as study
+    elif args.study == "exp7j":
         from experiments import exp7j as study
     else:
         study = exp7i

@@ -50,6 +50,12 @@ class Design:
     tasks: Callable
     cell: str
     demo_sha: str
+    checkpoints: tuple = ()
+    source: str = "diverse_{seed}/train/adapter"
+
+    @property
+    def starts(self):
+        return dict(self.checkpoints) if self.checkpoints else STARTS
 
 
 ORIGINAL = Design("exp7g", tasks, "plain_13", "d22c9cf47e3fdb8d25f5c922b90d7d6816c5d4b431f471280fa1bceac52df77e")
@@ -63,7 +69,7 @@ def ordered(seed, design=ORIGINAL):
 
 @lru_cache
 def fingerprint(design=ORIGINAL):
-    return digest([REVISION, STARTS, list(ARMS), GROUP, MAX_TOKENS, STEPS,
+    return digest([REVISION, design.starts, list(ARMS), GROUP, MAX_TOKENS, STEPS,
                    [p.record() for group in design.tasks() for p in group]])
 
 
@@ -100,9 +106,9 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def start(source, seed):
-    path = source/f"diverse_{seed}"/"train"/"adapter"
-    if (sha(path/"adapter_model.safetensors"), sha(path/"adapter_config.json")) != STARTS[seed]:
+def start(source, seed, design=ORIGINAL):
+    path = source/design.source.format(seed=seed)
+    if (sha(path/"adapter_model.safetensors"), sha(path/"adapter_config.json")) != design.starts[seed]:
         raise ValueError("starting checkpoint mismatch")
     return path
 
@@ -134,8 +140,9 @@ def training_check(folder, method, seed, design=ORIGINAL):
     else:
         expected.update(max_steps=STEPS, num_generations=GROUP, batch_size=2, grad_accum=8,
                         max_completion_length=MAX_TOKENS, beta=0., temperature=1., vllm=False, grad_ckpt=True)
+    suffix = Path(design.source.format(seed=seed)).parts
     if (any(args.get(k) != v for k, v in expected.items()) or Path(args["model"]).name != REVISION
-            or Path(args["initial_adapter"]).parents[1].name != f"diverse_{seed}"):
+            or Path(args["initial_adapter"]).parts[-len(suffix):] != suffix):
         raise ValueError("wrong training configuration")
     if method == "grpo":
         return validate_scores(read(folder/"scores.jsonl"), seed, design)
@@ -152,7 +159,7 @@ def train(root, source, arm, jobs, design=ORIGINAL):
     method, seed = ARMS[arm]
     if method == "frozen":
         raise ValueError("frozen adapters are read only")
-    initial = start(source, seed)
+    initial = start(source, seed, design)
     folder = root/arm
     folder.mkdir(parents=True)
     args = ["--model", weights(), "--initial-adapter", str(initial), "--seed", str(seed),
@@ -181,7 +188,8 @@ def train(root, source, arm, jobs, design=ORIGINAL):
     if params.keys() != before.keys():
         raise ValueError("adapter architecture changed")
     stats = training_check(folder, method, seed, design)
-    stats.update(manifest=fingerprint(design), initial=STARTS[seed][0], final=sha(dest/"adapter_model.safetensors"),
+    stats.update(manifest=fingerprint(design), initial=design.starts[seed][0],
+                 final=sha(dest/"adapter_model.safetensors"),
                  config=sha(dest/"adapter_config.json"), changed=sum(not torch.equal(v, before[k])
                                                                     for k, v in params.items()))
     if stats["changed"] == 0 and (method == "sft" or stats["mixed"] > 0):
@@ -194,13 +202,13 @@ def sample(path, source, jobs, design=ORIGINAL):
     folders = {}
     for arm, (method, seed) in ARMS.items():
         if method == "frozen":
-            folders[arm] = start(source, seed)
+            folders[arm] = start(source, seed, design)
             continue
         folder = path.parent/arm
         training_check(folder, method, seed, design)
         dest = folder/"adapter"
         log = json.loads((folder/"fit.json").read_text())
-        if (log["manifest"] != fingerprint(design) or log["initial"] != STARTS[seed][0]
+        if (log["manifest"] != fingerprint(design) or log["initial"] != design.starts[seed][0]
                 or log["final"] != sha(dest/"adapter_model.safetensors")
                 or log["config"] != sha(dest/"adapter_config.json")):
             raise ValueError("fit provenance changed")

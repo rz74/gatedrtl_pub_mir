@@ -20,6 +20,11 @@ finding IDs (F12, F34, ...) point to `docs/PUSH_LOG.md`. Pre-registered designs 
 > The result varied substantially across fits and used fixed wording.
 > [Reversing the two action clauses](../results/exp7r.md) reduced
 > withheld accuracy from 64.4% to 3.6% on fresh targets.
+> [Training on varied instructions](../results/exp7s.md) improved the
+> three taught rules consistently under supervised fine-tuning. Neither
+> continuation proved the withheld combination with paraphrased clauses
+> in reverse order. Proof-reward gains on the taught rules came almost
+> entirely from one fit.
 
 ## Summary
 

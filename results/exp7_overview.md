@@ -139,5 +139,21 @@ reduced withheld accuracy at both lengths. On separate development
 targets the three taught rules provided enough mixed reward groups
 to test continuation under varied wording.
 
+## Does training on varied wording restore the withheld combination?
+
+[Exp 7s](exp7s.md) gave the same three starts 48 more updates with
+supervised answers or proof-only GRPO. When the paraphrased output
+clause came first, all three taught behaviors were correct together
+in 104/1,152 matched sets before training, 378 after SFT and 364
+after GRPO. SFT improved all seeds at both lengths. One GRPO fit
+accounted for 363 of its 364 successes.
+
+All methods scored zero on the withheld rule in that format. After
+either continuation, 1,132/1,152 answers provably kept history despite
+instructions to discard it. With the original phrasing, withheld
+accuracy fell from 62.2% frozen to 34.7% after SFT and 7.6% after GRPO.
+This limits what we can infer about flexible rule use from high proof
+rates on the taught behaviors.
+
 These experiments measured correctness. The earlier RTL optimization
 results still stand.

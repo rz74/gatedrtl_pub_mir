@@ -72,13 +72,18 @@ class StallDetector(Detector):
         return code.replace("else if (!valid) hit <= 0;", f"else if (!valid) begin {clear} {hit} end")
 
 
-@lru_cache
-def patterns(extra=()):
+def prior_orbits(extra=()):
     used = set(exp7f.previous())
     for group in (exp7f.demos("diverse").values(), exp7f.problems(), *exp7g.tasks(), *exp7h.tasks(),
                   exp7i.problems(), exp7j.problems(), exp7k.problems(), *exp7l.tasks(),
                   exp7m.problems(), exp7n.patterns(), exp7o.patterns(), extra):
         used.update(orbit(p.task.pattern) for p in group)
+    return used
+
+
+@lru_cache
+def patterns(extra=()):
+    used = prior_orbits(extra)
     return tuple(Problem(split, f"plain_{n}", t) for split, n in exp7h.HELD.items()
                  for t in exp7f.fresh(n, 6, 6, used))
 
@@ -264,7 +269,7 @@ def diagnosed_loop(row, check):
     return bool(code and "for (logic i = 0; i < 14; i++)" in code and infinite_loop(code))
 
 
-def group_results(rows, checks, requests, design, arms, diagnose_error):
+def group_results(rows, checks, requests, design, arms, diagnose_error, *, by_condition=False):
     groups = defaultdict(lambda: defaultdict(list))
     outcomes = defaultdict(lambda: defaultdict(dict))
     for r, c, (p, meta) in zip(rows, checks, requests, strict=True):
@@ -277,7 +282,7 @@ def group_results(rows, checks, requests, design, arms, diagnose_error):
                     (r["status"] != "FAIL" or c.get("alternative_status") != "PROVEN"))):
             raise ValueError("invalid behavior classification")
         method, seed = arms[r["arm"]]
-        key = method, p.split
+        key = (r["condition"] if by_condition else method), p.split
         groups[key][rule].append((r, width))
         outcomes[key][p.task.pattern, seed, r["draw"]][rule] = behavior
     return groups, outcomes

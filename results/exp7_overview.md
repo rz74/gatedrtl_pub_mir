@@ -126,8 +126,18 @@ the preregistered criteria.
 The result depends on the fit. Across three seeds, withheld accuracy
 ranged from 28.9% to 87.2%. Of 721 successful answers, 717 used the
 expected combined template with an explicit or implicit output hold.
-The next test should vary instruction wording and order while keeping
-the four behaviors fixed.
+
+## Does the order of the two actions matter?
+
+[Exp 7r](exp7r.md) changed only the invalid-edge sentence, keeping
+each rule and its circuit fixed. On new targets the original wording
+reached 742/1,152 proofs for discard/keep. Reversing the action order
+cut this to 42, and 1,054 answers provably retained both the history
+and the hit. A paraphrase alone reached 509. With the paraphrase and
+reversal together, zero attempts proved correct. All three changes
+reduced withheld accuracy at both lengths. On separate development
+targets the three taught rules provided enough mixed reward groups
+to test continuation under varied wording.
 
 These experiments measured correctness. The earlier RTL optimization
 results still stand.

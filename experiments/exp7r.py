@@ -1,6 +1,7 @@
 """Cross stall instruction wording with clause order on the three Exp 7q fits."""
 import argparse
 import json
+import tempfile
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
@@ -8,9 +9,13 @@ from itertools import islice
 from pathlib import Path
 
 from experiments import exp7b, exp7e, exp7e_crosscheck, exp7f, exp7h, exp7i, exp7o, exp7p, exp7q
-from experiments.exp7q import GROUP, HELD, RULES, SEEDS, check_one, read
+from experiments import exp7b_recover
+from experiments.exp7q import GROUP, HELD, RULES, SEEDS, read
 from gatedrtl.fsm import Problem, digest, messages
+from gatedrtl.llm.prompt import extract_rtl, strip_thinking
 from gatedrtl.rl.fsm import MAX_TOKENS, REVISION
+from gatedrtl.tiers import formal_fsm as gate
+from gatedrtl.util import run
 
 STYLES = ("original", "reversed", "paraphrase", "both")
 ARMS = {f"three_{s}": ("three", s) for s in SEEDS}
@@ -97,6 +102,44 @@ def folders(root):
         if exp7o.hashes(path/"adapter") != CHECKPOINTS[arm]:
             raise ValueError("wrong starting adapter")
     return out
+
+
+def confirm_alternative(task, rtl):
+    """Post hoc check only. Require an unbounded proof with early mapping of the variable select."""
+    with tempfile.TemporaryDirectory() as tmp:
+        wd = Path(tmp)
+        status, detail = gate._check(task, rtl, wd, None, 10)
+        if (status != "ERROR" or exp7b_recover.ERROR not in detail
+                or "$shiftx" not in (wd/"dut.il").read_text()):
+            raise ValueError("alternative conversion error did not reproduce")
+        config = (wd/"fsm.sby").read_text()
+        if config.count("opt -fast\n") != 1 or "mode prove\n" not in config:
+            raise ValueError("unexpected proof script")
+        (wd/"retry.sby").write_text(config.replace("opt -fast\n", "opt -fast\ntechmap t:$shiftx\nopt -fast\n"))
+        proof = run(["sby", "-f", "retry.sby"], cwd=wd, timeout_s=20)
+        if (not proof.ok or "engine_0 (abc pdr) returned PASS" not in proof.stdout
+                or "DONE (PASS, rc=0)" not in proof.stdout):
+            raise ValueError("unresolved alternative proof")
+
+
+def check_one(job):
+    row, (p, _) = job
+    if row["status"] != "ERROR" or exp7b_recover.ERROR not in row["detail"]:
+        return exp7q.check_one(job)
+    # Exp 7q stopped if the invalid answer matched another rule on the directed trace.
+    # Resolve that case separately, leaving the original status, classification and reward intact.
+    row, check = exp7p.check_one(job)
+    check["shiftx"] = exp7b_recover.recover(p.task, row["text"])
+    if not exp7q.diagnosed(row, check):
+        raise ValueError("unresolved conversion error")
+    rtl = extract_rtl(strip_thinking(row["text"]))
+    observed = exp7p.directed(p.task, rtl)
+    if observed is not None:
+        if observed == p.task.rule:
+            raise ValueError("directed mismatch with dual witnesses")
+        confirm_alternative(exp7p.StallDetector(p.task.pattern, rule=observed), rtl)
+        check["supplementary_rule"] = observed
+    return row, check
 
 
 def comparison(base, changed):

@@ -18,6 +18,8 @@ finding IDs (F12, F34, ...) point to `docs/PUSH_LOG.md`. Pre-registered designs 
 > After [training on three combinations](../results/exp7q.md), the same
 > model family proved 62.6% of requests for the withheld fourth combination.
 > The result varied substantially across fits and used fixed wording.
+> [Reversing the two action clauses](../results/exp7r.md) reduced
+> withheld accuracy from 64.4% to 3.6% on fresh targets.
 
 ## Summary
 

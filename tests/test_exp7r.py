@@ -85,3 +85,20 @@ def test_paired_decline_and_separate_development():
     assert s.report(rows, rows)["primary"] == "met"
     with pytest.raises(ValueError):
         s.report(rows, rows[::-1])
+
+
+@pytest.mark.eda
+def test_conversion_diagnosis_never_awards_credit():
+    from gatedrtl.fsm import Detector
+
+    p, meta = next((p, m) for p, m in s.schedule() if p.task.rule == s.HELD)
+    # Unfilled bits stay zero. A guarded variable select implements clear on a stall.
+    rtl = Detector(p.task.pattern, enabled=True).example().replace(
+        "if (!valid) hit <= 0;", "if (!valid) hit <= (filled < 12) ? history[filled] : 0;")
+    row = dict(meta, text=rtl, tokens=175, finish="stop", **exp7p.score(p.task, rtl))
+    assert row["status"] == "ERROR" and s.exp7b_recover.ERROR in row["detail"]
+    result, check = s.check_one((row, (p, meta)))
+    assert result == row and result["reward"] == 0 and check["behavior"] == "unclassified"
+    assert check["supplementary_rule"] == "hold_clear" and exp7q.diagnosed(row, check)
+    with pytest.raises(ValueError, match="unresolved alternative"):
+        s.confirm_alternative(p.task, rtl)

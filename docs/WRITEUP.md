@@ -25,6 +25,10 @@ finding IDs (F12, F34, ...) point to `docs/PUSH_LOG.md`. Pre-registered designs 
 > continuation proved the withheld combination with paraphrased clauses
 > in reverse order. Proof-reward gains on the taught rules came almost
 > entirely from one fit.
+> [Rotating the omitted rule](../results/exp7t.md) showed that the cost
+> of omission depends on both actions and the wording. All-four supervision
+> improved seven of eight comparisons. Even then, discard/keep accuracy
+> fell from 87.2% to 32.1% when the output came first in a paraphrase.
 
 ## Summary
 

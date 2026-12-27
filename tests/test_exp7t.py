@@ -84,3 +84,19 @@ def test_rotation_decisions_and_behavior_labels():
         assert z["methods"]["all"]["four"] == 384
     with pytest.raises(ValueError):
         t.report(rows[:-1], rows)
+
+
+def test_supplement_keeps_oracle_and_rejects_unexpected_diagnostics(tmp_path, monkeypatch):
+    from experiments import exp7t_audit as audit
+    from gatedrtl.util import RunResult
+
+    task = exp7p.StallDetector("101", rule="hold_keep")
+    job = task, task.example()
+    with pytest.raises(ValueError, match="disagrees"):
+        audit.streams.check(job, expected_stream=exp7p.expected_stream, simulate=lambda wd: "0")
+    monkeypatch.setattr(audit, "run", lambda *a, **kw: RunResult(1, "other error", 0., 0., False))
+    with pytest.raises(ValueError, match="diagnostic"):
+        audit.simulate_late(tmp_path)
+    monkeypatch.setattr(audit, "LATE", Candidate.from_text(job[1]).rtl_hash)
+    with pytest.raises(ValueError, match="unexpected use"):
+        audit.check(job)

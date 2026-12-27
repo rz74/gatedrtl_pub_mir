@@ -12,7 +12,7 @@ from gatedrtl.tiers.formal_fsm import _source
 from gatedrtl.util import run
 
 
-def check(job, *, expected_stream=None):
+def check(job, *, expected_stream=None, simulate=None):
     task, rtl = job
     code = _source(rtl)
     n = len(task.pattern)
@@ -46,10 +46,14 @@ endmodule
         wd = Path(tmp)
         (wd/"dut.sv").write_text(code)
         (wd/"tb.sv").write_text(tb)
-        for command in (["iverilog", "-g2012", "-s", "tb", "-o", "sim", "dut.sv", "tb.sv"], ["vvp", "sim"]):
-            r = run(command, cwd=wd, timeout_s=10)
-            if not r.ok:
-                raise ValueError(f"simulation failed with {command[0]}")
+        if simulate is None:
+            for command in (["iverilog", "-g2012", "-s", "tb", "-o", "sim", "dut.sv", "tb.sv"], ["vvp", "sim"]):
+                r = run(command, cwd=wd, timeout_s=10)
+                if not r.ok:
+                    raise ValueError(f"simulation failed with {command[0]}")
+            trace = r.stdout.strip()
+        else:
+            trace = simulate(wd)
     # The reset and all prefixes shorter than n are quiet. Check both possible matches.
     expected = []
     for value in range(2**(n+1)):
@@ -62,7 +66,7 @@ endmodule
             pos = n + 1 - value % (n + 1)
             bits = bits[:pos] + "0" + bits[pos:] + "0"
         expected.append(bits)
-    if r.stdout.strip() != "".join(expected):
+    if trace != "".join(expected):
         raise ValueError("simulation disagrees with oracle")
     return len(expected), len(expected)*(n+2+2*task.enabled)
 

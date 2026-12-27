@@ -155,5 +155,20 @@ accuracy fell from 62.2% frozen to 34.7% after SFT and 7.6% after GRPO.
 This limits what we can infer about flexible rule use from high proof
 rates on the taught behaviors.
 
+## Does the error move when a different combination is withheld?
+
+[Exp 7t](exp7t.md) started before stall training, omitted each
+combination in turn and included an all-four control. With the original
+wording, withholding discard/clear still gave 93.1% proofs on that
+rule. Withholding discard/keep gave just 3.0% on its requests.
+Full supervision reached 93.2% and 87.2% respectively.
+
+With the paraphrased output action first, the control outperformed
+omission for all four rules. In 2,902 of 4,608 withheld requests the
+wrong circuit provably implemented the right output action with the
+wrong history action. Only 24 made the converse error. The control
+also had difficulty with that wording, proving all four requests in
+10.5% of matched sets compared with 57.0% on the original wording.
+
 These experiments measured correctness. The earlier RTL optimization
 results still stand.

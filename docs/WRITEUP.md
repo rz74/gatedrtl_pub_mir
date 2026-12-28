@@ -29,6 +29,10 @@ finding IDs (F12, F34, ...) point to `docs/PUSH_LOG.md`. Pre-registered designs 
 > of omission depends on both actions and the wording. All-four supervision
 > improved seven of eight comparisons. Even then, discard/keep accuracy
 > fell from 87.2% to 32.1% when the output came first in a paraphrase.
+> [Separating order and wording](../results/exp7u.md) gave 44.4%
+> proofs on omitted combinations with reversal alone and 56.6% with
+> paraphrasing alone. Hold/clear accounted for most of this difference.
+> The action that came first was often the only one the circuit got right.
 
 ## Summary
 

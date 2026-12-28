@@ -170,5 +170,21 @@ wrong history action. Only 24 made the converse error. The control
 also had difficulty with that wording, proving all four requests in
 10.5% of matched sets compared with 57.0% on the original wording.
 
+## Which part of the instruction change mattered?
+
+[Exp 7u](exp7u.md) completed the four formats on the same 15 adapters
+and 48 targets. With a rule withheld, reversing the clauses alone
+produced 2,045/4,608 proofs and paraphrasing alone produced 2,608.
+The pooled gap depended on hold/clear, with 14 versus 722 proofs.
+The other three rules together favored reversal by 145 proofs.
+
+Under reversal the output came first. In 2,138 requests the circuit
+got only that action right, versus 166 getting only history right.
+Under the paraphrase alone those counts were 665 and 720. The two
+registered contrasts passed at both lengths. The full-coverage
+control also varied by wording. For discard/keep it reached 94.6%
+under reversal and 89.1% under paraphrasing, yet only 32.1% when
+the two changes occurred together.
+
 These experiments measured correctness. The earlier RTL optimization
 results still stand.

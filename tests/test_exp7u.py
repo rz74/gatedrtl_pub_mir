@@ -61,3 +61,16 @@ def test_factorial_join_excludes_repeats():
     next(iter(new.values()))[0]["seed"] = -1
     with pytest.raises(ValueError, match="misaligned"):
         u.factorial(old, new)
+
+
+def test_supplement_is_limited_to_known_sources_and_task(monkeypatch):
+    from experiments import exp7u_audit as audit
+    from gatedrtl.candidate import Candidate
+
+    task = exp7t.problems()[0].task
+    rtl = task.example()
+    monkeypatch.setattr(audit.exp7p, "crosscheck", lambda job: "original")
+    assert audit.check((task, rtl)) == "original"
+    monkeypatch.setattr(audit, "LATE", {Candidate.from_text(rtl).rtl_hash})
+    with pytest.raises(ValueError, match="unexpected task"):
+        audit.check((task, rtl))

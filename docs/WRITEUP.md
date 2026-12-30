@@ -33,6 +33,10 @@ finding IDs (F12, F34, ...) point to `docs/PUSH_LOG.md`. Pre-registered designs 
 > proofs on omitted combinations with reversal alone and 56.6% with
 > paraphrasing alone. Hold/clear accounted for most of this difference.
 > The action that came first was often the only one the circuit got right.
+> [Rotating all three clauses](../results/exp7v.md) changed correctness
+> even at fixed action order. With discard/keep withheld and the hit
+> instruction before history, placing “ignore din” first gave 300 proofs
+> in 576 attempts, versus three when it came second.
 
 ## Summary
 

@@ -186,5 +186,20 @@ control also varied by wording. For discard/keep it reached 94.6%
 under reversal and 89.1% under paraphrasing, yet only 32.1% when
 the two changes occurred together.
 
+## Does the position of “ignore din” matter?
+
+[Exp 7v](exp7v.md) rotated all three clauses with the same vocabulary.
+With discard/keep withheld, moving “ignore din” from the middle to the
+start raised proofs from 3 to 300 in 576 attempts while the hit action
+still preceded the history action. For hold/keep that same move reduced
+proofs from 469 to 270. Only 31.3% of matched omission sets and 62.3%
+of control sets proved correct in all six orders.
+
+Putting hit before history shifted errors toward getting only hit
+right. The shift was largest with “ignore din” in the middle. Removing
+discard/keep in an exploratory check changed which position had the
+largest shift. Placement also changes adjacency and the use of “and”.
+The results do not identify a universal preferred position.
+
 These experiments measured correctness. The earlier RTL optimization
 results still stand.

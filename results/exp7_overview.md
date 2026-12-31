@@ -201,5 +201,21 @@ discard/keep in an exploratory check changed which position had the
 largest shift. Placement also changes adjacency and the use of “and”.
 The results do not identify a universal preferred position.
 
+## Can training on all six orders help?
+
+[Exp 7w](exp7w.md) varied the placement of “ignore din” during
+supervised training. Each paired fit saw the same words, answers
+and relative order of the history and hit actions. With a rule
+withheld, balancing the six orders raised the number of sets correct
+in every order from 999 to 1,010 out of 2,304. Hold/clear fell from
+79 to one out of 576, largely offsetting gains on other rules.
+
+With all four rules taught, the count rose from 1,856 to 1,973.
+All three seeds improved at both lengths. The gains of 4.69 and
+5.47 points missed the requirement of five at each length.
+Both groups retained performance on the original wording within
+the prespecified margins. Generalization to a missing rule remains
+uneven even when its individual commands occur in every position.
+
 These experiments measured correctness. The earlier RTL optimization
 results still stand.

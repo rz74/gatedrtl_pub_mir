@@ -37,6 +37,11 @@ finding IDs (F12, F34, ...) point to `docs/PUSH_LOG.md`. Pre-registered designs 
 > even at fixed action order. With discard/keep withheld and the hit
 > instruction before history, placing “ignore din” first gave 300 proofs
 > in 576 attempts, versus three when it came second.
+> [Balancing the six orders during training](../results/exp7w.md)
+> added 11 sets correct in every order out of 2,304 when a rule was
+> withheld. With every rule taught, it added 117. The latter gain
+> reached 4.69 points at 12 bits and 5.47 at 14, just short of the
+> five-point requirement at both lengths.
 
 ## Summary
 
